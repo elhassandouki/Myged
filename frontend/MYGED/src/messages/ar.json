@@ -1,0 +1,1178 @@
+{
+  "common": {
+    "home": "��������",
+    "edit": "�����",
+    "close": "�����",
+    "saveChanges": "��� ���������",
+    "viewMore": "��� ������",
+    "delete": "���",
+    "filter": "�����",
+    "seeAll": "��� ����",
+    "confirm": "�����",
+    "cancel": "�����"
+  },
+  "auth": {
+    "loading": "جارٍ التحقق من جلستك...",
+    "signInError": "تعذر تسجيل الدخول.",
+    "demoCredentials": "حساب تجريبي: admin@ged.test / password",
+    "title": "تسجيل الدخول إلى حسابك",
+    "description": "استخدم حساب MYGED للمتابعة.",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "submitting": "جارٍ تسجيل الدخول...",
+    "submit": "تسجيل الدخول"
+  },
+  "sidebar": {
+    "groups": {
+      "menu": "�������",
+      "support": "�����",
+      "others": "����"
+    },
+    "badges": {
+      "new": "����",
+      "pro": "�������"
+    },
+    "items": {
+      "dashboard": "���� ������",
+      "departments": "�������",
+      "users": "����������",
+      "ecommerceHome": "������� �����������",
+      "documents": "�������",
+      "folders": "��������",
+      "categories": "���������",
+      "tags": "������",
+      "favorites": "�������",
+      "sharedDocuments": "������� ��������",
+      "accessRequests": "����� ������",
+      "activityLog": "��� ������",
+      "documentVersions": "������� �������",
+      "shareLinks": "����� ����",
+      "comments": "���������",
+      "notifications": "���������",
+      "roles": "�������",
+      "permissions": "���������",
+      "analytics": "���������",
+      "marketing": "�������",
+      "crm": "����� �������",
+      "stocks": "������",
+      "saas": "SaaS",
+      "logistics": "������� ���������",
+      "ai": "������ ���������",
+      "sales": "��������",
+      "finance": "�������",
+      "aiAssistant": "����� ������ ���������",
+      "textGenerator": "���� ������",
+      "imageGenerator": "���� �����",
+      "codeGenerator": "���� �������",
+      "videoGenerator": "���� �������",
+      "aiSettings": "������� ������ ���������",
+      "ecommerce": "������� �����������",
+      "products": "��������",
+      "addProduct": "����� ����",
+      "billing": "�������",
+      "invoices": "��������",
+      "singleInvoice": "������ �����",
+      "createInvoice": "����� ������",
+      "transactions": "���������",
+      "singleTransaction": "������ �����",
+      "calendar": "�������",
+      "userProfile": "����� ������",
+      "task": "������",
+      "taskList": "�������",
+      "kanban": "������",
+      "forms": "�������",
+      "formElements": "����� �������",
+      "formLayout": "����� �������",
+      "tables": "�������",
+      "basicTables": "������� ��������",
+      "dataTables": "����� ��������",
+      "pages": "�������",
+      "fileManager": "���� �������",
+      "pricingTables": "����� �������",
+      "faq": "������� �������",
+      "apiKeys": "������ API",
+      "integrations": "���������",
+      "blankPage": "���� �����",
+      "error404": "��� 404",
+      "error500": "��� 500",
+      "error503": "��� 503",
+      "comingSoon": "������",
+      "maintenance": "�������",
+      "successPage": "����",
+      "layouts": "���������",
+      "layoutOne": "������� �����",
+      "layoutTwo": "������� ������",
+      "layoutThree": "������� ������",
+      "layoutFour": "������� ������",
+      "layoutFive": "������� ������",
+      "layoutSix": "������� ������",
+      "charts": "������ ��������",
+      "lineChart": "��� ����� ���",
+      "barChart": "��� ����� �����",
+      "pieChart": "��� ����� �����",
+      "radarChart": "��� ����� ����",
+      "radialChart": "��� ����� �����",
+      "maps": "�������",
+      "mapsGoogle": "�������",
+      "vectorMap": "������� �������",
+      "uiElements": "����� �������",
+      "alerts": "���������",
+      "avatar": "������ �������",
+      "badge": "������",
+      "breadcrumb": "���� ������",
+      "buttons": "�������",
+      "buttonsGroup": "������ �������",
+      "cards": "��������",
+      "carousel": "���� �������",
+      "dropdowns": "������� ��������",
+      "images": "�����",
+      "links": "�������",
+      "listView": "�������",
+      "dialogs": "������ ������",
+      "notificationUi": "���������",
+      "pagination": "����� �������",
+      "popovers": "������� �������",
+      "progressbar": "���� ������",
+      "ribbons": "�������",
+      "spinners": "������ �������",
+      "tabs": "������ �������",
+      "tooltips": "������� �������",
+      "videos": "����� �������",
+      "authentication": "��������",
+      "signIn": "����� ������",
+      "signUp": "����� ����",
+      "resetPassword": "����� ����� ���� ������",
+      "twoStepVerification": "������ �������",
+      "chat": "�������",
+      "supportMenu": "�����",
+      "supportList": "����� �����",
+      "supportReply": "�� �����",
+      "email": "������ ����������",
+      "inbox": "����� ������",
+      "inboxDetails": "��������",
+      "hr": "������� �������",
+      "emptyState": "���� �����",
+      "variants01": "������� 01",
+      "variants02": "������� 02",
+      "variants03": "������� 03",
+      "variants04": "������� 04",
+      "variants05": "������� 05"
+    },
+    "widget": {
+      "title": "���� ������ ��� 1 �� Tailwind CSS",
+      "description": "���� ������� ������ �� Tailwind CSS �� ���� �� 500 ���� ����� ����� ������.",
+      "purchaseNow": "���� ����"
+    }
+  },
+  "organization": {
+    "departments": {
+      "title": "�������",
+      "description": "����� ������� ������ ������� ������ GED.",
+      "add": "����� ���",
+      "search": "����� �� ���...",
+      "code": "�����",
+      "name": "�����",
+      "descriptionField": "�����",
+      "actions": "���������",
+      "empty": "�� ��� ������ ��� �����.",
+      "edit": "����� �����",
+      "delete": "��� �����",
+      "confirmDelete": "�� ���� ��� ����� {name}�",
+      "editTitle": "����� �����",
+      "createTitle": "����� ���",
+      "formDescription": "���� ������� �����.",
+      "cancel": "�����",
+      "save": "��� ���������",
+      "create": "����� �����",
+      "duplicateCode": "��� ����� ������ ������.",
+      "duplicateName": "��� ��� ����� ������ ������.",
+      "validationName": "���� ����� ��� �����.",
+      "validationCode": "������ �� ����� ��� 20 ����� ������ �� ����� �� ����.",
+      "validationDescription": "��� ��� ������ ����� 2000 ���."
+    },
+    "users": {
+      "title": "����������",
+      "description": "����� ������ GED �������� ��������.",
+      "add": "����� ������",
+      "search": "����� �� ������...",
+      "name": "�����",
+      "email": "������ ����������",
+      "phone": "������",
+      "department": "�����",
+      "role": "�����",
+      "status": "������",
+      "active": "���",
+      "inactive": "��� ���",
+      "actions": "���������",
+      "empty": "�� ��� ������ ��� ��������.",
+      "noDepartment": "���� ���",
+      "roles": {
+        "admin": "���� ������",
+        "archiviste": "���� �������",
+        "employe": "����",
+        "lecteur": "����"
+      },
+      "edit": "����� ��������",
+      "delete": "��� ��������",
+      "confirmDelete": "�� ���� ��� �������� {name}�",
+      "editTitle": "����� ��������",
+      "createTitle": "����� ������",
+      "formDescription": "���� ������� ������ ������ ������.",
+      "cancel": "�����",
+      "save": "��� ���������",
+      "create": "����� ��������",
+      "password": "���� ������",
+      "passwordCreateHint": "8 ���� ��� �����. ��� ����� �� ���� ����� ������ ��� ������.",
+      "passwordEditHint": "����� ������ ������� ��� ���� ������ �������. ��� ����� �� ���� ����� ������.",
+      "validationName": "���� ����� ��� �����.",
+      "validationRole": "���� ����� ������ ��� �����.",
+      "missingRole": "��� �����",
+      "directPermissions": "������� ������",
+      "directPermissionsHint": "����� ��� ��������� �������� ������ ����� ��� ������� ������.",
+      "validationEmail": "���� ������ ���������� ������.",
+      "validationPhone": "��� ��� ������ ������ 20 �����.",
+      "validationPassword": "���� ���� ���� �� 8 ���� ��� �����.",
+      "duplicateEmail": "��� ������ ���������� ������ ������.",
+      "hasDependents": "�� ���� ��� �������� ���� ����� �� ������ �� ������ʡ ���� �� ���� ����."
+    }
+  },
+  "ged": {
+    "add": "����� ���", "search": "���...", "actions": "���������", "empty": "�� ��� ������ ��� �����.", "edit": "�����", "delete": "���", "confirmDelete": "�� ���� ��� {name}�", "createResource": "����� {resource}", "editResource": "����� {resource}", "create": "�����", "save": "��� ���������", "cancel": "�����", "required": "��� ����� �����.", "duplicate": "��� ������ ������� ������.", "yes": "���", "no": "��", "none": "�� ���", "noRelatedRecords": "���� ����� ������� �����.", "trash": "��� ��� ���������", "showActive": "��� ������� ������", "restore": "�������",
+    "folderHome": "???? ????????", "folderDescription": "???? ???", "folderBack": "?????? ??? ?????? ??????", "subfolders": "?????? ?????", "documentsCount": "?????", "folderDocuments": "??????? ?? ??? ??????", "validationMin": "���� ���� �� ��� �� {min}.", "versionDuplicate": "������� ��� ������� ��� ������.", "validationNumber": "���� ����� ������ ��� ����.", "shareRuleHint": "���� ����� ������ ��� (����� �� ����) ��������� ������ ��� (������ �� ���).", "shareTargetError": "���� ����� ����� �� ������ ������ ���� ������.", "shareRecipientError": "���� �������� ������ �� ����� ������ ���� ������.", "favoriteDuplicate": "��� ������� ������ ������ �� ����� ��������.",
+    "fields": {
+      "id": "�������", "parent_id": "������ ����", "code": "�����", "name": "�����", "description": "�����", "retention_months": "��� ����� (�������)", "user_id": "��������", "department_id": "�����", "path": "���� ������", "color": "�����", "reference": "������", "title": "�������", "folder_id": "������", "category_id": "�������", "status": "������", "confidentiality": "������", "document_date": "����� �������", "archived_at": "����� �������", "retention_until": "����� ���", "tag_ids": "������", "content_text": "\u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u0633\u062a\u062e\u0631\u062c", "document_id": "�������", "version_number": "��� �������", "original_name": "�����", "file_path": "���� �����", "mime_type": "��� MIME", "extension": "��������", "size": "����� (����)", "checksum": "���� SHA-256", "change_note": "������ �������", "shared_by": "��� �������� ������", "access_level": "����� ������", "expires_at": "����� ��������", "password": "���� ������ (�������)", "max_downloads": "�� ���������", "download_count": "��������� ���������", "is_active": "���", "requested_level": "������ �������", "reason": "�����", "response": "����", "processed_by": "��� �������� ������", "processed_at": "����� ��������", "body": "�������", "created_at": "����� �������", "updated_at": "����� �������", "action": "�������", "subject_type": "��� ������", "subject_id": "����� ������", "properties": "�������", "ip_address": "����� IP", "user_agent": "���� ��������", "type": "��� �������", "notifiable_type": "��� �������", "notifiable_id": "����� �������", "data": "������ �������", "read_at": "����� �������", "has_password": "���� ����� ����", "token": "Token"
+    },
+    "values": {
+      "status": { "draft": "�����", "active": "���", "archived": "�����", "pending": "��� ��������", "approved": "�����", "rejected": "�����" }, "confidentiality": { "public": "���", "internal": "�����", "confidential": "���" }, "access_level": { "view": "���", "download": "�����", "edit": "�����" }, "requested_level": { "view": "���", "download": "�����", "edit": "�����" }
+    },
+    "resources": {
+      "documents": { "title": "�������", "singular": "�����", "description": "����� ������ ������� �������� �� GED." }, "documentVersions": { "title": "������� �������", "singular": "����� �����", "description": "����� ������� ����� ��� ����� ������� ���� ��������." }, "folders": { "title": "��������", "singular": "����", "description": "����� ���� �������� ��������." }, "categories": { "title": "���������", "singular": "�����", "description": "����� ��� ������� ������� �������." }, "tags": { "title": "������", "singular": "���", "description": "����� ���� ������� ��������." }, "shares": { "title": "��������� ��������", "singular": "������", "description": "������ ����� �� ���� �� ������ ���� �� ��� ����." }, "shareLinks": { "title": "������� ������", "singular": "���� ���", "description": "����� ����� ������� ������ ������� ������� ��������." }, "accessRequests": { "title": "����� ������", "singular": "��� ����", "description": "������ ����� ����� ������ ��� �������." }, "favorites": { "title": "�������", "singular": "���� ����", "description": "����� ������ ������� ��� ���������� ��������." }, "comments": { "title": "���������", "singular": "�����", "description": "����� ��������� �������� ������ GED." }, "activityLogs": { "title": "��� ������", "singular": "��� ����", "description": "��� ����� ������� ��غ ������� ���� ��� �����." }, "notifications": { "title": "���������", "singular": "�����", "description": "����� ����� ��������� ����� �������." }
+    },
+    "security": {
+      "rolesTitle": "�������", "rolesDescription": "����� ����� Spatie ������ ��������� ��� ���.", "permissionsTitle": "���������", "permissionsDescription": "����� ������ ��������� �������� ������� �����������.", "addRole": "����� ���", "addPermission": "����� ������", "name": "�����", "guard": "������", "permissionsCount": "��������� �������", "assignedRoles": "������� �������", "permissionsCountLabel": "������", "rolesCountLabel": "���", "actions": "���������", "edit": "�����", "delete": "���", "confirmDeleteRole": "�� ���� ��� ����� {name}� ����� �������� ���������� �����.", "confirmDeletePermission": "�� ���� ��� �������� {name}� ����� ��������� �������� ���������� ������� �����.", "editRole": "����� �����", "createRole": "����� ���", "roleFormDescription": "��� ��� ����� ������� ���������� ������� ��.", "assignPermissions": "������� �����", "editPermission": "����� ��������", "createPermission": "����� ������", "permissionFormDescription": "������ ������ ����.������ ��� documents.view.", "validationName": "���� ����� ��� �����.", "validationPermission": "���� ����� �������� �� 3 ���� ��� �����.", "duplicate": "��� ����� ����� ������ ���� ������.", "cancel": "�����", "save": "��� ���������"
+    }
+  },
+  "header": {
+    "searchPlaceholder": "���� �� ���� �����...",
+    "toggleSidebar": "����� ������ �������",
+    "notifications": {
+      "title": "���������",
+      "requestsPermission": "���� ����� ������",
+      "project": "�������",
+      "minAgo": "��� {count} �����",
+      "hrAgo": "��� {count} ����",
+      "viewAll": "��� ���� ���������"
+    }
+  },
+  "userDropdown": {
+    "editProfile": "����� ����� ������",
+    "accountSettings": "������� ������",
+    "support": "�����",
+    "language": "�����",
+    "signOut": "����� ������"
+  },
+  "ecommerce": {
+    "title": "���� ���� ������� �����������",
+    "metrics": {
+      "customers": "�������",
+      "orders": "�������"
+    },
+    "months": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    },
+    "monthlySales": {
+      "title": "�������� �������",
+      "series": "��������"
+    },
+    "monthlyTarget": {
+      "title": "����� ������",
+      "subtitle": "����� ���� ����� ��� ���",
+      "earned": "��� ���� {amount} ����� ��� ���� �� ����� ������. ���� ���� ������!",
+      "target": "�����",
+      "revenue": "���������",
+      "today": "�����"
+    },
+    "statistics": {
+      "title": "����������",
+      "subtitle": "����� ���� ����� ��� ���",
+      "overview": "���� ����",
+      "sales": "��������",
+      "revenue": "���������",
+      "monthly": "����",
+      "quarterly": "��� ����",
+      "annually": "����",
+      "selectDateRange": "���� ���� �������"
+    },
+    "recentOrders": {
+      "title": "������� �������",
+      "products": "��������",
+      "category": "�����",
+      "price": "�����",
+      "status": "������",
+      "variants": "{count, plural, one {����� ����} two {�������} few {# �������} many {# �������} other {# �����}}",
+      "categories": {
+        "laptop": "����� �����",
+        "watch": "����",
+        "smartphone": "���� ���",
+        "electronics": "����������",
+        "accessories": "���������"
+      },
+      "statuses": {
+        "delivered": "�� �������",
+        "pending": "��� ��������",
+        "canceled": "����"
+      }
+    },
+    "demographic": {
+      "title": "������� ����������� �������",
+      "subtitle": "��� ������� ��� ������",
+      "customers": "{count} ����",
+      "usa": "USA",
+      "france": "France",
+      "yemen": "Yemen",
+      "uk": "UK"
+    }
+  },
+  "analytics": {
+    "metrics": {
+      "uniqueVisitors": "���� ������",
+      "totalPageviews": "������ ������� ������",
+      "bounceRate": "���� ��������",
+      "visitDuration": "��� �������",
+      "vsLastMonth": "������ ������ ������"
+    },
+    "barChart": {
+      "title": "���������",
+      "subtitle": "������� ������ ���� 30 �����",
+      "twelveMonths": "12 �����",
+      "thirtyDays": "30 �����",
+      "sevenDays": "7 ����",
+      "twentyFourHours": "24 ����",
+      "visitors": "������"
+    },
+    "topChannels": {
+      "title": "��� �������",
+      "source": "������",
+      "visitors": "������",
+      "channelsReport": "����� �������"
+    },
+    "topPages": {
+      "title": "��� �������",
+      "source": "������",
+      "pageview": "������ ������",
+      "channelsReport": "����� �������"
+    },
+    "activeUsers": {
+      "title": "���������� �������",
+      "liveVisitors": "���� �������",
+      "avgDaily": "������� ������",
+      "avgWeekly": "������� ��������",
+      "avgMonthly": "������� ������"
+    },
+    "acquisitionChannels": {
+      "title": "����� ��������",
+      "direct": "�����",
+      "organic": "����",
+      "referral": "�����",
+      "total": "��������: 120 ���"
+    },
+    "session": {
+      "title": "������� ��� ������",
+      "total": "��������"
+    },
+    "recentOrders": {
+      "title": "������� �������",
+      "products": "��������",
+      "category": "�����",
+      "country": "������",
+      "cr": "���� �������",
+      "value": "������",
+      "categories": {
+        "uiKits": "������� ����� ��������",
+        "templates": "�������",
+        "saas": "SaaS"
+      },
+      "crDashboard": "���� ������"
+    }
+  },
+  "notFound": {
+    "error": "���",
+    "message": "���� ���� �� ������ ������ ��� ������ ���� ���� ����!",
+    "backHome": "������ ��� ������ ��������"
+  },
+  "marketing": {
+    "metrics": {
+      "avgClientRating": "����� ����� �������",
+      "instagramFollowers": "������ ��������",
+      "totalRevenue": "������ ���������",
+      "vsLastMonth": "������ ������ ������"
+    },
+    "impressionChart": {
+      "title": "���������� ����� ��������",
+      "totalRevenue": "������ ���������",
+      "sales": "��������",
+      "revenue": "���������",
+      "selectDateRange": "����� ������ ������"
+    },
+    "featuredCampaign": {
+      "title": "������� �������",
+      "viewMore": "��� ������",
+      "delete": "���",
+      "products": "��������",
+      "campaign": "������",
+      "status": "������",
+      "adsCampaign": "���� �������",
+      "campaigns": {
+        "growBrand": "��� ������ �������� ���...",
+        "betterIdeas": "���� ������� ����...",
+        "increaseTraffic": "����� ������ �����..."
+      },
+      "statuses": {
+        "success": "����",
+        "pending": "��� ��������",
+        "failed": "����"
+      }
+    },
+    "trafficStats": {
+      "title": "�������� ���� ������",
+      "today": "�����",
+      "week": "�������",
+      "month": "�����",
+      "viewMore": "��� ������",
+      "delete": "���",
+      "newSubscribers": "������� ���",
+      "conversionRate": "���� �������",
+      "pageBounceRate": "���� �������� ������",
+      "thenLastWeek": "�� ������� ������",
+      "thanYesterday": "�� �����",
+      "thanLastMonth": "�� ����� ������",
+      "newSales": "������ �����"
+    },
+    "trafficSource": {
+      "title": "��� ����� ��������",
+      "viewMore": "��� ������",
+      "delete": "���",
+      "viewAll": "��� ����"
+    }
+  },
+  "crm": {
+    "metrics": {
+      "activeDeal": "������ ������",
+      "revenueTotal": "������ ���������",
+      "closedDeals": "������� �������",
+      "lastMonth": "����� ������"
+    },
+    "statistics": {
+      "title": "����������",
+      "subtitle": "����� ���� ����� ��� ���",
+      "avgYearlyProfit": "����� ����� ������",
+      "sales": "��������",
+      "revenue": "���������",
+      "monthly": "����",
+      "quarterly": "����",
+      "annually": "����"
+    },
+    "estimatedRevenue": {
+      "title": "��������� �������",
+      "subtitle": "����� ���� ����� ��� ���",
+      "goals": "����� �����",
+      "marketing": "�������",
+      "sales": "��������"
+    },
+    "salesCategory": {
+      "title": "��� ��������",
+      "affiliate": "������� ��������",
+      "direct": "�����",
+      "adsense": "�����",
+      "affiliateProgram": "������ ������� ��������",
+      "directBuy": "���� �����",
+      "products": "������",
+      "total": "��������",
+      "usedOf": "�������� ��"
+    },
+    "upcomingSchedule": {
+      "title": "������ ������",
+      "schedules": {
+        "item1": {
+          "title": "����� ������� �������",
+          "description": "������� ������ �������� ������� +6 ������"
+        },
+        "item2": {
+          "title": "����� �������",
+          "description": "������ �� ����� ������� +2 ������"
+        },
+        "item3": {
+          "title": "������ ������ �������",
+          "description": "��� �� ������ ������ ������� +8 ������"
+        }
+      }
+    },
+    "recentOrders": {
+      "title": "������� �������",
+      "searchPlaceholder": "���...",
+      "dealId": "���� ������",
+      "customer": "������",
+      "productService": "������/������",
+      "dealValue": "���� ������",
+      "closeDate": "����� �������",
+      "status": "������",
+      "action": "�������",
+      "products": {
+        "softwareLicense": "����� ���������",
+        "cloudHosting": "������� ������",
+        "webDomain": "���� ���",
+        "sslCertificate": "����� SSL",
+        "premiumSupport": "��� �����"
+      },
+      "statuses": {
+        "complete": "�����",
+        "pending": "��� ��������",
+        "cancel": "����"
+      },
+      "noOrders": "�� ��� ������ ��� �����",
+      "noOrdersDescription": "���� ��� ����� �� ���� ������� ������ ��� �� ���� ���."
+    }
+  },
+  "stocks": {
+    "title": "������",
+    "dividend": {
+      "title": "������� �������",
+      "series": "������� �������",
+      "viewMore": "��� ������",
+      "delete": "���"
+    },
+    "portfolioPerformance": {
+      "title": "���� �������",
+      "subtitle": "���� �������� ����� ��� ���",
+      "series": "���� �������",
+      "monthly": "����",
+      "quarterly": "��� ����",
+      "annually": "����"
+    },
+    "trendingStocks": {
+      "title": "������ �������",
+      "shortStock": "��� ��� �������",
+      "buyStock": "���� �����"
+    },
+    "watchlist": {
+      "title": "����� �������",
+      "viewMore": "��� ������",
+      "delete": "���"
+    },
+    "latestTransactions": {
+      "title": "���� ���������",
+      "searchPlaceholder": "���...",
+      "table": {
+        "name": "�����",
+        "date": "�������",
+        "price": "�����",
+        "category": "�����",
+        "status": "������"
+      },
+      "actions": {
+        "bought": "���� {symbol}",
+        "sell": "��� {symbol}"
+      },
+      "categories": {
+        "finance": "�������",
+        "technology": "���������",
+        "ecommerce": "������� �����������",
+        "media": "����� �������"
+      },
+      "statuses": {
+        "success": "����",
+        "pending": "��� ��������",
+        "failed": "����"
+      }
+    }
+  },
+  "saas": {
+    "title": "SaaS",
+    "metrics": {
+      "overview": "���� ����",
+      "totalRevenue": "������ ���������",
+      "activeUsers": "���������� �������",
+      "clv": "������ ������� ������",
+      "cac": "����� ������ ������",
+      "weekly": "������",
+      "monthly": "����",
+      "yearly": "����",
+      "filter": "�����"
+    },
+    "churnRate": {
+      "title": "���� �������",
+      "subtitle": "������ ��� ����� ��������",
+      "thanLastWeek": "�� ������� ������",
+      "series": "���� �������",
+      "viewMore": "��� ������",
+      "delete": "���"
+    },
+    "userGrowth": {
+      "title": "��� ����������",
+      "subtitle": "������� ����� �� ������ ��������",
+      "thanLastWeek": "�� ������� ������",
+      "series": "���������",
+      "viewMore": "��� ������",
+      "delete": "���"
+    },
+    "conversionFunnel": {
+      "title": "���� �������",
+      "total": "��������: 120 ���",
+      "viewMore": "��� ������",
+      "delete": "���",
+      "series": {
+        "adImpression": "���� ���� ���������",
+        "adImpressions": "���� ���� ���������",
+        "websiteSession": "����� ������",
+        "appDownload": "������� �������",
+        "newUsers": "�������� ���"
+      }
+    },
+    "recentInvoices": {
+      "title": "���� ��������",
+      "table": {
+        "serialNo": "����� ��������:",
+        "closeDate": "����� �������",
+        "user": "��������",
+        "amount": "������",
+        "status": "������"
+      },
+      "statuses": {
+        "complete": "�����",
+        "pending": "��� ��������",
+        "cancelled": "����"
+      }
+    },
+    "productPerformance": {
+      "title": "���� ������",
+      "viewMore": "��� ������",
+      "delete": "���",
+      "tabs": {
+        "dailySales": "�������� �������",
+        "onlineSales": "�������� ��� ��������",
+        "newUsers": "���������� �����"
+      },
+      "digitalProduct": "���� ����",
+      "physicalProduct": "���� ����",
+      "avgDailySales": "����� �������� �������",
+      "totalOnlineSales": "������ �������� ��� ��������",
+      "addedLastMonth": "���� ����� ������",
+      "totalNewUsers": "������ ���������� �����",
+      "series": {
+        "sales": "��������",
+        "revenue": "���������"
+      }
+    },
+    "activities": {
+      "title": "�������",
+      "viewMore": "��� ������",
+      "delete": "���",
+      "newInvoice": "������ �����",
+      "createdInvoice": "���� ������"
+    }
+  },
+  "logistics": {
+    "title": "����������",
+    "metrics": {
+      "totalOrders": "������ �������",
+      "ordersInTransit": "����� �� ������"
+    },
+    "deliveryStatistics": {
+      "title": "�������� �������",
+      "subtitle": "������ ��� ������ ������� 70.5K",
+      "monthly": "����",
+      "yearly": "����",
+      "shipment": "������",
+      "inTransit": "�� ������",
+      "delivery": "�������"
+    },
+    "revenueEarned": {
+      "totalRevenue": "������ ��������� �������",
+      "shippedQuantities": "������� ��������",
+      "newSales": "������ �����"
+    },
+    "deliveryVehicle": {
+      "title": "������ �������",
+      "subtitle": "�������� ������� ��� ������",
+      "thanLastWeek": "�� ������� ������",
+      "onRoute": "�� ������"
+    },
+    "trackingDelivery": {
+      "title": "���� �������",
+      "subtitle": "��� ��� ����� ��� �������"
+    },
+    "trackingProgress": {
+      "trackingId": "���� ������",
+      "inTransit": "�� ������",
+      "pickedUp": "�� ��������",
+      "delivered": "�� �������"
+    },
+    "deliveryMan": {
+      "courier": "����� �������"
+    },
+    "deliveriesActivity": {
+      "title": "����� �������",
+      "subtitle": "���� ����� ����� ������� ������ ��",
+      "tabs": {
+        "all": "���� �������",
+        "delivered": "�� �������",
+        "inTransit": "�� ������",
+        "pending": "��� ��������",
+        "processing": "��� ��������"
+      },
+      "filter": {
+        "button": "�����",
+        "category": "�����",
+        "searchCategory": "����� �� �����...",
+        "company": "������",
+        "searchCompany": "����� �� ����...",
+        "apply": "�����"
+      },
+      "table": {
+        "orderId": "���� �����",
+        "category": "�����",
+        "company": "������",
+        "arrivalTime": "��� ������",
+        "route": "������",
+        "price": "�����",
+        "status": "������"
+      },
+      "categories": {
+        "furniture": "����",
+        "clothing": "�����",
+        "books": "���",
+        "automotive": "������",
+        "electronics": "����������",
+        "health": "���",
+        "toys": "�����",
+        "kitchen": "����",
+        "beauty": "����",
+        "sports": "�����"
+      },
+      "statuses": {
+        "delivered": "�� �������",
+        "inTransit": "�� ������",
+        "pending": "��� ��������",
+        "processing": "��� ��������",
+        "canceled": "����"
+      },
+      "pagination": {
+        "showing": "���",
+        "to": "���",
+        "of": "��",
+        "page": "����"
+      }
+    }
+  },
+  "aiDashboard": {
+    "stats": {
+      "users": "����������",
+      "projects": "��������",
+      "revenue": "���������",
+      "paidUsers": "���������� ���������",
+      "last30Days": "��� 30 �����"
+    },
+    "userRevenue": {
+      "title": "�������� ���������� ����������",
+      "subtitle": "���� ������ �������� ����� ��� ���.",
+      "users": "����������",
+      "revenue": "���������",
+      "monthly": "����",
+      "quarterly": "��� ����",
+      "annually": "����"
+    },
+    "apiToken": {
+      "title": "��������� ��� API",
+      "totalApiTokenUsed": "������ ���� API ���������",
+      "tokenUsed": "����� ��������",
+      "configuredKey": "{count, plural, one {�� ����� ����� API ����} other {�� ����� {count} ������ API}}",
+      "viewAllUsageDetails": "��� ���� ������ ���������"
+    },
+    "userAnalytics": {
+      "title": "������� ����������",
+      "subtitle": "��� ������� ������",
+      "totalUsers": "������ ����������",
+      "freeUsers": "���������� ���������",
+      "paidUsers": "���������� ���������",
+      "ofTotalUser": "�� ������ ����������",
+      "thisMonth": "��� �����",
+      "fromLastMonth": "�� ����� ������",
+      "thisYear": "��� �����",
+      "fromLastYear": "�� ����� ������"
+    },
+    "projectAnalytics": {
+      "title": "������� ��������",
+      "subtitle": "��� ������ ��� ��������",
+      "totalProjects": "������ ��������",
+      "today": "�����",
+      "yesterday": "���",
+      "projectCreated": "�� ����� �������",
+      "thisMonth": "��� �����",
+      "fromLastMonth": "�� ����� ������",
+      "thisYear": "��� �����",
+      "fromLastYear": "�� ����� ������"
+    },
+    "recentTransactions": {
+      "title": "��������� �������",
+      "searchPlaceholder": "���...",
+      "filter": "�����",
+      "noTransactions": "�� ��� ������ ��� �������",
+      "noTransactionsDescription": "���� ��� ����� �� ���� ������� ������ ��� �� ���� ���.",
+      "table": {
+        "paidBy": "��� ������",
+        "packageName": "��� ������",
+        "price": "�����",
+        "paidDate": "����� �����",
+        "status": "������",
+        "actions": "���������"
+      },
+      "packages": {
+        "starterMonthly": "������� - ����",
+        "growthYearly": "����� - ����",
+        "premiumMonthly": "������ - ����"
+      },
+      "statuses": {
+        "active": "���",
+        "expired": "����� ��������"
+      },
+      "pagination": {
+        "previous": "������",
+        "next": "������",
+        "pageOf": "���� {current} �� {total}"
+      }
+    }
+  },
+  "sales": {
+    "salesStats": {
+      "title": "���� ������ ��������",
+      "subtitle": "���� ��������� ������� ���� �������� �� ����� ������",
+      "selectDateRange": "����� ������ ������",
+      "export": "�����",
+      "totalRevenue": "������ ���������",
+      "totalSales": "������ ��������",
+      "conversionRate": "���� �������",
+      "refundRate": "���� ���������",
+      "vsLastMonth": "������ ������ ������",
+      "newSales": "������ �����"
+    },
+    "userRevenueStats": {
+      "title": "�������� ���������� ����������",
+      "subtitle": "���� ������ �������� �� ��� ����.",
+      "daily": "����",
+      "weekly": "������",
+      "monthly": "����",
+      "onlineSales": "�������� ��� ��������",
+      "offlineSales": "�������� �� ������"
+    },
+    "revenueChart": {
+      "title": "������ ���������",
+      "subtitle": "��� ��������� ����� ���� ��� ������",
+      "daily": "����",
+      "weekly": "������",
+      "monthly": "����",
+      "online": "��� ��������",
+      "offline": "�� ������"
+    },
+    "userRetention": {
+      "title": "�������� �����������",
+      "subtitle": "����� �������� ����� �����",
+      "increasedVsLastWeek": "����� ������ �������� ������"
+    },
+    "salesByChannel": {
+      "title": "�������� ��� ������",
+      "subtitle": "���� ���� ��� ���� �������",
+      "increasedVsLastWeek": "����� ������ �������� ������",
+      "channels": {
+        "website": "������ ����������",
+        "email": "������ ����������",
+        "socialMedia": "����� ������� ���������"
+      },
+      "table": {
+        "channels": "�������",
+        "metric": "�������",
+        "total": "��������"
+      }
+    },
+    "salesByCountry": {
+      "title": "�������� ��� ������",
+      "subtitle": "���� ���� ��� �������� ��� ������",
+      "countries": {
+        "usa": "�������� �������",
+        "france": "�����",
+        "japan": "�������",
+        "egypt": "���",
+        "germany": "�������"
+      }
+    },
+    "topProducts": {
+      "title": "���� ��������",
+      "searchPlaceholder": "���...",
+      "noProducts": "�� ��� ������ ��� ������",
+      "noProductsDescription": "���� ����� ������� �����.",
+      "table": {
+        "productName": "��� ������",
+        "productId": "���� ������",
+        "category": "�����",
+        "sales": "��������",
+        "earnings": "�������",
+        "stocks": "�������",
+        "status": "������"
+      },
+      "products": {
+        "classicDenimJacket": "����� ���� �������",
+        "slimFitChinos": "����� ����� ���� ���",
+        "organicCottonTShirt": "�� ���� ��� ����",
+        "leatherAnkleBoots": "���� ���� ����",
+        "woolBlendScarf": "���� ���� �����"
+      },
+      "variants": {
+        "threeSizes": "3 ������",
+        "fourColors": "4 �����",
+        "fiveColors": "5 �����",
+        "sixSizes": "6 ������",
+        "twoColors": "�����"
+      },
+      "categories": {
+        "jacket": "�����",
+        "pants": "�����",
+        "tShirt": "�� ����",
+        "footwear": "�����",
+        "accessory": "�������"
+      },
+      "statuses": {
+        "inStock": "����� ��������",
+        "lowStock": "����� �����",
+        "outOfStock": "��� �������"
+      }
+    }
+  },
+  "finance": {
+    "totalBalanceOverview": {
+      "title": "������ ������",
+      "overview": "���� ���� ��� ������ �������",
+      "thanLastMonth": "������ ������ ������",
+      "primaryAccount": "������ �������:",
+      "seeDetails": "��� ��������",
+      "transfer": "�����",
+      "received": "������",
+      "balance": "������"
+    },
+    "stats": {
+      "totalBalance": "������ ������",
+      "monthlyIncome": "����� ������",
+      "totalSpent": "������ ���������",
+      "savingRate": "���� �������",
+      "thanLastMonth": "������ ������ ������",
+      "goalProgress": "�����: 30% - 3.9% ������"
+    },
+    "cashflow": {
+      "title": "���� ���� ��� ������ ������",
+      "totalRevenue": "������ ���������",
+      "income": "�����",
+      "expense": "���������"
+    },
+    "spending": {
+      "title": "�������",
+      "yearly": "����",
+      "monthly": "����",
+      "total": "��������",
+      "categories": {
+        "activity": "������",
+        "onlinePurchases": "��������� ��� ��������",
+        "groceries": "�������",
+        "digitalGoods": "����� �������",
+        "stationery": "���������",
+        "others": "����"
+      }
+    },
+    "quickSend": {
+      "title": "����� ����",
+      "sendFrom": "����� ��",
+      "currency": "������",
+      "amount": "������",
+      "sendMoney": "����� �������"
+    },
+    "myCards": {
+      "title": "�������",
+      "addCard": "����� �����",
+      "virtualCard": "����� ��������",
+      "recentTransactions": "��������� �������",
+      "seeAllTransactions": "��� ���� ���������",
+      "transactions": {
+        "paymentReceived": "�� ������ ������",
+        "cashbackDesc": "������� ���� �� Stellar Rewards",
+        "netflixSubscription": "������ Netflix",
+        "netflixDesc": "���� ������ ��� ������",
+        "moneyReceived": "�� ������ �������",
+        "paypalDesc": "�� ������ ������ ��� PayPal",
+        "googleAds": "������� Google",
+        "googleAdsDesc": "�� ������ ������ �� ������� Google"
+      }
+    },
+    "transactionsTable": {
+      "title": "��������� �������",
+      "searchPlaceholder": "���...",
+      "filter": "�����",
+      "table": {
+        "orderId": "���� �����",
+        "activity": "������",
+        "price": "�����",
+        "date": "�������",
+        "status": "������"
+      },
+      "activities": {
+        "hotelBooking": "��� ����",
+        "onlineShopping": "���� ��� ��������",
+        "gamePurchase": "���� ����",
+        "utilityBillPayment": "��� ������ �������",
+        "onlineCourseEnrollment": "������� �� ���� �������"
+      },
+      "statuses": {
+        "completed": "�����",
+        "inProgress": "��� �������"
+      }
+    }
+  },
+  "hr": {
+    "header": {
+      "title": "���� ���� ������� �������",
+      "subtitle": "���� �� ���� �� ���� ����� �����.",
+      "dateRange": "16 ����� 2028 - 16 ������ 2028",
+      "addMember": "����� ���"
+    },
+    "quickStats": {
+      "title": "�������� �����",
+      "monthly": "������",
+      "weekly": "��������",
+      "yearly": "������",
+      "thanLastMonth": "�� ����� ������",
+      "thanLastWeek": "�� ������� ������",
+      "thanLastYear": "�� ����� ������",
+      "totalEmployee": "������ ��������",
+      "activeEmployee": "�������� �������",
+      "onLeave": "�� �����",
+      "totalPayroll": "������ �������"
+    },
+    "attendanceOverview": {
+      "title": "���� ���� ��� ������",
+      "monthly": "������",
+      "weekly": "��������",
+      "yearly": "������",
+      "days": {
+        "mon": "�������",
+        "tue": "��������",
+        "wed": "��������",
+        "thu": "������",
+        "fri": "������",
+        "sat": "�����",
+        "sun": "�����"
+      }
+    },
+    "employeeByDepartment": {
+      "title": "�������� ��� �����",
+      "thanLastMonth": "�� ����� ������",
+      "viewDetails": "��� ��������",
+      "exportData": "����� ��������",
+      "departments": {
+        "engineering": "�������",
+        "marketing": "�������",
+        "sales": "��������",
+        "hr": "������� �������",
+        "finance": "�������",
+        "others": "����"
+      }
+    },
+    "interviewAndMeetings": {
+      "title": "��������� �����������",
+      "monthYear": "����� 2027",
+      "joinNow": "�������� ����",
+      "days": {
+        "mon": "�������",
+        "tue": "��������",
+        "wed": "��������",
+        "thu": "������",
+        "fri": "������",
+        "sat": "�����",
+        "sun": "�����"
+      },
+      "meetings": {
+        "productSync": "������ ���� ������",
+        "frontendInterview": "������� �������� - ���� ������ ������"
+      }
+    },
+    "jobStatistics": {
+      "title": "�������� �������",
+      "monthly": "������",
+      "weekly": "��������",
+      "yearly": "������",
+      "totalJob": "������ �������",
+      "activeJob": "����� ����",
+      "interview": "�������",
+      "hired": "�� �������"
+    },
+    "employeeGrowth": {
+      "title": "��� ��������",
+      "weekly": "��������",
+      "monthly": "������",
+      "yearly": "������",
+      "series": "��������",
+      "days": {
+        "sat": "�����",
+        "sun": "�����",
+        "mon": "�������",
+        "tue": "��������",
+        "wed": "��������",
+        "thu": "������",
+        "fri": "������"
+      }
+    },
+    "employeeDirectory": {
+      "title": "���� ��������",
+      "searchPlaceholder": "���...",
+      "filter": "�����",
+      "noEmployeesTitle": "�� ��� ������ ��� ������",
+      "allDepartment": "���� �������",
+      "allStatus": "���� �������",
+      "table": {
+        "users": "����������",
+        "department": "�����",
+        "role": "�����",
+        "status": "������",
+        "joined": "����� ��������",
+        "action": "�������"
+      },
+      "departments": {
+        "all": "���� �������",
+        "engineering": "�������",
+        "hr": "������� �������",
+        "sales": "��������",
+        "marketing": "�������",
+        "finance": "�������"
+      },
+      "statuses": {
+        "all": "���� �������",
+        "active": "���",
+        "onboarding": "��� �������",
+        "onLeave": "�� �����"
+      },
+      "roles": {
+        "seniorDeveloper": "���� ���",
+        "juniorDeveloper": "���� �����",
+        "hrSpecialist": "������ ����� �����",
+        "accountExecutive": "����� ������"
+      },
+      "noEmployees": "�� ��� ������ ��� ������ ������� �������� �������."
+    }
+  }
+}

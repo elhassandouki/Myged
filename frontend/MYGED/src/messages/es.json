@@ -1,0 +1,1219 @@
+{
+  "common": {
+    "home": "Inicio",
+    "edit": "Editar",
+    "close": "Cerrar",
+    "saveChanges": "Guardar cambios",
+    "viewMore": "Ver m?s",
+    "delete": "Eliminar",
+    "filter": "Filtrar",
+    "seeAll": "Ver todo",
+    "confirm": "Confirmar",
+    "cancel": "Cancelar"
+  },
+  "auth": {
+    "loading": "Comprobando tu sesión...",
+    "signInError": "No se pudo iniciar sesión.",
+    "demoCredentials": "Cuenta de prueba: admin@ged.test / password",
+    "title": "Inicia sesión en tu cuenta",
+    "description": "Usa tu cuenta MYGED para continuar.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submitting": "Iniciando sesión...",
+    "submit": "Iniciar sesión"
+  },
+  "sidebar": {
+    "groups": {
+      "menu": "Men?",
+      "support": "Soporte",
+      "others": "Otros"
+    },
+    "badges": {
+      "new": "nuevo",
+      "pro": "pro"
+    },
+    "items": {
+      "dashboard": "Panel",
+      "departments": "Departamentos",
+      "users": "Usuarios",
+      "ecommerceHome": "Comercio electr?nico",
+      "documents": "Documentos",
+      "folders": "Carpetas",
+      "categories": "Categor?as",
+      "tags": "Etiquetas",
+      "favorites": "Favoritos",
+      "sharedDocuments": "Documentos compartidos",
+      "accessRequests": "Solicitudes de acceso",
+      "activityLog": "Registro de actividad",
+      "documentVersions": "Versiones de documentos",
+      "shareLinks": "Enlaces p?blicos",
+      "comments": "Comentarios",
+      "notifications": "Notificaciones",
+      "roles": "Roles",
+      "permissions": "Permisos",
+      "analytics": "Anal?tica",
+      "marketing": "Marketing",
+      "crm": "CRM",
+      "stocks": "Acciones",
+      "saas": "SaaS",
+      "logistics": "Log?stica",
+      "ai": "IA",
+      "sales": "Ventas",
+      "finance": "Finanzas",
+      "aiAssistant": "Asistente de IA",
+      "textGenerator": "Generador de texto",
+      "imageGenerator": "Generador de im?genes",
+      "codeGenerator": "Generador de c?digo",
+      "videoGenerator": "Generador de video",
+      "aiSettings": "Configuraci?n de IA",
+      "ecommerce": "Comercio electr?nico",
+      "products": "Productos",
+      "addProduct": "A?adir producto",
+      "billing": "Facturaci?n",
+      "invoices": "Facturas",
+      "singleInvoice": "Factura individual",
+      "createInvoice": "Crear factura",
+      "transactions": "Transacciones",
+      "singleTransaction": "Transacci?n individual",
+      "calendar": "Calendario",
+      "userProfile": "Perfil de usuario",
+      "task": "Tareas",
+      "taskList": "Lista",
+      "kanban": "Kanban",
+      "forms": "Formularios",
+      "formElements": "Elementos de formulario",
+      "formLayout": "Dise?o de formulario",
+      "tables": "Tablas",
+      "basicTables": "Tablas b?sicas",
+      "dataTables": "Tablas de datos",
+      "pages": "P?ginas",
+      "fileManager": "Gestor de archivos",
+      "pricingTables": "Tablas de precios",
+      "faq": "Preguntas frecuentes",
+      "apiKeys": "Claves API",
+      "integrations": "Integraciones",
+      "blankPage": "P?gina en blanco",
+      "error404": "Error 404",
+      "error500": "Error 500",
+      "error503": "Error 503",
+      "comingSoon": "Pr?ximamente",
+      "maintenance": "Mantenimiento",
+      "successPage": "Exito",
+      "layouts": "Dise?os",
+      "layoutOne": "Dise?o uno",
+      "layoutTwo": "Dise?o dos",
+      "layoutThree": "Dise?o tres",
+      "layoutFour": "Dise?o cuatro",
+      "layoutFive": "Dise?o cinco",
+      "layoutSix": "Dise?o seis",
+      "charts": "Gr?ficos",
+      "lineChart": "Gr?fico de l?neas",
+      "barChart": "Gr?fico de barras",
+      "pieChart": "Gr?fico circular",
+      "radarChart": "Gr?fico de radar",
+      "radialChart": "Gr?fico radial",
+      "maps": "Mapas",
+      "mapsGoogle": "Mapas",
+      "vectorMap": "Mapa vectorial",
+      "uiElements": "Elementos de UI",
+      "alerts": "Alertas",
+      "avatar": "Avatar",
+      "badge": "Insignia",
+      "breadcrumb": "Migas de pan",
+      "buttons": "Botones",
+      "buttonsGroup": "Grupo de botones",
+      "cards": "Tarjetas",
+      "carousel": "Carrusel",
+      "dropdowns": "Desplegables",
+      "images": "Im?genes",
+      "links": "Enlaces",
+      "listView": "Lista",
+      "dialogs": "Di?logos",
+      "notificationUi": "Notificaci?n",
+      "pagination": "Paginaci?n",
+      "popovers": "Popovers",
+      "progressbar": "Barra de progreso",
+      "ribbons": "Cintas",
+      "spinners": "Indicadores de carga",
+      "tabs": "Pesta?as",
+      "tooltips": "Tooltips",
+      "videos": "Videos",
+      "authentication": "Autenticaci?n",
+      "signIn": "Iniciar sesi?n",
+      "signUp": "Registrarse",
+      "resetPassword": "Restablecer contrase?a",
+      "twoStepVerification": "Verificaci?n en dos pasos",
+      "chat": "Chat",
+      "supportMenu": "Soporte",
+      "supportList": "Lista de soporte",
+      "supportReply": "Respuesta de soporte",
+      "email": "Correo",
+      "inbox": "Bandeja de entrada",
+      "inboxDetails": "Detalles",
+      "hr": "Recursos Humanos",
+      "emptyState": "Estado vac?o",
+      "variants01": "Variantes 01",
+      "variants02": "Variantes 02",
+      "variants03": "Variantes 03",
+      "variants04": "Variantes 04",
+      "variants05": "Variantes 05"
+    },
+    "widget": {
+      "title": "Panel n.? 1 de Tailwind CSS",
+      "description": "Plantilla de administraci?n l?der de Tailwind CSS con m?s de 500 componentes y p?ginas de UI.",
+      "purchaseNow": "Comprar ahora"
+    }
+  },
+  "organization": {
+    "departments": {
+      "title": "Departamentos",
+      "description": "Gestiona los departamentos para organizar usuarios y documentos GED.",
+      "add": "A?adir departamento",
+      "search": "Buscar departamentos...",
+      "code": "C?digo",
+      "name": "Nombre",
+      "descriptionField": "Descripci?n",
+      "actions": "Acciones",
+      "empty": "No se encontraron departamentos.",
+      "edit": "Editar departamento",
+      "delete": "Eliminar departamento",
+      "confirmDelete": "?Eliminar el departamento {name}?",
+      "editTitle": "Editar departamento",
+      "createTitle": "Crear departamento",
+      "formDescription": "Introduce los datos del departamento.",
+      "cancel": "Cancelar",
+      "save": "Guardar cambios",
+      "create": "Crear departamento",
+      "duplicateCode": "Este c?digo ya est? en uso.",
+      "duplicateName": "Este nombre de departamento ya est? en uso.",
+      "validationName": "Introduce al menos 2 caracteres.",
+      "validationCode": "Usa entre 2 y 20 letras may?sculas, n?meros o guiones.",
+      "validationDescription": "La descripci?n no puede superar los 2.000 caracteres."
+    },
+    "users": {
+      "title": "Usuarios",
+      "description": "Gestiona las cuentas GED, los roles y los departamentos.",
+      "add": "A?adir usuario",
+      "search": "Buscar usuarios...",
+      "name": "Nombre",
+      "email": "Correo electr?nico",
+      "phone": "Tel�fono",
+      "department": "Departamento",
+      "role": "Rol",
+      "status": "Estado",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "actions": "Acciones",
+      "empty": "No se encontraron usuarios.",
+      "noDepartment": "Sin departamento",
+      "roles": {
+        "admin": "Administrador",
+        "archiviste": "Archivista",
+        "employe": "Empleado",
+        "lecteur": "Lector"
+      },
+      "edit": "Editar usuario",
+      "delete": "Eliminar usuario",
+      "confirmDelete": "?Eliminar al usuario {name}?",
+      "editTitle": "Editar usuario",
+      "createTitle": "Crear usuario",
+      "formDescription": "Introduce los datos de la cuenta y el nivel de acceso.",
+      "cancel": "Cancelar",
+      "save": "Guardar cambios",
+      "create": "Crear usuario",
+      "password": "Contrase?a",
+      "passwordCreateHint": "M?nimo 8 caracteres. Esta demo no env?a ni guarda contrase?as.",
+      "passwordEditHint": "D�jalo vac?o para conservar la contrase?a. Esta demo no env?a contrase?as.",
+      "validationName": "Introduce al menos 2 caracteres.",
+      "validationRole": "Asigna al menos un rol.",
+      "missingRole": "Rol eliminado",
+      "directPermissions": "Permisos directos",
+      "directPermissionsHint": "Estos permisos se asignan directamente al usuario adem?s de sus roles.",
+      "validationEmail": "Introduce un correo electr?nico v?lido.",
+      "validationPhone": "El tel�fono no puede superar los 20 caracteres.",
+      "validationPassword": "Introduce una contrase?a de al menos 8 caracteres.",
+      "duplicateEmail": "Este correo electr?nico ya est? en uso.",
+      "hasDependents": "Este usuario a?n tiene documentos, carpetas o versiones y no se puede eliminar."
+    }
+  },
+  "ged": {
+    "add": "A?adir registro",
+    "search": "Buscar...",
+    "actions": "Acciones",
+    "empty": "No se encontraron registros.",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "confirmDelete": "?Eliminar {name}?",
+    "createResource": "Crear {resource}",
+    "editResource": "Editar {resource}",
+    "create": "Crear",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "required": "Este campo es obligatorio.",
+    "duplicate": "Este valor ya est? en uso.",
+    "yes": "S?",
+    "no": "No",
+    "none": "Ninguno",
+    "noRelatedRecords": "Crea primero un registro relacionado.",
+    "trash": "Ver papelera",
+    "showActive": "Mostrar registros activos",
+    "restore": "Restaurar",
+    "folderHome": "Carpetas", "folderDescription": "Sin descripci?n", "folderBack": "Volver a la carpeta superior", "subfolders": "subcarpetas", "documentsCount": "documentos", "folderDocuments": "Documentos en esta carpeta",
+    "validationNumber": "Introduce un n?mero entero no negativo.",
+    "validationMin": "Introduce un valor de al menos {min}.",
+    "versionDuplicate": "El documento ya tiene ese n?mero de versi?n.",
+    "shareRuleHint": "Elige exactamente un objetivo (documento o carpeta) y un destinatario (usuario o departamento).",
+    "shareTargetError": "Elige un documento o una carpeta, no ambos.",
+    "shareRecipientError": "Elige un usuario o un departamento, no ambos.",
+    "favoriteDuplicate": "Este documento ya est? en los favoritos del usuario.",
+    "fields": {
+      "id": "ID", "parent_id": "Superior", "code": "C?digo", "name": "Nombre", "description": "Descripci?n", "retention_months": "Conservaci?n (meses)", "user_id": "Usuario", "department_id": "Departamento", "path": "Ruta de carpeta", "color": "Color", "reference": "Referencia", "title": "T?tulo", "folder_id": "Carpeta", "category_id": "Categor?a", "status": "Estado", "confidentiality": "Confidencialidad", "document_date": "Fecha del documento", "archived_at": "Archivado el", "retention_until": "Conservar hasta", "tag_ids": "Etiquetas", "content_text": "Texto extra?do", "document_id": "Documento", "version_number": "N?mero de versi?n", "original_name": "Archivo", "file_path": "Ruta del archivo", "mime_type": "Tipo MIME", "extension": "Extensi?n", "size": "Tama?o (bytes)", "checksum": "Suma SHA-256", "change_note": "Nota del cambio", "shared_by": "Compartido por", "access_level": "Nivel de acceso", "expires_at": "Caduca el", "password": "Contrase?a (opcional)", "max_downloads": "L?mite de descargas", "download_count": "Descargas utilizadas", "is_active": "Activo", "requested_level": "Acceso solicitado", "reason": "Motivo", "response": "Respuesta", "processed_by": "Procesado por", "processed_at": "Procesado el", "body": "Comentario", "created_at": "Creado el", "updated_at": "Actualizado el", "action": "Acci?n", "subject_type": "Tipo de asunto", "subject_id": "ID del asunto", "properties": "Propiedades", "ip_address": "Direcci?n IP", "user_agent": "Agente de usuario", "type": "Tipo de notificaci?n", "notifiable_type": "Tipo de destinatario", "notifiable_id": "ID del destinatario", "data": "Datos de notificaci?n", "read_at": "Le?do el", "has_password": "Protegido con contrase?a", "token": "Token"
+    },
+    "values": {
+      "status": { "draft": "Borrador", "active": "Activo", "archived": "Archivado", "pending": "Pendiente", "approved": "Aprobado", "rejected": "Rechazado" },
+      "confidentiality": { "public": "P?blico", "internal": "Interno", "confidential": "Confidencial" },
+      "access_level": { "view": "Ver", "download": "Descargar", "edit": "Editar" },
+      "requested_level": { "view": "Ver", "download": "Descargar", "edit": "Editar" }
+    },
+    "resources": {
+      "documents": { "title": "Documentos", "singular": "documento", "description": "Gestiona los metadatos y la clasificaci?n de documentos GED." },
+      "documentVersions": { "title": "Versiones de documentos", "singular": "versi?n de documento", "description": "A?ade versiones de archivo inmutables y registra sus metadatos." },
+      "folders": { "title": "Carpetas", "singular": "carpeta", "description": "Gestiona el ?rbol de carpetas y sus propietarios." },
+      "categories": { "title": "Categor?as", "singular": "categor?a", "description": "Gestiona el plan jer?rquico de clasificaci?n documental." },
+      "tags": { "title": "Etiquetas", "singular": "etiqueta", "description": "Gestiona las etiquetas y sus colores." },
+      "shares": { "title": "Comparticiones internas", "singular": "compartici?n", "description": "Comparte un documento o carpeta con un usuario o departamento." },
+      "shareLinks": { "title": "Enlaces p?blicos", "singular": "enlace p?blico", "description": "Gestiona enlaces p?blicos, l?mites y vencimientos." },
+      "accessRequests": { "title": "Solicitudes de acceso", "singular": "solicitud de acceso", "description": "Revisa y sigue las solicitudes para acceder a documentos." },
+      "favorites": { "title": "Favoritos", "singular": "favorito", "description": "Gestiona las relaciones de favoritos entre usuarios y documentos." },
+      "comments": { "title": "Comentarios", "singular": "comentario", "description": "Gestiona los comentarios asociados a documentos GED." },
+      "activityLogs": { "title": "Registro de actividad", "singular": "entrada de actividad", "description": "Historial de auditor?a de solo lectura. Las entradas no se modifican." },
+      "notifications": { "title": "Notificaciones", "singular": "notificaci?n", "description": "Gestiona las notificaciones y su estado de lectura." }
+    },
+    "security": {
+      "rolesTitle": "Roles", "rolesDescription": "Crea roles de Spatie y asigna permisos a cada rol.", "permissionsTitle": "Permisos", "permissionsDescription": "Gestiona el cat?logo de permisos para roles y usuarios.", "addRole": "A?adir rol", "addPermission": "A?adir permiso", "name": "Nombre", "guard": "Guard", "permissionsCount": "Permisos asignados", "assignedRoles": "Roles asignados", "permissionsCountLabel": "permisos", "rolesCountLabel": "roles", "actions": "Acciones", "edit": "Editar", "delete": "Eliminar", "confirmDeleteRole": "?Eliminar el rol {name}? Tambi�n se quitar?n las asignaciones a usuarios.", "confirmDeletePermission": "?Eliminar el permiso {name}? Tambi�n se quitar?n sus asignaciones directas y a roles.", "editRole": "Editar rol", "createRole": "Crear rol", "roleFormDescription": "Define el nombre, el guard y los permisos del rol.", "assignPermissions": "Permisos del rol", "editPermission": "Editar permiso", "createPermission": "Crear permiso", "permissionFormDescription": "Usa el formato recurso.acci?n, por ejemplo documents.view.", "validationName": "Introduce al menos 2 caracteres.", "validationPermission": "Introduce un permiso de al menos 3 caracteres.", "duplicate": "Este nombre ya existe para el guard seleccionado.", "cancel": "Cancelar", "save": "Guardar cambios"
+    }
+  },
+  "header": {
+    "searchPlaceholder": "Buscar o escribir un comando...",
+    "toggleSidebar": "Alternar barra lateral",
+    "notifications": {
+      "title": "Notificaciones",
+      "requestsPermission": "solicita permiso para cambiar",
+      "project": "Proyecto",
+      "minAgo": "hace {count} min",
+      "hrAgo": "hace {count} h",
+      "viewAll": "Ver todas las notificaciones"
+    }
+  },
+  "userDropdown": {
+    "editProfile": "Editar perfil",
+    "accountSettings": "Configuraci?n de la cuenta",
+    "support": "Soporte",
+    "language": "Idioma",
+    "signOut": "Cerrar sesi?n"
+  },
+  "ecommerce": {
+    "title": "Panel de comercio electr?nico",
+    "metrics": {
+      "customers": "Clientes",
+      "orders": "Pedidos"
+    },
+    "months": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    },
+    "monthlySales": {
+      "title": "Ventas mensuales",
+      "series": "Ventas"
+    },
+    "monthlyTarget": {
+      "title": "Objetivo mensual",
+      "subtitle": "Objetivo que has fijado para cada mes",
+      "earned": "Hoy has ganado {amount}, m?s que el mes pasado. ?Sigue as?!",
+      "target": "Objetivo",
+      "revenue": "Ingresos",
+      "today": "Hoy"
+    },
+    "statistics": {
+      "title": "Estad?sticas",
+      "subtitle": "Objetivo que has fijado para cada mes",
+      "overview": "Resumen",
+      "sales": "Ventas",
+      "revenue": "Ingresos",
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "annually": "Anual",
+      "selectDateRange": "Seleccionar rango de fechas"
+    },
+    "recentOrders": {
+      "title": "Pedidos recientes",
+      "products": "Productos",
+      "category": "Categor?a",
+      "price": "Precio",
+      "status": "Estado",
+      "variants": "{count, plural, one {# variante} other {# variantes}}",
+      "categories": {
+        "laptop": "Port?til",
+        "watch": "Reloj",
+        "smartphone": "Smartphone",
+        "electronics": "Electr?nica",
+        "accessories": "Accesorios"
+      },
+      "statuses": {
+        "delivered": "Entregado",
+        "pending": "Pendiente",
+        "canceled": "Cancelado"
+      }
+    },
+    "demographic": {
+      "title": "Demograf?a de clientes",
+      "subtitle": "N?mero de clientes por pa?s",
+      "customers": "{count} clientes",
+      "usa": "USA",
+      "france": "France",
+      "yemen": "Yemen",
+      "uk": "UK"
+    }
+  },
+  "analytics": {
+    "metrics": {
+      "uniqueVisitors": "Visitantes ?nicos",
+      "totalPageviews": "P?ginas vistas totales",
+      "bounceRate": "Tasa de rebote",
+      "visitDuration": "Duraci?n de la visita",
+      "vsLastMonth": "Vs el mes anterior"
+    },
+    "barChart": {
+      "title": "Anal?tica",
+      "subtitle": "Anal?tica de visitantes de los ?ltimos 30 d?as",
+      "twelveMonths": "12 meses",
+      "thirtyDays": "30 d?as",
+      "sevenDays": "7 d?as",
+      "twentyFourHours": "24 horas",
+      "visitors": "Visitantes"
+    },
+    "topChannels": {
+      "title": "Canales principales",
+      "source": "Fuente",
+      "visitors": "Visitantes",
+      "channelsReport": "Informe de canales"
+    },
+    "topPages": {
+      "title": "P?ginas principales",
+      "source": "Fuente",
+      "pageview": "P?ginas vistas",
+      "channelsReport": "Informe de canales"
+    },
+    "activeUsers": {
+      "title": "Usuarios activos",
+      "liveVisitors": "Visitantes en vivo",
+      "avgDaily": "Promedio diario",
+      "avgWeekly": "Promedio semanal",
+      "avgMonthly": "Promedio mensual"
+    },
+    "acquisitionChannels": {
+      "title": "Canales de adquisici?n",
+      "direct": "Directo",
+      "organic": "Org?nico",
+      "referral": "Referencia",
+      "total": "Total: 120k"
+    },
+    "session": {
+      "title": "Sesiones por dispositivo",
+      "total": "Total"
+    },
+    "recentOrders": {
+      "title": "Pedidos recientes",
+      "products": "Productos",
+      "category": "Categor?a",
+      "country": "Pa?s",
+      "cr": "CR",
+      "value": "Valor",
+      "categories": {
+        "uiKits": "Kits de interfaz",
+        "templates": "Plantillas",
+        "saas": "SaaS"
+      },
+      "crDashboard": "Panel"
+    }
+  },
+  "notFound": {
+    "error": "ERROR",
+    "message": "?Parece que no podemos encontrar la p?gina que buscas!",
+    "backHome": "Volver a la p?gina de inicio"
+  },
+  "marketing": {
+    "metrics": {
+      "avgClientRating": "Calificaci?n media de clientes",
+      "instagramFollowers": "Seguidores de Instagram",
+      "totalRevenue": "Ingresos totales",
+      "vsLastMonth": "Vs el mes anterior"
+    },
+    "impressionChart": {
+      "title": "Impresi?n y tr?fico de datos",
+      "totalRevenue": "Ingresos totales",
+      "sales": "Ventas",
+      "revenue": "Ingresos",
+      "selectDateRange": "Seleccionar rango de fechas"
+    },
+    "featuredCampaign": {
+      "title": "Campa?as destacadas",
+      "viewMore": "Ver m?s",
+      "delete": "Eliminar",
+      "products": "Productos",
+      "campaign": "Campa?a",
+      "status": "Estado",
+      "adsCampaign": "Campa?a publicitaria",
+      "campaigns": {
+        "growBrand": "Haz crecer tu marca con...",
+        "betterIdeas": "Crea mejores ideas...",
+        "increaseTraffic": "Aumenta el tr?fico de tu web..."
+      },
+      "statuses": {
+        "success": "Exito",
+        "pending": "Pendiente",
+        "failed": "Fallido"
+      }
+    },
+    "trafficStats": {
+      "title": "Estad?sticas de tr?fico",
+      "today": "Hoy",
+      "week": "Semana",
+      "month": "Mes",
+      "viewMore": "Ver m?s",
+      "delete": "Eliminar",
+      "newSubscribers": "Nuevos suscriptores",
+      "conversionRate": "Tasa de conversi?n",
+      "pageBounceRate": "Tasa de rebote de p?gina",
+      "thenLastWeek": "que la semana pasada",
+      "thanYesterday": "que ayer",
+      "thanLastMonth": "que el mes pasado",
+      "newSales": "Nuevas ventas"
+    },
+    "trafficSource": {
+      "title": "Fuente de tr?fico principal",
+      "viewMore": "Ver m?s",
+      "delete": "Eliminar",
+      "viewAll": "Ver todo"
+    }
+  },
+  "crm": {
+    "metrics": {
+      "activeDeal": "Trato activo",
+      "revenueTotal": "Ingresos totales",
+      "closedDeals": "Tratos cerrados",
+      "lastMonth": "el mes pasado"
+    },
+    "statistics": {
+      "title": "Estad?sticas",
+      "subtitle": "Objetivo establecido para cada mes",
+      "avgYearlyProfit": "Beneficio anual promedio",
+      "sales": "Ventas",
+      "revenue": "Ingresos",
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "annually": "Anual"
+    },
+    "estimatedRevenue": {
+      "title": "Ingresos estimados",
+      "subtitle": "Objetivo establecido para cada mes",
+      "goals": "Objetivos de junio",
+      "marketing": "Marketing",
+      "sales": "Ventas"
+    },
+    "salesCategory": {
+      "title": "Categor?a de ventas",
+      "affiliate": "Afiliado",
+      "direct": "Directo",
+      "adsense": "Adsense",
+      "affiliateProgram": "Programa de afiliados",
+      "directBuy": "Compra directa",
+      "products": "Productos",
+      "total": "Total",
+      "usedOf": "Usado de"
+    },
+    "upcomingSchedule": {
+      "title": "Pr?ximo calendario",
+      "schedules": {
+        "item1": {
+          "title": "Prensa de anal?tica de negocios",
+          "description": "Explorando el futuro impulsado por datos +6 m?s"
+        },
+        "item2": {
+          "title": "Sprint de negocios",
+          "description": "T�cnicas de sprint de negocios +2 m?s"
+        },
+        "item3": {
+          "title": "Reuni?n de revisi?n de clientes",
+          "description": "Perspectivas de la reuni?n de clientes +8 m?s"
+        }
+      }
+    },
+    "recentOrders": {
+      "title": "Pedidos recientes",
+      "searchPlaceholder": "Buscar...",
+      "dealId": "ID de trato",
+      "customer": "Cliente",
+      "productService": "Producto/Servicio",
+      "dealValue": "Valor del trato",
+      "closeDate": "Fecha de cierre",
+      "status": "Estado",
+      "action": "Acci?n",
+      "products": {
+        "softwareLicense": "Licencia de software",
+        "cloudHosting": "Alojamiento en la nube",
+        "webDomain": "Dominio web",
+        "sslCertificate": "Certificado SSL",
+        "premiumSupport": "Soporte premium"
+      },
+      "statuses": {
+        "complete": "Completado",
+        "pending": "Pendiente",
+        "cancel": "Cancelado"
+      },
+      "noOrders": "No se encontraron pedidos",
+      "noOrdersDescription": "Intente ajustar su b?squeda o filtro para encontrar lo que busca."
+    }
+  },
+  "stocks": {
+    "title": "Acciones",
+    "dividend": {
+      "title": "Dividendo",
+      "series": "Dividendo",
+      "viewMore": "Ver m?s",
+      "delete": "Eliminar"
+    },
+    "portfolioPerformance": {
+      "title": "Rendimiento de la cartera",
+      "subtitle": "Aqu? est?n tus estad?sticas de rendimiento de cada mes",
+      "series": "Rendimiento de la cartera",
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "annually": "Anual"
+    },
+    "trendingStocks": {
+      "title": "Acciones en tendencia",
+      "shortStock": "Vender en corto",
+      "buyStock": "Comprar acci?n"
+    },
+    "watchlist": {
+      "title": "Mi lista de seguimiento",
+      "viewMore": "Ver m?s",
+      "delete": "Eliminar"
+    },
+    "latestTransactions": {
+      "title": "?ltimas transacciones",
+      "searchPlaceholder": "Buscar...",
+      "table": {
+        "name": "Nombre",
+        "date": "Fecha",
+        "price": "Precio",
+        "category": "Categor?a",
+        "status": "Estado"
+      },
+      "actions": {
+        "bought": "Comprado {symbol}",
+        "sell": "Vender {symbol}"
+      },
+      "categories": {
+        "finance": "Finanzas",
+        "technology": "Tecnolog?a",
+        "ecommerce": "Comercio electr?nico",
+        "media": "Redes sociales"
+      },
+      "statuses": {
+        "success": "Exito",
+        "pending": "Pendiente",
+        "failed": "Fallido"
+      }
+    }
+  },
+  "saas": {
+    "title": "SaaS",
+    "metrics": {
+      "overview": "Resumen general",
+      "totalRevenue": "Ingresos totales",
+      "activeUsers": "Usuarios activos",
+      "clv": "Valor de vida del cliente",
+      "cac": "Coste de adquisici?n de clientes",
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "yearly": "Anual",
+      "filter": "Filtrar"
+    },
+    "churnRate": {
+      "title": "Tasa de cancelaci?n",
+      "subtitle": "Cambio al plan gratuito",
+      "thanLastWeek": "que la semana pasada",
+      "series": "Tasa de cancelaci?n",
+      "viewMore": "Ver m?s",
+      "delete": "Eliminar"
+    },
+    "userGrowth": {
+      "title": "Crecimiento de usuarios",
+      "subtitle": "Nuevos registros web + m?vil",
+      "thanLastWeek": "que la semana pasada",
+      "series": "Ingresos",
+      "viewMore": "Ver m?s",
+      "delete": "Eliminar"
+    },
+    "conversionFunnel": {
+      "title": "Embudo de conversi?n",
+      "total": "Total: 120k",
+      "viewMore": "Ver m?s",
+      "delete": "Eliminar",
+      "series": {
+        "adImpression": "Impresi?n de anuncios",
+        "adImpressions": "Impresiones de anuncios",
+        "websiteSession": "Sesiones del sitio web",
+        "appDownload": "Descargas de la app",
+        "newUsers": "Nuevos usuarios"
+      }
+    },
+    "recentInvoices": {
+      "title": "Facturas recientes",
+      "table": {
+        "serialNo": "N.? de serie:",
+        "closeDate": "Fecha de cierre",
+        "user": "Usuario",
+        "amount": "Monto",
+        "status": "Estado"
+      },
+      "statuses": {
+        "complete": "Completado",
+        "pending": "Pendiente",
+        "cancelled": "Cancelado"
+      }
+    },
+    "productPerformance": {
+      "title": "Rendimiento del producto",
+      "viewMore": "Ver m?s",
+      "delete": "Eliminar",
+      "tabs": {
+        "dailySales": "Ventas diarias",
+        "onlineSales": "Ventas en l?nea",
+        "newUsers": "Nuevos usuarios"
+      },
+      "digitalProduct": "Producto digital",
+      "physicalProduct": "Producto f?sico",
+      "avgDailySales": "Ventas diarias promedio",
+      "totalOnlineSales": "Ventas totales en l?nea",
+      "addedLastMonth": "A?adidos el mes pasado",
+      "totalNewUsers": "Total de nuevos usuarios",
+      "series": {
+        "sales": "Ventas",
+        "revenue": "Ingresos"
+      }
+    },
+    "activities": {
+      "title": "Actividades",
+      "viewMore": "Ver m?s",
+      "delete": "Eliminar",
+      "newInvoice": "Nueva factura",
+      "createdInvoice": "cre? la factura"
+    }
+  },
+  "logistics": {
+    "title": "Log?stica",
+    "metrics": {
+      "totalOrders": "Pedidos totales",
+      "ordersInTransit": "Pedidos en tr?nsito"
+    },
+    "deliveryStatistics": {
+      "title": "Estad?sticas de entrega",
+      "subtitle": "N?mero total de entregas 70.5K",
+      "monthly": "Mensual",
+      "yearly": "Anual",
+      "shipment": "Env?o",
+      "inTransit": "En tr?nsito",
+      "delivery": "Entrega"
+    },
+    "revenueEarned": {
+      "totalRevenue": "Ingresos totales obtenidos",
+      "shippedQuantities": "Cantidades enviadas",
+      "newSales": "Nuevas ventas"
+    },
+    "deliveryVehicle": {
+      "title": "Veh?culos de entrega",
+      "subtitle": "Veh?culos operando en carretera",
+      "thanLastWeek": "que la semana pasada",
+      "onRoute": "En ruta"
+    },
+    "trackingDelivery": {
+      "title": "Seguimiento de entrega",
+      "subtitle": "Historial de entregas visto recientemente"
+    },
+    "trackingProgress": {
+      "trackingId": "ID de seguimiento",
+      "inTransit": "En tr?nsito",
+      "pickedUp": "Recogido",
+      "delivered": "Entregado"
+    },
+    "deliveryMan": {
+      "courier": "Mensajero"
+    },
+    "deliveriesActivity": {
+      "title": "Actividades de entrega",
+      "subtitle": "Rastrea tus actividades de env?o recientes",
+      "tabs": {
+        "all": "Todos los env?os",
+        "delivered": "Entregado",
+        "inTransit": "En tr?nsito",
+        "pending": "Pendiente",
+        "processing": "En proceso"
+      },
+      "filter": {
+        "button": "Filtrar",
+        "category": "Categor?a",
+        "searchCategory": "Buscar categor?a...",
+        "company": "Empresa",
+        "searchCompany": "Buscar empresa...",
+        "apply": "Aplicar"
+      },
+      "table": {
+        "orderId": "ID de pedido",
+        "category": "Categor?a",
+        "company": "Empresa",
+        "arrivalTime": "Hora de llegada",
+        "route": "Ruta",
+        "price": "Precio",
+        "status": "Estado"
+      },
+      "categories": {
+        "furniture": "Muebles",
+        "clothing": "Ropa",
+        "books": "Libros",
+        "automotive": "Automotriz",
+        "electronics": "Electr?nica",
+        "health": "Salud",
+        "toys": "Juguetes",
+        "kitchen": "Cocina",
+        "beauty": "Belleza",
+        "sports": "Deportes"
+      },
+      "statuses": {
+        "delivered": "Entregado",
+        "inTransit": "En tr?nsito",
+        "pending": "Pendiente",
+        "processing": "Procesando",
+        "canceled": "Cancelado"
+      },
+      "pagination": {
+        "showing": "Mostrando",
+        "to": "a",
+        "of": "de",
+        "page": "P?gina"
+      }
+    }
+  },
+  "aiDashboard": {
+    "stats": {
+      "users": "Usuarios",
+      "projects": "Proyectos",
+      "revenue": "Ingresos",
+      "paidUsers": "Usuarios de pago",
+      "last30Days": "?ltimos 30 d?as"
+    },
+    "userRevenue": {
+      "title": "Estad?sticas de usuarios e ingresos",
+      "subtitle": "Visualice el progreso y la interacci?n mes a mes.",
+      "users": "Usuarios",
+      "revenue": "Ingresos",
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "annually": "Anual"
+    },
+    "apiToken": {
+      "title": "Uso de tokens de API",
+      "totalApiTokenUsed": "Total de tokens de API usados",
+      "tokenUsed": "Tokens usados",
+      "configuredKey": "{count, plural, one {# clave de API configurada} other {# claves de API configuradas}}",
+      "viewAllUsageDetails": "Ver todos los detalles de uso"
+    },
+    "userAnalytics": {
+      "title": "An?lisis de usuarios",
+      "subtitle": "Informaci?n sobre los usuarios de la plataforma",
+      "totalUsers": "Total de usuarios",
+      "freeUsers": "Usuarios gratuitos",
+      "paidUsers": "Usuarios de pago",
+      "ofTotalUser": "del total de usuarios",
+      "thisMonth": "Este mes",
+      "fromLastMonth": "desde el mes pasado",
+      "thisYear": "Este a?o",
+      "fromLastYear": "desde el a?o pasado"
+    },
+    "projectAnalytics": {
+      "title": "An?lisis de proyectos",
+      "subtitle": "Ver informaci?n detallada de los proyectos",
+      "totalProjects": "Total de proyectos",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "projectCreated": "Proyecto creado",
+      "thisMonth": "Este mes",
+      "fromLastMonth": "desde el mes pasado",
+      "thisYear": "Este a?o",
+      "fromLastYear": "desde el a?o pasado"
+    },
+    "recentTransactions": {
+      "title": "Transacciones recientes",
+      "searchPlaceholder": "Buscar...",
+      "filter": "Filtrar",
+      "noTransactions": "No se encontraron transacciones",
+      "noTransactionsDescription": "Intente ajustar su b?squeda o filtro para encontrar lo que busca.",
+      "table": {
+        "paidBy": "Pagado por",
+        "packageName": "Nombre del paquete",
+        "price": "Precio",
+        "paidDate": "Fecha de pago",
+        "status": "Estado",
+        "actions": "Acciones"
+      },
+      "packages": {
+        "starterMonthly": "Inicial - Mensual",
+        "growthYearly": "Crecimiento - Anual",
+        "premiumMonthly": "Premium - Mensual"
+      },
+      "statuses": {
+        "active": "Activo",
+        "expired": "Caducado"
+      },
+      "pagination": {
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "pageOf": "P?gina {current} de {total}"
+      }
+    }
+  },
+  "sales": {
+    "salesStats": {
+      "title": "Panel de ventas",
+      "subtitle": "Rastree los ingresos, el rendimiento y el crecimiento de las ventas en tiempo real",
+      "selectDateRange": "Seleccionar rango de fechas",
+      "export": "Exportar",
+      "totalRevenue": "Ingresos totales",
+      "totalSales": "Ventas totales",
+      "conversionRate": "Tasa de conversi?n",
+      "refundRate": "Tasa de reembolso",
+      "vsLastMonth": "frente al mes pasado",
+      "newSales": "Nuevas ventas"
+    },
+    "userRevenueStats": {
+      "title": "Estad?sticas de usuarios e ingresos",
+      "subtitle": "Visualice el progreso y la interacci?n mes a mes.",
+      "daily": "Diario",
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "onlineSales": "Ventas en l?nea",
+      "offlineSales": "Ventas fuera de l?nea"
+    },
+    "revenueChart": {
+      "title": "Desglose de ingresos",
+      "subtitle": "Informaci?n sobre ingresos y descripci?n general del rendimiento",
+      "daily": "Diario",
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "online": "En l?nea",
+      "offline": "Fuera de l?nea"
+    },
+    "userRetention": {
+      "title": "Retenci?n de usuarios",
+      "subtitle": "Interacci?n de los usuarios a lo largo del tiempo",
+      "increasedVsLastWeek": "Incremento frente a la semana pasada"
+    },
+    "salesByChannel": {
+      "title": "Ventas por canal",
+      "subtitle": "Resumen del rendimiento del canal",
+      "increasedVsLastWeek": "Incremento frente a la semana pasada",
+      "channels": {
+        "website": "Sitio web",
+        "email": "Correo electr?nico",
+        "socialMedia": "Redes sociales"
+      },
+      "table": {
+        "channels": "Canales",
+        "metric": "M�trica",
+        "total": "Total"
+      }
+    },
+    "salesByCountry": {
+      "title": "Ventas por pa?s",
+      "subtitle": "Resumen de ventas por pa?s",
+      "countries": {
+        "usa": "EE. UU.",
+        "france": "Francia",
+        "japan": "Jap?n",
+        "egypt": "Egipto",
+        "germany": "Alemania"
+      }
+    },
+    "topProducts": {
+      "title": "Productos destacados",
+      "searchPlaceholder": "Buscar...",
+      "noProducts": "No se encontraron productos",
+      "noProductsDescription": "Intente cambiar su t�rmino de b?squeda.",
+      "table": {
+        "productName": "Nombre del producto",
+        "productId": "ID del producto",
+        "category": "Categor?a",
+        "sales": "Ventas",
+        "earnings": "Ganancias",
+        "stocks": "Existencias",
+        "status": "Estado"
+      },
+      "products": {
+        "classicDenimJacket": "Chaqueta vaquera cl?sica",
+        "slimFitChinos": "Pantalones chinos slim fit",
+        "organicCottonTShirt": "Camiseta de algod?n org?nico",
+        "leatherAnkleBoots": "Botines de cuero",
+        "woolBlendScarf": "Bufanda de mezcla de lana"
+      },
+      "variants": {
+        "threeSizes": "3 tallas",
+        "fourColors": "4 colores",
+        "fiveColors": "5 colores",
+        "sixSizes": "6 tallas",
+        "twoColors": "2 colores"
+      },
+      "categories": {
+        "jacket": "Chaqueta",
+        "pants": "Pantalones",
+        "tShirt": "Camiseta",
+        "footwear": "Calzado",
+        "accessory": "Accesorio"
+      },
+      "statuses": {
+        "inStock": "En stock",
+        "lowStock": "Poco stock",
+        "outOfStock": "Agotado"
+      }
+    }
+  },
+  "finance": {
+    "totalBalanceOverview": {
+      "title": "Saldo total",
+      "overview": "Resumen de sus fondos actuales",
+      "thanLastMonth": "frente al mes pasado",
+      "primaryAccount": "Cuenta principal:",
+      "seeDetails": "Ver detalles",
+      "transfer": "Transferir",
+      "received": "Recibido",
+      "balance": "Saldo"
+    },
+    "stats": {
+      "totalBalance": "Saldo total",
+      "monthlyIncome": "Ingresos mensuales",
+      "totalSpent": "Total gastado",
+      "savingRate": "Tasa de ahorro",
+      "thanLastMonth": "frente al mes pasado",
+      "goalProgress": "Meta: 30% - 3.9% restante"
+    },
+    "cashflow": {
+      "title": "Resumen de flujo de caja",
+      "totalRevenue": "Ingresos totales",
+      "income": "Ingresos",
+      "expense": "Gastos"
+    },
+    "spending": {
+      "title": "Gastos",
+      "yearly": "Anual",
+      "monthly": "Mensual",
+      "total": "Total",
+      "categories": {
+        "activity": "Actividad",
+        "onlinePurchases": "Compras en l?nea",
+        "groceries": "Comestibles",
+        "digitalGoods": "Bienes digitales",
+        "stationery": "Papeler?a",
+        "others": "Otros"
+      }
+    },
+    "quickSend": {
+      "title": "Env?o r?pido",
+      "sendFrom": "Enviar desde",
+      "currency": "Moneda",
+      "amount": "Monto",
+      "sendMoney": "Enviar dinero"
+    },
+    "myCards": {
+      "title": "Mis tarjetas",
+      "addCard": "A?adir tarjeta",
+      "virtualCard": "Tarjeta virtual",
+      "recentTransactions": "Transacciones recientes",
+      "seeAllTransactions": "Ver todas las transacciones",
+      "transactions": {
+        "paymentReceived": "Pago recibido",
+        "cashbackDesc": "Reembolso de Stellar Rewards",
+        "netflixSubscription": "Suscripci?n a Netflix",
+        "netflixDesc": "Cargo de suscripci?n de septiembre",
+        "moneyReceived": "Dinero recibido",
+        "paypalDesc": "Pago recibido mediante PayPal",
+        "googleAds": "Google Ads",
+        "googleAdsDesc": "Pago recibido de Google Ads"
+      }
+    },
+    "transactionsTable": {
+      "title": "Transacciones recientes",
+      "searchPlaceholder": "Buscar...",
+      "filter": "Filtro",
+      "table": {
+        "orderId": "ID del pedido",
+        "activity": "Actividad",
+        "price": "Precio",
+        "date": "Fecha",
+        "status": "Estado"
+      },
+      "activities": {
+        "hotelBooking": "Reserva de hotel",
+        "onlineShopping": "Compras en l?nea",
+        "gamePurchase": "Compra de juegos",
+        "utilityBillPayment": "Pago de servicios p?blicos",
+        "onlineCourseEnrollment": "Inscripci?n en curso en l?nea"
+      },
+      "statuses": {
+        "completed": "Completado",
+        "inProgress": "En progreso"
+      }
+    }
+  },
+  "hr": {
+    "header": {
+      "title": "Panel de RR. HH.",
+      "subtitle": "Esto es lo que est? sucediendo en tu equipo.",
+      "dateRange": "16 ago. 2028 - 16 sep. 2028",
+      "addMember": "A?adir miembro"
+    },
+    "quickStats": {
+      "title": "Estad?sticas r?pidas",
+      "monthly": "Mensual",
+      "weekly": "Semanal",
+      "yearly": "Anual",
+      "thanLastMonth": "que el mes anterior",
+      "thanLastWeek": "que la semana anterior",
+      "thanLastYear": "que el a?o anterior",
+      "totalEmployee": "Total de empleados",
+      "activeEmployee": "Empleados activos",
+      "onLeave": "De permiso",
+      "totalPayroll": "N?mina total"
+    },
+    "attendanceOverview": {
+      "title": "Resumen de asistencia",
+      "monthly": "Mensual",
+      "weekly": "Semanal",
+      "yearly": "Anual",
+      "days": {
+        "mon": "Lun",
+        "tue": "Mar",
+        "wed": "Mi�",
+        "thu": "Jue",
+        "fri": "Vie",
+        "sat": "S?b",
+        "sun": "Dom"
+      }
+    },
+    "employeeByDepartment": {
+      "title": "Empleados por departamento",
+      "thanLastMonth": "que el mes anterior",
+      "viewDetails": "Ver detalles",
+      "exportData": "Exportar datos",
+      "departments": {
+        "engineering": "Ingenier?a",
+        "marketing": "Marketing",
+        "sales": "Ventas",
+        "hr": "Recursos Humanos",
+        "finance": "Finanzas",
+        "others": "Otros"
+      }
+    },
+    "interviewAndMeetings": {
+      "title": "Entrevistas y reuniones",
+      "monthYear": "Enero 2027",
+      "joinNow": "Unirse ahora",
+      "days": {
+        "mon": "Lun",
+        "tue": "Mar",
+        "wed": "Mi�",
+        "thu": "Jue",
+        "fri": "Vie",
+        "sat": "S?b",
+        "sun": "Dom"
+      },
+      "meetings": {
+        "productSync": "Sincronizaci?n del equipo de producto",
+        "frontendInterview": "Entrevista de candidatos - Desarrollador Frontend"
+      }
+    },
+    "jobStatistics": {
+      "title": "Estad?sticas de empleo",
+      "monthly": "Mensual",
+      "weekly": "Semanal",
+      "yearly": "Anual",
+      "totalJob": "Total de empleos",
+      "activeJob": "Empleos activos",
+      "interview": "En entrevista",
+      "hired": "Contratados"
+    },
+    "employeeGrowth": {
+      "title": "Crecimiento de empleados",
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "yearly": "Anual",
+      "series": "Empleados",
+      "days": {
+        "sat": "S?b",
+        "sun": "Dom",
+        "mon": "Lun",
+        "tue": "Mar",
+        "wed": "Mi�",
+        "thu": "Jue",
+        "fri": "Vie"
+      }
+    },
+    "employeeDirectory": {
+      "title": "Directorio de empleados",
+      "searchPlaceholder": "Buscar...",
+      "filter": "Filtrar",
+      "noEmployeesTitle": "No se encontraron empleados",
+      "allDepartment": "Todos los departamentos",
+      "allStatus": "Todos los estados",
+      "table": {
+        "users": "Usuarios",
+        "department": "Departamento",
+        "role": "Rol",
+        "status": "Estado",
+        "joined": "Ingreso",
+        "action": "Acci?n"
+      },
+      "departments": {
+        "all": "Todos los departamentos",
+        "engineering": "Ingenier?a",
+        "hr": "RR. HH.",
+        "sales": "Ventas",
+        "marketing": "Marketing",
+        "finance": "Finanzas"
+      },
+      "statuses": {
+        "all": "Todos los estados",
+        "active": "Activo",
+        "onboarding": "Incorporaci?n",
+        "onLeave": "De permiso"
+      },
+      "roles": {
+        "seniorDeveloper": "Desarrollador Senior",
+        "juniorDeveloper": "Desarrollador Junior",
+        "hrSpecialist": "Especialista en RR. HH.",
+        "accountExecutive": "Ejecutivo de cuentas"
+      },
+      "noEmployees": "No se encontraron empleados que coincidan con los criterios seleccionados."
+    }
+  }
+}
