@@ -24,7 +24,13 @@ export async function api<T>(
     ?.slice("XSRF-TOKEN=".length);
   const headers = new Headers(requestOptions.headers);
   headers.set("Accept", "application/json");
-  if (requestOptions.body) headers.set("Content-Type", "application/json");
+  if (
+    requestOptions.body &&
+    !(requestOptions.body instanceof FormData) &&
+    !headers.has("Content-Type")
+  ) {
+    headers.set("Content-Type", "application/json");
+  }
   if (xsrf) headers.set("X-XSRF-TOKEN", decodeURIComponent(xsrf));
   const response = await fetch(`${API_URL}/api${path}`, {
     ...requestOptions,

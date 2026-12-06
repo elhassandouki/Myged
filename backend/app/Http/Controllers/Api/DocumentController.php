@@ -23,6 +23,7 @@ class DocumentController extends Controller
         Gate::authorize('viewAny', Document::class);
 
         $documents = Document::query()
+            ->when($request->boolean('trashed'), fn ($q) => $q->onlyTrashed())
             ->visibleTo($request->user())
             ->search($request->string('q')->toString())
             ->when($request->filled('folder_id'), fn ($q) => $q->where('folder_id', $request->integer('folder_id')))

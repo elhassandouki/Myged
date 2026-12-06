@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb";
 import { PageMeta } from "@/components/shared/page-meta";
 import { useTranslations } from "@/i18n";
+import { api } from "@/services/api-client";
 import { PencilIcon, PlusIcon, SearchIcon, TrashBinIcon } from "@/icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo, useState } from "react";
@@ -43,6 +44,7 @@ export default function DepartmentsPage() {
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Department | null>(null);
+  const [apiError, setApiError] = useState("");
   const departmentSchema = z.object({
     name: z.string().trim().min(2, t("validationName")),
     code: z
@@ -65,8 +67,12 @@ export default function DepartmentsPage() {
   });
 
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(departments));
-  }, [departments]);
+    let active = true;
+    api<{ data: Department[] }>("/departments")
+      .then(({ data }) => active && setDepartments(data))
+      .catch((error: unknown) => active && setApiError(error instanceof Error ? error.message : String(error)));
+    return () => { active = false; };
+  }, []);
 
   const filteredDepartments = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -91,7 +97,7 @@ export default function DepartmentsPage() {
     setDialogOpen(true);
   };
 
-  const onSubmit = (values: DepartmentForm) => {
+  const onSubmit = async (values: DepartmentForm) => {
     const duplicateCode = departments.some(
       (department) =>
         department.code.toLocaleLowerCase() ===
@@ -111,26 +117,27 @@ export default function DepartmentsPage() {
       return;
     }
 
-    if (editing) {
-      setDepartments((current) =>
-        current.map((department) =>
-          department.id === editing.id
-            ? { ...department, ...values }
-            : department,
-        ),
+    try {
+      const department = await api<Department>(
+        `/departments${editing ? `/${editing.id}` : ""}`,
+        { method: editing ? "PUT" : "POST", body: JSON.stringify(values), csrf: true },
       );
-    } else {
-      setDepartments((current) => [{ id: Date.now(), ...values }, ...current]);
+      setDepartments((current) => editing
+        ? current.map((item) => item.id === department.id ? department : item)
+        : [department, ...current]);
+      setApiError("");
+      setDialogOpen(false);
+    } catch (error) {
+      setApiError(error instanceof Error ? error.message : String(error));
     }
-    setDialogOpen(false);
   };
 
-  const deleteDepartment = (department: Department) => {
+  const deleteDepartment = async (department: Department) => {
     if (!window.confirm(t("confirmDelete", { name: department.name }))) return;
-    setDepartments((current) =>
-      current.filter((item) => item.id !== department.id),
-    );
     try {
+      await api<void>(`/departments/${department.id}`, { method: "DELETE", csrf: true });
+      setDepartments((current) => current.filter((item) => item.id !== department.id));
+      setApiError("");
       const savedUsers = localStorage.getItem(usersStorageKey);
       const users = savedUsers
         ? (JSON.parse(savedUsers) as Array<{
@@ -180,7 +187,7 @@ export default function DepartmentsPage() {
         );
       }
     } catch {
-      // Keep the department list usable if local demo storage is unavailable.
+      setApiError("Could not delete this department. It may still be assigned to users or records.");
     }
   };
 
@@ -188,6 +195,7 @@ export default function DepartmentsPage() {
     <div>
       <PageMeta title={t("title")} description={t("description")} />
       <PageBreadcrumb pageTitle={t("title")} />
+      {apiError && <p role="alert" className="mb-4 text-sm text-red-600">{apiError}</p>}
 
       <section className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">

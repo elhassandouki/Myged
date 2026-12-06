@@ -12,6 +12,7 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useTranslations } from "@/i18n";
+import { api } from "@/services/api-client";
 import {
   ArchiveIcon,
   ChevronRightIcon,
@@ -39,6 +40,12 @@ const userStorageKey = "myged.users";
 const departmentStorageKey = "myged.departments";
 const valuesStoragePrefix = "myged.resource.";
 type FormValues = Record<string, string>;
+const apiResources = new Set<ResourceKey>([
+  "categories",
+  "folders",
+  "tags",
+  "documents",
+]);
 const createRecordId = () => Date.now();
 const currentTimestamp = () => new Date().toISOString();
 
@@ -197,6 +204,31 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
   const [activeFolderId, setActiveFolderId] = useState<number | string | null>(
     null,
   );
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    if (!apiResources.has(resource)) return;
+    let active = true;
+    api<{ data: ResourceRecord[] }>(
+      `/${resource}${resource === "documents" && showTrash ? "?trashed=1" : ""}`,
+    )
+      .then((result) => {
+        if (active)
+          setRecords(result.data.map((record) => ({
+            ...record,
+            tag_ids: Array.isArray(record.tags)
+              ? (record.tags as unknown as Array<{ id: number }>).map((tag) => tag.id)
+              : record.tag_ids,
+          })));
+      })
+      .catch((error: unknown) => {
+        if (active)
+          setLoadError(error instanceof Error ? error.message : String(error));
+      });
+    return () => {
+      active = false;
+    };
+  }, [resource, showTrash]);
   const validationShape = Object.fromEntries(
     config.fields.map((field) => [
       field.key,
@@ -234,6 +266,7 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
   });
 
   useEffect(() => {
+    if (apiResources.has(resource)) return;
     localStorage.setItem(
       `${valuesStoragePrefix}${resource}`,
       JSON.stringify(records),
@@ -298,6 +331,10 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
       setError("original_name", { message: t("required") });
       return;
     }
+    if (resource === "documents" && !selectedFile && !editing) {
+      setError("file", { message: t("required") });
+      return;
+    }
     if (resource === "shares") {
       const hasOneTarget =
         Boolean(values.document_id) !== Boolean(values.folder_id);
@@ -341,6 +378,70 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
     }
 
     const valuesAsRecord = toRecordValues(values, config.fields);
+    if (apiResources.has(resource)) {
+      try {
+        let body: BodyInit;
+        let headers: HeadersInit | undefined;
+        if (resource === "documents" && !editing) {
+          const form = new FormData();
+          form.append("file", selectedFile!);
+          for (const [key, value] of Object.entries(valuesAsRecord)) {
+            if (key === "file" || value == null) continue;
+            if (key === "tag_ids") {
+              for (const tagId of value as string[]) form.append("tags[]", tagId);
+            } else {
+              form.append(key, String(value));
+            }
+          }
+          body = form;
+        } else {
+          const payload = resource === "documents"
+            ? { ...valuesAsRecord, tags: valuesAsRecord.tag_ids }
+            : valuesAsRecord;
+          delete (payload as Record<string, unknown>).tag_ids;
+          body = JSON.stringify(payload);
+          headers = { "Content-Type": "application/json" };
+        }
+        const saved = await api<ResourceRecord>(
+          `/${resource}${editing ? `/${editing.id}` : ""}`,
+          {
+            method: editing ? "PUT" : "POST",
+            body,
+            headers,
+            csrf: true,
+          },
+        );
+        if (resource === "documents" && selectedFile && editing) {
+          const upload = new FormData();
+          upload.append("file", selectedFile);
+          await api(`/documents/${editing.id}/versions`, {
+            method: "POST",
+            body: upload,
+            csrf: true,
+          });
+        }
+        setRecords((current) =>
+          editing
+            ? current.map((record) => (record.id === saved.id ? {
+                ...saved,
+                tag_ids: Array.isArray(saved.tags)
+                  ? (saved.tags as unknown as Array<{ id: number }>).map((tag) => tag.id)
+                  : valuesAsRecord.tag_ids,
+              } : record))
+            : [{
+                ...saved,
+                tag_ids: Array.isArray(saved.tags)
+                  ? (saved.tags as unknown as Array<{ id: number }>).map((tag) => tag.id)
+                  : valuesAsRecord.tag_ids,
+              }, ...current],
+        );
+        setDialogOpen(false);
+        setLoadError("");
+      } catch (error) {
+        setLoadError(error instanceof Error ? error.message : String(error));
+      }
+      return;
+    }
     if (resource === "documentVersions" && selectedFile) {
       const checksumBuffer = await crypto.subtle.digest(
         "SHA-256",
@@ -450,9 +551,22 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
     setDialogOpen(false);
   };
 
-  const deleteRecord = (record: ResourceRecord) => {
+  const deleteRecord = async (record: ResourceRecord) => {
     if (!window.confirm(t("confirmDelete", { name: recordLabel(record) })))
       return;
+    if (apiResources.has(resource)) {
+      try {
+        await api<void>(`/${resource}/${record.id}`, {
+          method: "DELETE",
+          csrf: true,
+        });
+        setRecords((current) => current.filter((item) => item.id !== record.id));
+        setLoadError("");
+      } catch (error) {
+        setLoadError(error instanceof Error ? error.message : String(error));
+      }
+      return;
+    }
     if (config.softDeletes) {
       setRecords((current) =>
         current.map((item) =>
@@ -513,7 +627,20 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
     logActivity("deleted", resource, record.id);
   };
 
-  const restoreRecord = (record: ResourceRecord) => {
+  const restoreRecord = async (record: ResourceRecord) => {
+    if (apiResources.has(resource)) {
+      try {
+        const restored = await api<ResourceRecord>(`/${resource}/${record.id}/restore`, {
+          method: "POST",
+          csrf: true,
+        });
+        setRecords((current) => current.map((item) => item.id === record.id ? restored : item));
+        setLoadError("");
+      } catch (error) {
+        setLoadError(error instanceof Error ? error.message : String(error));
+      }
+      return;
+    }
     setRecords((current) =>
       current.map((item) =>
         item.id === record.id ? { ...item, deleted_at: null } : item,
@@ -550,6 +677,11 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
         description={t(`resources.${resource}.description`)}
       />
       <PageBreadcrumb pageTitle={t(`resources.${resource}.title`)} />
+      {loadError && (
+        <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
+          {loadError}
+        </p>
+      )}
 
       <section className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">

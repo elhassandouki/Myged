@@ -12,7 +12,14 @@ export type ResourceKey =
   | "activityLogs"
   | "notifications";
 
-export type ResourceValue = string | number | boolean | null | string[];
+export type ResourceValue =
+  | string
+  | number
+  | boolean
+  | null
+  | string[]
+  | number[]
+  | Record<string, unknown>[];
 export type ResourceRecord = { id: number | string } & Record<
   string,
   ResourceValue
@@ -202,14 +209,11 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
   documents: {
     key: "documents",
     fields: [
-      text("reference", true, true),
       text("title", true),
       { key: "description", kind: "textarea" },
       ref("folder_id", "folders"),
       ref("category_id", "categories"),
-      ref("user_id", "users", true),
-      ref("department_id", "departments"),
-      select("status", ["draft", "active", "archived"], true, "active"),
+      select("status", ["draft", "active"], true, "active"),
       select(
         "confidentiality",
         ["public", "internal", "confidential"],
@@ -217,10 +221,8 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
         "internal",
       ),
       { key: "document_date", kind: "date" },
-      { key: "archived_at", kind: "datetime-local" },
-      { key: "retention_until", kind: "date" },
-      { key: "content_text", kind: "textarea" },
       { key: "tag_ids", kind: "tags", relation: "tags" },
+      { key: "file", kind: "file" },
     ],
     columns: [
       "reference",
