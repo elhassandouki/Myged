@@ -2,10 +2,23 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AccessRequestController;
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\CommentController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DocumentController;
+use App\Http\Controllers\Api\DocumentVersionController;
+use App\Http\Controllers\Api\FavoriteController;
+use App\Http\Controllers\Api\LookupController;
+use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PermissionController;
+use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\ShareController;
+use App\Http\Controllers\Api\ShareLinkController;
+use App\Http\Controllers\Api\UserController;
 
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
@@ -35,4 +48,52 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete("/$resource/{id}", [CatalogController::class, 'destroy'])->defaults('resource', $resource);
     }
     Route::post('/folders/{id}/restore', [CatalogController::class, 'restore'])->defaults('resource', 'folders');
+
+    // ------------------------------------------------------------------
+    // MYGED — endpoints ajoutés pour l'intégration du front (React)
+    // ------------------------------------------------------------------
+
+    // Profil, tableau de bord, listes de référence
+    Route::post('/me', [ProfileController::class, 'update']);
+    Route::put('/me/password', [ProfileController::class, 'updatePassword']);
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/lookups', [LookupController::class, 'index']);
+
+    // Documents : aperçu en ligne, suppression définitive, versions
+    Route::get('/documents/{document}/preview', [DocumentController::class, 'preview']);
+    Route::delete('/documents/{id}/force', [DocumentController::class, 'forceDelete']);
+    Route::get('/document-versions', [DocumentVersionController::class, 'index']);
+
+    // Partages internes (documents et dossiers) et liens publics
+    Route::get('/shares', [ShareController::class, 'index']);
+    Route::put('/shares/{share}', [ShareController::class, 'update']);
+    Route::post('/folders/{folder}/shares', [ShareController::class, 'storeForFolder']);
+    Route::get('/share-links', [ShareLinkController::class, 'index']);
+    Route::put('/share-links/{shareLink}', [ShareLinkController::class, 'update']);
+    Route::delete('/share-links/{shareLink}', [ShareLinkController::class, 'destroy']);
+
+    // Demandes d'accès
+    Route::get('/access-requests', [AccessRequestController::class, 'index']);
+    Route::post('/access-requests', [AccessRequestController::class, 'store']);
+    Route::post('/access-requests/{accessRequest}/approve', [AccessRequestController::class, 'approve']);
+    Route::post('/access-requests/{accessRequest}/reject', [AccessRequestController::class, 'reject']);
+    Route::delete('/access-requests/{accessRequest}', [AccessRequestController::class, 'destroy']);
+
+    // Collaboration
+    Route::get('/favorites', [FavoriteController::class, 'index']);
+    Route::post('/favorites', [FavoriteController::class, 'store']);
+    Route::delete('/favorites/{document}', [FavoriteController::class, 'destroy']);
+    Route::apiResource('comments', CommentController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    // Journal et notifications
+    Route::get('/activity-logs', [ActivityLogController::class, 'index']);
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
+
+    // Administration : utilisateurs, rôles, permissions
+    Route::apiResource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::apiResource('roles', RoleController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::apiResource('permissions', PermissionController::class)->only(['index', 'store', 'update', 'destroy']);
 });

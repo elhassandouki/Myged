@@ -11,43 +11,35 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useCan } from "@/features/auth/use-can";
+import { useLookups } from "@/features/ged/hooks/use-lookups";
 import { useTranslations } from "@/i18n";
 import { PencilIcon, PlusIcon, TrashBinIcon } from "@/icons";
+import { api, ApiError, errorMessage } from "@/services/api-client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import {
-  initialPermissions,
-  initialRoles,
-  permissionStorageKey,
-  roleStorageKey,
-  type GedPermission,
-  type GedPermissionRole,
-} from "./security-data";
-import { initialUsers } from "./organization/types";
+import type { GedPermission, GedPermissionRole } from "./security-data";
 
+/**
+ * Rôles et permissions Spatie : /api/roles et /api/permissions (permission roles.manage).
+ * Le guard est toujours « web » (seul guard configuré dans config/auth.php).
+ * Le rôle « admin » et les permissions utilisées par le code sont protégés côté API.
+ */
 type SecurityKind = "roles" | "permissions";
-type RoleFormValues = { name: string; guard_name: "web" | "api" };
-type PermissionFormValues = { name: string; guard_name: "web" | "api" };
-
-function readStored<T>(key: string, fallback: T): T {
-  try {
-    const stored = localStorage.getItem(key);
-    return stored ? (JSON.parse(stored) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
+type RoleFormValues = { name: string; guard_name: "web" };
+type PermissionFormValues = { name: string; guard_name: "web" };
 
 export default function SecurityPage({ kind }: { kind: SecurityKind }) {
   const t = useTranslations("ged.security");
-  const [roles, setRoles] = useState<GedPermissionRole[]>(() =>
-    readStored(roleStorageKey, initialRoles),
-  );
-  const [permissions, setPermissions] = useState<GedPermission[]>(() =>
-    readStored(permissionStorageKey, initialPermissions),
-  );
+  const can = useCan();
+  const canManage = can("roles.manage");
+  const { reload: reloadLookups } = useLookups();
+  const [roles, setRoles] = useState<GedPermissionRole[]>([]);
+  const [permissions, setPermissions] = useState<GedPermission[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState("");
   const [roleDialogOpen, setRoleDialogOpen] = useState(false);
   const [permissionDialogOpen, setPermissionDialogOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<GedPermissionRole | null>(
@@ -58,11 +50,11 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
   const [selectedPermissions, setSelectedPermissions] = useState<number[]>([]);
   const roleSchema = z.object({
     name: z.string().trim().min(2, t("validationName")),
-    guard_name: z.enum(["web", "api"]),
+    guard_name: z.enum(["web"]),
   });
   const permissionSchema = z.object({
     name: z.string().trim().min(3, t("validationPermission")),
-    guard_name: z.enum(["web", "api"]),
+    guard_name: z.enum(["web"]),
   });
   const roleForm = useForm<RoleFormValues>({
     resolver: zodResolver(roleSchema),
@@ -73,12 +65,35 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
     defaultValues: { name: "", guard_name: "web" },
   });
 
+  const load = useCallback(async () => {
+    try {
+      const [roleResult, permissionResult] = await Promise.all([
+        api<{ data: GedPermissionRole[] }>("/roles"),
+        api<{ data: GedPermission[] }>("/permissions"),
+      ]);
+      setRoles(roleResult.data);
+      setPermissions(permissionResult.data);
+      setApiError("");
+    } catch (error) {
+      setApiError(errorMessage(error));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    localStorage.setItem(roleStorageKey, JSON.stringify(roles));
-  }, [roles]);
-  useEffect(() => {
-    localStorage.setItem(permissionStorageKey, JSON.stringify(permissions));
-  }, [permissions]);
+    void load();
+  }, [load]);
+
+  const handleApiError = (error: unknown, form: "role" | "permission") => {
+    if (error instanceof ApiError && error.errors.name) {
+      (form === "role" ? roleForm : permissionForm).setError("name", {
+        message: error.errors.name[0],
+      });
+    } else {
+      setApiError(errorMessage(error));
+    }
+  };
 
   const openRoleCreate = () => {
     setEditingRole(null);
@@ -89,38 +104,24 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
   const openRoleEdit = (role: GedPermissionRole) => {
     setEditingRole(role);
     setSelectedPermissions(role.permission_ids);
-    roleForm.reset({
-      name: role.name,
-      guard_name: role.guard_name as "web" | "api",
-    });
+    roleForm.reset({ name: role.name, guard_name: "web" });
     setRoleDialogOpen(true);
   };
-  const saveRole = (values: RoleFormValues) => {
-    const duplicate = roles.some(
-      (role) =>
-        role.name.toLocaleLowerCase() === values.name.toLocaleLowerCase() &&
-        role.guard_name === values.guard_name &&
-        role.id !== editingRole?.id,
-    );
-    if (duplicate) {
-      roleForm.setError("name", { message: t("duplicate") });
-      return;
+  const saveRole = async (values: RoleFormValues) => {
+    try {
+      await api(`/roles${editingRole ? `/${editingRole.id}` : ""}`, {
+        method: editingRole ? "PUT" : "POST",
+        body: JSON.stringify({
+          name: values.name,
+          permission_ids: selectedPermissions,
+        }),
+      });
+      setRoleDialogOpen(false);
+      await load();
+      await reloadLookups();
+    } catch (error) {
+      handleApiError(error, "role");
     }
-    if (editingRole) {
-      setRoles((current) =>
-        current.map((role) =>
-          role.id === editingRole.id
-            ? { ...role, ...values, permission_ids: selectedPermissions }
-            : role,
-        ),
-      );
-    } else {
-      setRoles((current) => [
-        { id: Date.now(), ...values, permission_ids: selectedPermissions },
-        ...current,
-      ]);
-    }
-    setRoleDialogOpen(false);
   };
 
   const openPermissionCreate = () => {
@@ -130,95 +131,46 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
   };
   const openPermissionEdit = (permission: GedPermission) => {
     setEditingPermission(permission);
-    permissionForm.reset({
-      name: permission.name,
-      guard_name: permission.guard_name as "web" | "api",
-    });
+    permissionForm.reset({ name: permission.name, guard_name: "web" });
     setPermissionDialogOpen(true);
   };
-  const savePermission = (values: PermissionFormValues) => {
-    const duplicate = permissions.some(
-      (permission) =>
-        permission.name.toLocaleLowerCase() ===
-          values.name.toLocaleLowerCase() &&
-        permission.guard_name === values.guard_name &&
-        permission.id !== editingPermission?.id,
-    );
-    if (duplicate) {
-      permissionForm.setError("name", { message: t("duplicate") });
-      return;
-    }
-    if (editingPermission) {
-      setPermissions((current) =>
-        current.map((permission) =>
-          permission.id === editingPermission.id
-            ? { ...permission, ...values }
-            : permission,
-        ),
-      );
-    } else {
-      setPermissions((current) => [{ id: Date.now(), ...values }, ...current]);
-    }
-    setPermissionDialogOpen(false);
-  };
-
-  const deleteRole = (role: GedPermissionRole) => {
-    if (!window.confirm(t("confirmDeleteRole", { name: role.name }))) return;
-    setRoles((current) => current.filter((item) => item.id !== role.id));
-    const usersKey = "myged.users";
+  const savePermission = async (values: PermissionFormValues) => {
     try {
-      const storedUsers = localStorage.getItem(usersKey);
-      const users = storedUsers
-        ? (JSON.parse(storedUsers) as Array<{ roles?: number[] }>)
-        : initialUsers;
-      localStorage.setItem(
-        usersKey,
-        JSON.stringify(
-          users.map((user) => ({
-            ...user,
-            roles: (user.roles ?? []).filter((roleId) => roleId !== role.id),
-          })),
-        ),
+      await api(
+        `/permissions${editingPermission ? `/${editingPermission.id}` : ""}`,
+        {
+          method: editingPermission ? "PUT" : "POST",
+          body: JSON.stringify({ name: values.name }),
+        },
       );
-    } catch {
-      // Local role cleanup is best-effort.
+      setPermissionDialogOpen(false);
+      await load();
+    } catch (error) {
+      handleApiError(error, "permission");
     }
   };
 
-  const deletePermission = (permission: GedPermission) => {
+  const deleteRole = async (role: GedPermissionRole) => {
+    if (!window.confirm(t("confirmDeleteRole", { name: role.name }))) return;
+    try {
+      await api<void>(`/roles/${role.id}`, { method: "DELETE" });
+      await load();
+      await reloadLookups();
+    } catch (error) {
+      setApiError(errorMessage(error));
+    }
+  };
+
+  const deletePermission = async (permission: GedPermission) => {
     if (
       !window.confirm(t("confirmDeletePermission", { name: permission.name }))
     )
       return;
-    setPermissions((current) =>
-      current.filter((item) => item.id !== permission.id),
-    );
-    setRoles((current) =>
-      current.map((role) => ({
-        ...role,
-        permission_ids: role.permission_ids.filter(
-          (id) => id !== permission.id,
-        ),
-      })),
-    );
     try {
-      const storedUsers = localStorage.getItem("myged.users");
-      const users = storedUsers
-        ? (JSON.parse(storedUsers) as Array<{ directPermissionIds?: number[] }>)
-        : initialUsers;
-      localStorage.setItem(
-        "myged.users",
-        JSON.stringify(
-          users.map((user) => ({
-            ...user,
-            directPermissionIds: (user.directPermissionIds ?? []).filter(
-              (id) => id !== permission.id,
-            ),
-          })),
-        ),
-      );
-    } catch {
-      // Local permission cleanup is best-effort.
+      await api<void>(`/permissions/${permission.id}`, { method: "DELETE" });
+      await load();
+    } catch (error) {
+      setApiError(errorMessage(error));
     }
   };
 
@@ -232,6 +184,14 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
         description={t(isRoles ? "rolesDescription" : "permissionsDescription")}
       />
       <PageBreadcrumb pageTitle={title} />
+      {apiError && (
+        <p
+          role="alert"
+          className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300"
+        >
+          {apiError}
+        </p>
+      )}
 
       <section className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
@@ -243,10 +203,12 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
               {t(isRoles ? "rolesDescription" : "permissionsDescription")}
             </p>
           </div>
-          <Button onClick={isRoles ? openRoleCreate : openPermissionCreate}>
-            <PlusIcon />
-            {t(isRoles ? "addRole" : "addPermission")}
-          </Button>
+          {canManage && (
+            <Button onClick={isRoles ? openRoleCreate : openPermissionCreate}>
+              <PlusIcon />
+              {t(isRoles ? "addRole" : "addPermission")}
+            </Button>
+          )}
         </div>
 
         <div className="overflow-x-auto">
@@ -279,7 +241,8 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
                       </td>
                       <td className="px-5 py-4 text-sm text-gray-700 dark:text-gray-300">
                         {role.permission_ids.length}{" "}
-                        {t("permissionsCountLabel")}
+                        {t("permissionsCountLabel")} · {role.users_count}{" "}
+                        {t("usersCountLabel")}
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
@@ -295,7 +258,11 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
                             size="icon-sm"
                             variant="outline"
                             aria-label={t("delete")}
-                            onClick={() => deleteRole(role)}
+                            disabled={role.is_protected}
+                            title={
+                              role.is_protected ? t("protectedRole") : undefined
+                            }
+                            onClick={() => void deleteRole(role)}
                           >
                             <TrashBinIcon className="text-red-500" />
                           </Button>
@@ -312,12 +279,7 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
                         {permission.guard_name}
                       </td>
                       <td className="px-5 py-4 text-sm text-gray-700 dark:text-gray-300">
-                        {
-                          roles.filter((role) =>
-                            role.permission_ids.includes(permission.id),
-                          ).length
-                        }{" "}
-                        {t("rolesCountLabel")}
+                        {permission.roles_count} {t("rolesCountLabel")}
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
@@ -325,6 +287,12 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
                             size="icon-sm"
                             variant="outline"
                             aria-label={t("edit")}
+                            disabled={permission.is_system}
+                            title={
+                              permission.is_system
+                                ? t("systemPermission")
+                                : undefined
+                            }
                             onClick={() => openPermissionEdit(permission)}
                           >
                             <PencilIcon />
@@ -333,7 +301,13 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
                             size="icon-sm"
                             variant="outline"
                             aria-label={t("delete")}
-                            onClick={() => deletePermission(permission)}
+                            disabled={permission.is_system}
+                            title={
+                              permission.is_system
+                                ? t("systemPermission")
+                                : undefined
+                            }
+                            onClick={() => void deletePermission(permission)}
                           >
                             <TrashBinIcon className="text-red-500" />
                           </Button>
@@ -341,6 +315,17 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
                       </td>
                     </tr>
                   ))}
+              {(loading ||
+                (isRoles ? roles.length : permissions.length) === 0) && (
+                <tr>
+                  <td
+                    colSpan={4}
+                    className="px-5 py-12 text-center text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    {loading ? t("loading") : t("empty")}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -355,7 +340,7 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
             <DialogDescription>{t("roleFormDescription")}</DialogDescription>
           </DialogHeader>
           <form
-            onSubmit={roleForm.handleSubmit(saveRole)}
+            onSubmit={(event) => void roleForm.handleSubmit(saveRole)(event)}
             className="space-y-4"
             noValidate
           >
@@ -374,7 +359,6 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
                 className="h-11 w-full rounded-[10px] border border-gray-300 bg-white px-4 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
               >
                 <option value="web">web</option>
-                <option value="api">api</option>
               </select>
             </Field>
             <fieldset className="space-y-2">
@@ -432,7 +416,9 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
             </DialogDescription>
           </DialogHeader>
           <form
-            onSubmit={permissionForm.handleSubmit(savePermission)}
+            onSubmit={(event) =>
+              void permissionForm.handleSubmit(savePermission)(event)
+            }
             className="space-y-4"
             noValidate
           >
@@ -452,7 +438,6 @@ export default function SecurityPage({ kind }: { kind: SecurityKind }) {
                 className="h-11 w-full rounded-[10px] border border-gray-300 bg-white px-4 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
               >
                 <option value="web">web</option>
-                <option value="api">api</option>
               </select>
             </Field>
             <DialogFooter className="mx-0 mb-0 p-0 pt-2">

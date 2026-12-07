@@ -1,0 +1,252 @@
+{
+  "auth": {
+    "loading": "Comprobando tu sesión...",
+    "signInError": "No se pudo iniciar sesión.",
+    "demoCredentials": "Cuenta de prueba: admin@ged.test / password",
+    "title": "Inicia sesión en tu cuenta",
+    "description": "Usa tu cuenta MYGED para continuar.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submitting": "Iniciando sesión...",
+    "submit": "Iniciar sesión"
+  },
+  "organization": {
+    "departments": {
+      "title": "Departamentos",
+      "description": "Gestiona los departamentos para organizar usuarios y documentos GED.",
+      "search": "Buscar departamentos...",
+      "name": "Nombre",
+      "actions": "Acciones",
+      "empty": "No se encontraron departamentos.",
+      "edit": "Editar departamento",
+      "delete": "Eliminar departamento",
+      "editTitle": "Editar departamento",
+      "createTitle": "Crear departamento",
+      "formDescription": "Introduce los datos del departamento.",
+      "cancel": "Cancelar",
+      "save": "Guardar cambios",
+      "create": "Crear departamento",
+      "duplicateName": "Este nombre de departamento ya est? en uso.",
+      "validationName": "Introduce al menos 2 caracteres."
+    },
+    "users": {
+      "title": "Usuarios",
+      "description": "Gestiona las cuentas GED, los roles y los departamentos.",
+      "search": "Buscar usuarios...",
+      "name": "Nombre",
+      "department": "Departamento",
+      "role": "Rol",
+      "status": "Estado",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "actions": "Acciones",
+      "empty": "No se encontraron usuarios.",
+      "noDepartment": "Sin departamento",
+      "roles": {
+        "admin": "Administrador",
+        "archiviste": "Archivista",
+        "employe": "Empleado",
+        "lecteur": "Lector"
+      },
+      "edit": "Editar usuario",
+      "delete": "Eliminar usuario",
+      "editTitle": "Editar usuario",
+      "createTitle": "Crear usuario",
+      "formDescription": "Introduce los datos de la cuenta y el nivel de acceso.",
+      "cancel": "Cancelar",
+      "save": "Guardar cambios",
+      "create": "Crear usuario",
+      "validationName": "Introduce al menos 2 caracteres.",
+      "validationRole": "Asigna al menos un rol.",
+      "missingRole": "Rol eliminado",
+      "directPermissions": "Permisos directos"
+    }
+  },
+  "ged": {
+    "search": "Buscar...",
+    "actions": "Acciones",
+    "empty": "No se encontraron registros.",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "createResource": "Crear {resource}",
+    "editResource": "Editar {resource}",
+    "create": "Crear",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "required": "Este campo es obligatorio.",
+    "duplicate": "Este valor ya est? en uso.",
+    "yes": "S?",
+    "no": "No",
+    "none": "Ninguno",
+    "noRelatedRecords": "Crea primero un registro relacionado.",
+    "trash": "Ver papelera",
+    "showActive": "Mostrar registros activos",
+    "restore": "Restaurar",
+    "folderHome": "Carpetas",
+    "folderBack": "Volver a la carpeta superior",
+    "subfolders": "subcarpetas",
+    "documentsCount": "documentos",
+    "folderDocuments": "Documentos en esta carpeta",
+    "validationMin": "Introduce un valor de al menos {min}.",
+    "shareRuleHint": "Elige exactamente un objetivo (documento o carpeta) y un destinatario (usuario o departamento).",
+    "shareTargetError": "Elige un documento o una carpeta, no ambos.",
+    "shareRecipientError": "Elige un usuario o un departamento, no ambos.",
+    "favoriteDuplicate": "Este documento ya est? en los favoritos del usuario.",
+    "fields": {
+      "id": "ID",
+      "parent_id": "Superior",
+      "name": "Nombre",
+      "user_id": "Usuario",
+      "department_id": "Departamento",
+      "path": "Ruta de carpeta",
+      "color": "Color",
+      "reference": "Referencia",
+      "folder_id": "Carpeta",
+      "status": "Estado",
+      "confidentiality": "Confidencialidad",
+      "document_date": "Fecha del documento",
+      "archived_at": "Archivado el",
+      "retention_until": "Conservar hasta",
+      "tag_ids": "Etiquetas",
+      "document_id": "Documento",
+      "original_name": "Archivo",
+      "file_path": "Ruta del archivo",
+      "mime_type": "Tipo MIME",
+      "checksum": "Suma SHA-256",
+      "change_note": "Nota del cambio",
+      "shared_by": "Compartido por",
+      "access_level": "Nivel de acceso",
+      "expires_at": "Caduca el",
+      "download_count": "Descargas utilizadas",
+      "is_active": "Activo",
+      "requested_level": "Acceso solicitado",
+      "reason": "Motivo",
+      "response": "Respuesta",
+      "processed_by": "Procesado por",
+      "processed_at": "Procesado el",
+      "body": "Comentario",
+      "created_at": "Creado el",
+      "updated_at": "Actualizado el",
+      "subject_type": "Tipo de asunto",
+      "subject_id": "ID del asunto",
+      "properties": "Propiedades",
+      "user_agent": "Agente de usuario",
+      "notifiable_type": "Tipo de destinatario",
+      "notifiable_id": "ID del destinatario",
+      "token": "Token"
+    },
+    "values": {
+      "status": {
+        "draft": "Borrador",
+        "active": "Activo",
+        "archived": "Archivado",
+        "pending": "Pendiente",
+        "approved": "Aprobado",
+        "rejected": "Rechazado"
+      },
+      "confidentiality": {
+        "internal": "Interno",
+        "confidential": "Confidencial"
+      },
+      "access_level": {
+        "view": "Ver",
+        "download": "Descargar",
+        "edit": "Editar"
+      },
+      "requested_level": {
+        "view": "Ver",
+        "download": "Descargar",
+        "edit": "Editar"
+      }
+    },
+    "resources": {
+      "documents": {
+        "title": "Documentos",
+        "singular": "documento"
+      },
+      "documentVersions": {
+        "title": "Versiones de documentos"
+      },
+      "folders": {
+        "title": "Carpetas",
+        "singular": "carpeta",
+        "description": "Gestiona el ?rbol de carpetas y sus propietarios."
+      },
+      "tags": {
+        "title": "Etiquetas",
+        "singular": "etiqueta",
+        "description": "Gestiona las etiquetas y sus colores."
+      },
+      "shares": {
+        "title": "Comparticiones internas",
+        "description": "Comparte un documento o carpeta con un usuario o departamento."
+      },
+      "accessRequests": {
+        "title": "Solicitudes de acceso",
+        "singular": "solicitud de acceso",
+        "description": "Revisa y sigue las solicitudes para acceder a documentos."
+      },
+      "favorites": {
+        "title": "Favoritos",
+        "singular": "favorito",
+        "description": "Gestiona las relaciones de favoritos entre usuarios y documentos."
+      },
+      "comments": {
+        "title": "Comentarios",
+        "singular": "comentario",
+        "description": "Gestiona los comentarios asociados a documentos GED."
+      },
+      "activityLogs": {
+        "title": "Registro de actividad",
+        "singular": "entrada de actividad"
+      },
+      "notifications": {
+        "title": "Notificaciones",
+        "description": "Gestiona las notificaciones y su estado de lectura."
+      }
+    },
+    "security": {
+      "rolesTitle": "Roles",
+      "rolesDescription": "Crea roles de Spatie y asigna permisos a cada rol.",
+      "permissionsTitle": "Permisos",
+      "name": "Nombre",
+      "guard": "Guard",
+      "permissionsCount": "Permisos asignados",
+      "assignedRoles": "Roles asignados",
+      "permissionsCountLabel": "permisos",
+      "rolesCountLabel": "roles",
+      "actions": "Acciones",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "editRole": "Editar rol",
+      "createRole": "Crear rol",
+      "roleFormDescription": "Define el nombre, el guard y los permisos del rol.",
+      "assignPermissions": "Permisos del rol",
+      "editPermission": "Editar permiso",
+      "createPermission": "Crear permiso",
+      "validationName": "Introduce al menos 2 caracteres.",
+      "validationPermission": "Introduce un permiso de al menos 3 caracteres.",
+      "duplicate": "Este nombre ya existe para el guard seleccionado.",
+      "cancel": "Cancelar",
+      "save": "Guardar cambios"
+    }
+  },
+  "sidebar": {
+    "items": {
+      "departments": "Departamentos",
+      "users": "Usuarios",
+      "documents": "Documentos",
+      "folders": "Carpetas",
+      "tags": "Etiquetas",
+      "favorites": "Favoritos",
+      "sharedDocuments": "Documentos compartidos",
+      "accessRequests": "Solicitudes de acceso",
+      "activityLog": "Registro de actividad",
+      "documentVersions": "Versiones de documentos",
+      "comments": "Comentarios",
+      "notifications": "Notificaciones",
+      "roles": "Roles",
+      "permissions": "Permisos"
+    }
+  }
+}

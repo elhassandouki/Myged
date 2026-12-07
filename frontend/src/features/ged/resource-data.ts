@@ -1,3 +1,10 @@
+/**
+ * Définitions déclaratives des ressources GED affichées par ResourcePage :
+ * champs du formulaire, colonnes du tableau, permissions Spatie requises.
+ * Les appels HTTP correspondants sont dans resource-api.ts.
+ * (Les anciennes données fictives `initialRecords` / localStorage ont été
+ * remplacées par les données réelles de l'API.)
+ */
 export type ResourceKey =
   | "documents"
   | "documentVersions"
@@ -12,20 +19,12 @@ export type ResourceKey =
   | "activityLogs"
   | "notifications";
 
-export type ResourceValue =
-  | string
-  | number
-  | boolean
-  | null
-  | string[]
-  | number[]
-  | Record<string, unknown>[];
-export type ResourceRecord = { id: number | string } & Record<
-  string,
-  ResourceValue
->;
+export type ResourceValue = unknown;
+export type ResourceRecord = { id: number | string } & Record<string, unknown>;
+
 export type FieldKind =
   | "text"
+  | "password"
   | "textarea"
   | "number"
   | "select"
@@ -37,59 +36,98 @@ export type FieldKind =
   | "file"
   | "tags";
 
+export type RelationKey =
+  "documents" | "folders" | "categories" | "tags" | "users" | "departments";
+
 export interface FieldDefinition {
   key: string;
   kind: FieldKind;
   required?: boolean;
-  unique?: boolean;
   defaultValue?: string;
   min?: number;
-  relation?:
-    | "documents"
-    | "folders"
-    | "categories"
-    | "tags"
-    | "users"
-    | "departments"
-    | "documentVersions"
-    | "shares"
-    | "accessRequests";
+  relation?: RelationKey;
   options?: string[];
+  /** Affiché seulement à la création (ex. cible d'un partage). */
+  createOnly?: boolean;
+  /** Affiché seulement en modification (ex. activer / désactiver un lien). */
+  editOnly?: boolean;
+  /** Clé de traduction (ged.hints.*) affichée sous le champ. */
+  hint?: string;
+}
+
+export type ColumnFormat =
+  | "date"
+  | "datetime"
+  | "bytes"
+  | "badge"
+  | "color"
+  | "boolean"
+  | "url"
+  | "text";
+
+export interface ColumnDisplay {
+  relation?: RelationKey;
+  /** Objet imbriqué renvoyé par l'API à utiliser en priorité (ex. "owner", "requester"). */
+  nested?: string;
+  format?: ColumnFormat;
+}
+
+export interface FilterDefinition {
+  key: string;
+  relation?: RelationKey;
+  options?: string[];
+  /** Préfixe de traduction des options (ged.values.<x>.<option> ou ged.filters.<x>.<option>) */
+  labels?: string;
+  /** Champ envoyé à l'API pour une relation (id par défaut, "name" pour les tags). */
+  valueField?: "id" | "name";
+  permission?: string;
 }
 
 export interface ResourceDefinition {
   key: ResourceKey;
   fields: FieldDefinition[];
   columns: string[];
-  initialRecords: ResourceRecord[];
+  display?: Record<string, ColumnDisplay>;
+  filters?: FilterDefinition[];
+  /** Recherche envoyée au serveur (paramètre q) au lieu d'un filtrage local. */
+  serverSearch?: boolean;
   readOnly?: boolean;
   softDeletes?: boolean;
   canEdit?: boolean;
   canCreate?: boolean;
   canDelete?: boolean;
+  /** Permissions Spatie requises (le backend vérifie de toute façon). */
+  permissions?: {
+    create?: string | string[];
+    update?: string | string[];
+    delete?: string | string[];
+  };
 }
 
 const ref = (
   key: string,
-  relation: FieldDefinition["relation"],
+  relation: RelationKey,
   required = false,
-): FieldDefinition => ({ key, kind: "relation", relation, required });
-const text = (
-  key: string,
-  required = false,
-  unique = false,
-): FieldDefinition => ({ key, kind: "text", required, unique });
+  extra: Partial<FieldDefinition> = {},
+): FieldDefinition => ({ key, kind: "relation", relation, required, ...extra });
+const text = (key: string, required = false): FieldDefinition => ({
+  key,
+  kind: "text",
+  required,
+});
 const select = (
   key: string,
   options: string[],
   required = false,
   defaultValue?: string,
+  extra: Partial<FieldDefinition> = {},
 ): FieldDefinition => ({
   key,
   kind: "select",
   options,
   required,
   defaultValue,
+  ...extra,
 });
 
 const definitions: Record<ResourceKey, ResourceDefinition> = {
@@ -97,114 +135,57 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
     key: "categories",
     fields: [
       ref("parent_id", "categories"),
-      text("code", true, true),
+      text("code", true),
       text("name", true),
       { key: "description", kind: "textarea" },
-      { key: "retention_months", kind: "number" },
+      {
+        key: "retention_months",
+        kind: "number",
+        min: 0,
+        hint: "retentionMonths",
+      },
     ],
     columns: ["code", "name", "parent_id", "retention_months"],
-    initialRecords: [
-      {
-        id: 1,
-        parent_id: null,
-        code: "ADM",
-        name: "Administratif",
-        description: "",
-        retention_months: null,
-      },
-      {
-        id: 2,
-        parent_id: 1,
-        code: "ADM-CTR",
-        name: "Contrats",
-        description: "",
-        retention_months: 120,
-      },
-      {
-        id: 3,
-        parent_id: null,
-        code: "FIN",
-        name: "Comptabilité",
-        description: "",
-        retention_months: null,
-      },
-      {
-        id: 4,
-        parent_id: 3,
-        code: "FIN-FAC",
-        name: "Factures",
-        description: "",
-        retention_months: 120,
-      },
-      {
-        id: 5,
-        parent_id: null,
-        code: "RH-DOS",
-        name: "Dossiers du personnel",
-        description: "",
-        retention_months: 600,
-      },
-    ],
+    display: { parent_id: { relation: "categories" } },
+    permissions: {
+      create: "categories.manage",
+      update: "categories.manage",
+      delete: "categories.manage",
+    },
   },
   folders: {
     key: "folders",
     fields: [
       ref("parent_id", "folders"),
-      ref("user_id", "users", true),
-      ref("department_id", "departments"),
       text("name", true),
       { key: "description", kind: "textarea" },
     ],
     columns: ["name", "parent_id", "user_id", "department_id", "path"],
-    initialRecords: [
-      {
-        id: 1,
-        parent_id: null,
-        user_id: 3,
-        department_id: 2,
-        name: "Ressources humaines",
-        description: "",
-        path: "/1/",
-      },
-      {
-        id: 2,
-        parent_id: 1,
-        user_id: 3,
-        department_id: 2,
-        name: "Contrats 2026",
-        description: "",
-        path: "/1/2/",
-      },
-      {
-        id: 3,
-        parent_id: null,
-        user_id: 4,
-        department_id: 3,
-        name: "Finance",
-        description: "",
-        path: "/3/",
-      },
-      {
-        id: 4,
-        parent_id: 3,
-        user_id: 4,
-        department_id: 3,
-        name: "Factures fournisseurs",
-        description: "",
-        path: "/3/4/",
-      },
-    ],
+    display: {
+      parent_id: { relation: "folders" },
+      user_id: { relation: "users" },
+      department_id: { relation: "departments" },
+    },
     softDeletes: true,
+    permissions: {
+      create: "folders.create",
+      update: "folders.update",
+      delete: "folders.delete",
+    },
   },
   tags: {
     key: "tags",
-    fields: [text("name", true, true), { key: "color", kind: "color" }],
-    columns: ["name", "color"],
-    initialRecords: [
-      { id: 1, name: "urgent", color: "#DC2626" },
-      { id: 2, name: "à signer", color: "#2563EB" },
-      { id: 3, name: "2026", color: "#6B7280" },
+    fields: [
+      text("name", true),
+      { key: "color", kind: "color", defaultValue: "#465FFF" },
     ],
+    columns: ["name", "color"],
+    display: { color: { format: "color" } },
+    permissions: {
+      create: "tags.manage",
+      update: "tags.manage",
+      delete: "tags.manage",
+    },
   },
   documents: {
     key: "documents",
@@ -222,7 +203,7 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       ),
       { key: "document_date", kind: "date" },
       { key: "tag_ids", kind: "tags", relation: "tags" },
-      { key: "file", kind: "file" },
+      { key: "file", kind: "file", hint: "documentFile" },
     ],
     columns: [
       "reference",
@@ -231,23 +212,38 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       "folder_id",
       "status",
       "confidentiality",
+      "updated_at",
     ],
-    initialRecords: [],
+    display: {
+      category_id: { relation: "categories", nested: "category" },
+      folder_id: { relation: "folders", nested: "folder" },
+      status: { format: "badge" },
+      confidentiality: { format: "badge" },
+      updated_at: { format: "datetime" },
+    },
+    filters: [
+      {
+        key: "status",
+        options: ["draft", "active", "archived"],
+        labels: "values.status",
+      },
+      { key: "category_id", relation: "categories" },
+      { key: "folder_id", relation: "folders" },
+      { key: "tag", relation: "tags", valueField: "name" },
+    ],
+    serverSearch: true,
     softDeletes: true,
+    permissions: {
+      create: "documents.create",
+      update: "documents.update",
+      delete: "documents.delete",
+    },
   },
   documentVersions: {
     key: "documentVersions",
     fields: [
       ref("document_id", "documents", true),
-      ref("user_id", "users", true),
-      {
-        key: "version_number",
-        kind: "number",
-        required: true,
-        defaultValue: "1",
-        min: 1,
-      },
-      { key: "original_name", kind: "file", required: true },
+      { key: "file", kind: "file", required: true },
       { key: "change_note", kind: "textarea" },
     ],
     columns: [
@@ -257,18 +253,26 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       "mime_type",
       "size",
       "user_id",
+      "created_at",
     ],
-    initialRecords: [],
+    display: {
+      document_id: { relation: "documents", nested: "document" },
+      user_id: { relation: "users", nested: "uploader" },
+      size: { format: "bytes" },
+      created_at: { format: "datetime" },
+    },
+    filters: [{ key: "document_id", relation: "documents" }],
     canEdit: false,
+    canDelete: false,
+    permissions: { create: "documents.update" },
   },
   shares: {
     key: "shares",
     fields: [
-      ref("document_id", "documents"),
-      ref("folder_id", "folders"),
-      ref("shared_by", "users", true),
-      ref("user_id", "users"),
-      ref("department_id", "departments"),
+      ref("document_id", "documents", false, { createOnly: true }),
+      ref("folder_id", "folders", false, { createOnly: true }),
+      ref("user_id", "users", false, { createOnly: true }),
+      ref("department_id", "departments", false, { createOnly: true }),
       select("access_level", ["view", "download", "edit"], true, "view"),
       { key: "expires_at", kind: "datetime-local" },
     ],
@@ -281,86 +285,163 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       "access_level",
       "expires_at",
     ],
-    initialRecords: [],
+    display: {
+      document_id: { relation: "documents", nested: "document" },
+      folder_id: { relation: "folders", nested: "folder" },
+      shared_by: { relation: "users", nested: "sharer" },
+      user_id: { relation: "users", nested: "recipient" },
+      department_id: { relation: "departments", nested: "department" },
+      access_level: { format: "badge" },
+      expires_at: { format: "datetime" },
+    },
+    filters: [
+      { key: "scope", options: ["given", "received"], labels: "filters.scope" },
+    ],
+    permissions: {
+      create: "documents.share",
+      update: "documents.share",
+      delete: "documents.share",
+    },
   },
   shareLinks: {
     key: "shareLinks",
     fields: [
-      ref("document_id", "documents", true),
-      ref("user_id", "users", true),
-      { key: "password", kind: "text" },
+      ref("document_id", "documents", true, { createOnly: true }),
       select("access_level", ["view", "download"], true, "download"),
+      { key: "password", kind: "password", hint: "linkPassword" },
       { key: "expires_at", kind: "datetime-local" },
       { key: "max_downloads", kind: "number", min: 1 },
-      { key: "download_count", kind: "number", defaultValue: "0", min: 0 },
-      { key: "is_active", kind: "boolean", defaultValue: "true" },
+      {
+        key: "is_active",
+        kind: "boolean",
+        defaultValue: "true",
+        editOnly: true,
+      },
     ],
     columns: [
       "document_id",
-      "user_id",
-      "token",
-      "has_password",
+      "url",
       "access_level",
+      "has_password",
       "download_count",
       "max_downloads",
+      "expires_at",
       "is_active",
     ],
-    initialRecords: [],
+    display: {
+      document_id: { relation: "documents", nested: "document" },
+      url: { format: "url" },
+      access_level: { format: "badge" },
+      has_password: { format: "boolean" },
+      is_active: { format: "boolean" },
+      expires_at: { format: "datetime" },
+    },
+    permissions: {
+      create: "documents.share",
+      update: "documents.share",
+      delete: "documents.share",
+    },
   },
   accessRequests: {
     key: "accessRequests",
     fields: [
-      ref("document_id", "documents", true),
-      ref("user_id", "users", true),
+      {
+        key: "document_reference",
+        kind: "text",
+        required: true,
+        hint: "documentReference",
+      },
       select("requested_level", ["view", "download", "edit"], true, "view"),
       { key: "reason", kind: "textarea" },
-      select("status", ["pending", "approved", "rejected"], true, "pending"),
-      { key: "response", kind: "textarea" },
-      ref("processed_by", "users"),
-      { key: "processed_at", kind: "datetime-local" },
     ],
     columns: [
       "document_id",
       "user_id",
       "requested_level",
+      "reason",
       "status",
+      "response",
       "processed_by",
-      "processed_at",
+      "created_at",
     ],
-    initialRecords: [],
+    display: {
+      document_id: { relation: "documents", nested: "document" },
+      user_id: { relation: "users", nested: "requester" },
+      processed_by: { relation: "users", nested: "processor" },
+      requested_level: { format: "badge" },
+      status: { format: "badge" },
+      created_at: { format: "datetime" },
+    },
+    filters: [
+      { key: "scope", options: ["mine", "to_review"], labels: "filters.scope" },
+      {
+        key: "status",
+        options: ["pending", "approved", "rejected"],
+        labels: "values.status",
+      },
+    ],
+    canEdit: false,
   },
   favorites: {
     key: "favorites",
-    fields: [
-      ref("user_id", "users", true),
-      ref("document_id", "documents", true),
-    ],
-    columns: ["user_id", "document_id", "created_at"],
-    initialRecords: [],
+    fields: [ref("document_id", "documents", true)],
+    columns: ["document_id", "created_at"],
+    display: {
+      document_id: { relation: "documents", nested: "document" },
+      created_at: { format: "datetime" },
+    },
     canEdit: false,
   },
   comments: {
     key: "comments",
     fields: [
-      ref("document_id", "documents", true),
-      ref("user_id", "users", true),
+      ref("document_id", "documents", true, { createOnly: true }),
       { key: "body", kind: "textarea", required: true },
     ],
     columns: ["document_id", "user_id", "body", "created_at"],
-    initialRecords: [],
+    display: {
+      document_id: { relation: "documents", nested: "document" },
+      user_id: { relation: "users", nested: "author" },
+      created_at: { format: "datetime" },
+    },
+    filters: [{ key: "document_id", relation: "documents" }],
   },
   activityLogs: {
     key: "activityLogs",
     fields: [],
     columns: [
+      "created_at",
       "user_id",
       "action",
       "subject_type",
       "subject_id",
       "description",
-      "created_at",
+      "ip_address",
     ],
-    initialRecords: [],
+    display: {
+      user_id: { relation: "users", nested: "user" },
+      created_at: { format: "datetime" },
+    },
+    filters: [
+      {
+        key: "action",
+        options: [
+          "auth.",
+          "document.",
+          "folder.",
+          "share",
+          "access_request.",
+          "comment.",
+          "user.",
+          "role.",
+          "permission.",
+          "profile.",
+        ],
+        labels: "filters.action",
+      },
+      { key: "user_id", relation: "users", permission: "activity-logs.view" },
+    ],
+    serverSearch: true,
     readOnly: true,
     canCreate: false,
     canEdit: false,
@@ -368,22 +449,15 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
   },
   notifications: {
     key: "notifications",
-    fields: [
-      text("type", true),
-      text("notifiable_type", true),
-      text("notifiable_id", true),
-      { key: "data", kind: "textarea", required: true },
-      { key: "read_at", kind: "datetime-local" },
-    ],
-    columns: [
-      "type",
-      "notifiable_type",
-      "notifiable_id",
-      "data",
-      "read_at",
-      "created_at",
-    ],
-    initialRecords: [],
+    fields: [],
+    columns: ["title", "message", "created_at", "read_at"],
+    display: {
+      created_at: { format: "datetime" },
+      read_at: { format: "datetime" },
+    },
+    filters: [{ key: "unread", options: ["1"], labels: "filters.unread" }],
+    canCreate: false,
+    canEdit: false,
   },
 };
 

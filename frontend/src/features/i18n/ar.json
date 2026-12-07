@@ -1,0 +1,19 @@
+{
+  "auth": {
+    "loading": "جارٍ التحقق من جلستك...",
+    "signInError": "تعذر تسجيل الدخول.",
+    "demoCredentials": "حساب تجريبي: admin@ged.test / password",
+    "title": "تسجيل الدخول إلى حسابك",
+    "description": "استخدم حساب MYGED للمتابعة.",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "submitting": "جارٍ تسجيل الدخول...",
+    "submit": "تسجيل الدخول"
+  },
+  "ged": {
+    "fields": {
+      "content_text": "النص المستخرج",
+      "token": "Token"
+    }
+  }
+}

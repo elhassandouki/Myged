@@ -146,9 +146,12 @@ return [
      * If you already did the migration then you must make a new migration to also
      * add 'team_foreign_key' to 'roles', 'model_has_roles', and 'model_has_permissions'
      * (view the latest version of this package's migration file)
+     *
+     * MYGED : désactivé. Le modèle de données (docs/mld_ged.png) ne contient pas
+     * de colonne team_id dans roles / model_has_roles / model_has_permissions.
      */
 
-    'teams' => true,
+    'teams' => false,
 
     /*
      * The class to use to resolve the permissions team id

@@ -1,0 +1,191 @@
+# MYGED — Intégration frontend ↔ backend ↔ base de données
+
+Ce document décrit l'état de l'intégration : architecture, démarrage, endpoints de l'API,
+organisation des fichiers et modifications apportées.
+
+> **Base de données : aucune modification de structure.** Tables, colonnes et relations
+> sont celles du MLD (`docs/mld_ged.png`). Aucune migration n'a été ajoutée ; seules deux
+> migrations en double ont reçu une garde (voir « Corrections »).
+
+---
+
+## 1. Architecture
+
+```
+frontend/  React 19 + Vite (template TailAdmin)      http://127.0.0.1:3000
+   │  fetch + cookies (credentials: "include"), en-tête X-XSRF-TOKEN
+   ▼
+backend/   Laravel 13 + Sanctum (SPA par cookie) + Spatie Permission   http://127.0.0.1:8000/api
+   │  Eloquent (modèles, policies, scopes existants)
+   ▼
+MySQL      base GED (MLD docs/mld_ged.png)
+```
+
+- **Authentification** : `GET /sanctum/csrf-cookie` puis `POST /api/login` (session Laravel).
+  Le client `frontend/src/services/api-client.ts` gère automatiquement le jeton CSRF
+  (et rejoue une fois la requête en cas de 419) ; un 401 renvoie vers l'écran de connexion.
+- **Droits** : `GET /api/me` renvoie rôles et permissions Spatie. Le front masque menus et
+  boutons (`useCan`) ; **le backend reste l'autorité** (DocumentPolicy, Gate, `visibleTo`).
+- **Fichiers** : stockés sur le disque privé `local` (`storage/app/private`), jamais exposés
+  par URL ; téléchargement / aperçu via l'API. Avatars sur le disque `public`.
+
+## 2. Démarrage
+
+### Backend
+
+```bash
+cd backend
+composer install
+cp .env.example .env          # si nécessaire, puis renseigner DB_* (MySQL)
+php artisan key:generate      # si APP_KEY est vide
+php artisan config:clear
+php artisan migrate --seed    # base vide : structure + rôles/permissions + données de démo
+php artisan storage:link      # avatars (disque public)
+php artisan serve             # http://127.0.0.1:8000
+```
+
+Variables utiles dans `.env` (valeurs par défaut déjà correctes pour le développement) :
+
+```
+SANCTUM_STATEFUL_DOMAINS=127.0.0.1:3000,localhost:3000,127.0.0.1:8000,localhost:8000
+CORS_ALLOWED_ORIGINS=http://127.0.0.1:3000,http://localhost:3000
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+cp .env.example .env          # VITE_API_URL=http://127.0.0.1:8000
+npm run dev                   # http://127.0.0.1:3000
+```
+
+> Ouvrir le front sur **http://127.0.0.1:3000** (même hôte que l'API `127.0.0.1:8000`),
+> sinon le cookie de session ne sera pas envoyé (`localhost` ≠ `127.0.0.1` pour le navigateur).
+
+### Comptes de démonstration (mot de passe : `password`)
+
+| E-mail | Rôle | Département |
+|---|---|---|
+| admin@ged.test | admin | Direction générale |
+| archiviste@ged.test | archiviste | Direction générale |
+| salma@ged.test | employe | Ressources humaines |
+| youssef@ged.test | employe | Finance |
+| karim@ged.test | lecteur | Ressources humaines |
+
+### Tests de l'API
+
+```bash
+cd backend
+php artisan test --filter=GedApiTest
+```
+
+Les tests utilisent SQLite en mémoire (`phpunit.xml`) : la base MySQL n'est pas touchée.
+
+## 3. Endpoints de l'API (`/api`, authentifiés sauf mention)
+
+| Ressource | Méthodes | Contrôleur | Statut |
+|---|---|---|---|
+| `/login`, `/logout`, `/me` | POST, POST, GET | AuthController | existant |
+| `/me` (profil, multipart), `/me/password` | POST, PUT | ProfileController | **ajouté** |
+| `/dashboard` | GET | DashboardController | **ajouté** |
+| `/lookups` (listes de référence) | GET | LookupController | **ajouté** |
+| `/documents` | GET (filtres `q`, `status`, `category_id`, `folder_id`, `tag`, `trashed`), POST | DocumentController | existant |
+| `/documents/{id}` | GET, PUT (+ `status` brouillon → actif), DELETE | DocumentController | existant (ajusté) |
+| `/documents/{id}/download`, `/versions`, `/archive`, `/restore` | GET, POST, POST, POST | DocumentController | existant |
+| `/documents/{id}/preview` | GET (aperçu en ligne, niveau « view ») | DocumentController | **ajouté** |
+| `/documents/{id}/force` | DELETE (définitif, depuis la corbeille) | DocumentController | **ajouté** |
+| `/document-versions` | GET | DocumentVersionController | **ajouté** |
+| `/categories`, `/folders`, `/tags`, `/departments` | GET, POST, PUT, DELETE (+ `/folders/{id}/restore`) | CatalogController | existant |
+| `/documents/{id}/shares`, `/shares/{id}` | POST, DELETE | ShareController | existant |
+| `/shares` (GET, `scope=given\|received`), `/shares/{id}` (PUT), `/folders/{id}/shares` (POST) | | ShareController | **ajouté** |
+| `/documents/{id}/links` | POST | ShareController | existant |
+| `/share-links`, `/share-links/{id}` | GET, PUT, DELETE | ShareLinkController | **ajouté** |
+| `/public/links/{token}` | GET (sans compte) | ShareController | existant |
+| `/access-requests` (+ `/approve`, `/reject`) | GET, POST, DELETE | AccessRequestController | **ajouté** |
+| `/favorites`, `/favorites/{documentId}` | GET, POST, DELETE | FavoriteController | **ajouté** |
+| `/comments` | GET, POST, PUT, DELETE | CommentController | **ajouté** |
+| `/activity-logs` | GET (lecture seule) | ActivityLogController | **ajouté** |
+| `/notifications` (+ `/read`, `/read-all`) | GET, POST, DELETE | NotificationController | **ajouté** |
+| `/users`, `/roles`, `/permissions` | GET, POST, PUT, DELETE | User/Role/PermissionController | **ajouté** |
+
+Les nouveaux contrôleurs **réutilisent** l'existant : `Document::visibleTo()` et
+`accessLevelFor()`, `DocumentPolicy`, `AccessRequest::approve()/reject()`,
+`Share::active()/forRecipient()`, `ShareLink::isUsable()`, `ActivityLog::record()`.
+Deux notifications « base de données » ont été ajoutées (`app/Notifications`) :
+`DocumentShared` (prévue en commentaire dans ShareController) et `AccessRequestUpdated`.
+
+## 4. Organisation du frontend
+
+```
+frontend/src/
+├── features/                ← CODE DU PROJET (MYGED)
+│   ├── auth/                connexion, AuthProvider, useCan, RequirePermission
+│   ├── ged/
+│   │   ├── api/types.ts     types des objets de l'API
+│   │   ├── components/      formulaire générique, partage, badges, pagination…
+│   │   ├── dashboard/       tableau de bord GED
+│   │   ├── documents/       fiche document (versions, commentaires, partages, liens)
+│   │   ├── hooks/           LookupsProvider / useLookups
+│   │   ├── notifications/   cloche de l'en-tête
+│   │   ├── organization/    départements, utilisateurs
+│   │   ├── profile/         mon profil
+│   │   ├── utils/           formatage, relations, avatar
+│   │   ├── resource-data.ts définitions des ressources (champs, colonnes, filtres, droits)
+│   │   ├── resource-api.ts  appels HTTP de chaque ressource
+│   │   ├── resource-page.tsx page CRUD générique
+│   │   ├── security-page.tsx rôles et permissions
+│   │   ├── navigation.tsx   entrées de menu + permissions requises
+│   │   └── routes.tsx       routes GED
+│   └── i18n/                traductions du projet (en, ar, es, de) + fusion
+├── services/api-client.ts   client HTTP (projet)
+└── … (components/, pages/, icons/, i18n/, messages/, contexts/ …) ← TEMPLATE
+```
+
+### Fichiers du template modifiés (modifications minimales, commentées `MYGED`)
+
+| Fichier | Modification |
+|---|---|
+| `src/App.tsx` | routes GED (`/` = tableau de bord GED, `/profile` = profil GED), `LookupsProvider` ; démos du template conservées (`/ecommerce`, `/template/profile`, …) |
+| `src/components/layout/app-layout/sidebar/data.tsx` | menus fournis par `features/ged/navigation.tsx` |
+| `src/components/layout/app-layout/sidebar/index.tsx` | filtrage des entrées selon les permissions |
+| `src/components/layout/app-layout/header/index.tsx` | cloche GED + recherche de l'en-tête vers `/documents?q=` |
+| `src/i18n/config.ts`, `src/i18n/types.ts` | fusion des traductions du projet (`features/i18n`) avec celles du template |
+| `src/messages/*.json` | les clés du projet (`auth`, `organization`, `ged`, entrées GED du menu) ont été **déplacées** vers `src/features/i18n/*.json` ; le reste du fichier est inchangé |
+
+Les composants du template (`components/ui/*`, `MetricCard`, ApexCharts, dropdowns…) sont
+réutilisés tels quels ; aucun CSS, image, police ou bibliothèque du template n'a été modifié.
+
+## 5. Corrections apportées (sans changer la structure de la base)
+
+1. **`config/permission.php` : `teams` → `false`.** Le MLD et le SQL de démonstration n'ont
+   pas de colonne `team_id` ; avec `teams = true`, Spatie ajoute `team_id` à toutes ses
+   requêtes (erreur SQL dès la connexion). *Si votre base a été créée par `migrate` alors que
+   `teams` valait `true`, elle contient des colonnes `team_id` absentes du MLD : recréez-la
+   avec `php artisan migrate:fresh --seed` pour revenir au modèle de référence.*
+2. **Migrations en double** `2026_12_06_221907_add_two_factor_columns_to_users_table` et
+   `2026_12_06_221908_create_personal_access_tokens_table` : gardes `hasColumns` / `hasTable`
+   ajoutées (même principe que les migrations du 2026_12_05). Sans elles, `php artisan migrate`
+   échouait (« colonne / table déjà existante »). Aucune colonne ni table n'est créée en plus.
+3. **Listes déroulantes** : un employé n'avait pas le droit de lister catégories et tags
+   (`categories.manage`, `tags.manage`) et ne pouvait donc pas classer ses documents →
+   endpoint de lecture `/api/lookups`.
+4. **Départements** : la liste est lisible avec `users.manage` **ou** `departments.manage`.
+5. **Partages de dossier** : `DELETE /api/shares/{id}` plantait pour un partage de dossier
+   (`$share->document` nul) → autorisation adaptée aux deux cibles.
+6. **CORS** : en-tête `Content-Disposition` exposé (nom du fichier téléchargé).
+7. **Front** : les pages Utilisateurs, Rôles, Permissions, Versions, Partages, Liens publics,
+   Demandes d'accès, Favoris, Commentaires, Journal et Notifications utilisaient des données
+   fictives dans `localStorage` ; elles lisent et écrivent désormais la base via l'API.
+8. **Traductions** : les chaînes du projet en arabe (et quelques-unes en espagnol/allemand)
+   étaient corrompues (`����`) dans les fichiers d'origine ; elles ont été retirées et
+   s'affichent en anglais (langue de repli) en attendant une nouvelle traduction.
+
+## 6. Limites connues
+
+- La recherche plein texte (`MATCH … AGAINST`, MySQL) porte sur des **mots entiers**
+  (« facture » trouve « facture », pas « fact »).
+- Les logos et images du template sont inchangés (remplacer `public/images/logo/*`
+  pour personnaliser la marque).
+- Le bouton « thème » du template a un `aria-label` erroné (« Toggle notifications ») :
+  fichier du template laissé tel quel.

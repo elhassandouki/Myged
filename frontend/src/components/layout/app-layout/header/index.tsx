@@ -1,4 +1,5 @@
-import NotificationDropdown from "@/components/shared/header/notification-dropdown";
+// MYGED : cloche branchée sur /api/notifications (le composant du template reste disponible)
+import NotificationDropdown from "@/features/ged/notifications/notification-dropdown";
 import ThemeToggleButton from "@/components/shared/header/theme-toggler";
 import UserDropdown from "@/components/shared/header/user-dropdown";
 import { Badge } from "@/components/ui/badge";
@@ -14,13 +15,14 @@ import { useTranslations } from "@/i18n";
 import { HorizontalDotsIcon, MenuTwoIcon, SearchIcon, XIcon } from "@/icons";
 import { cn } from "@/utils";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 export default function AppHeader() {
   const t = useTranslations("header");
   const inputRef = useRef<HTMLInputElement>(null);
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
   const { openMobile, toggleSidebar } = useSidebar();
+  const navigate = useNavigate();
 
   const toggleApplicationMenu = () => {
     setApplicationMenuOpen(!isApplicationMenuOpen);
@@ -84,7 +86,16 @@ export default function AppHeader() {
           </Button>
 
           <div className="hidden xl:block">
-            <form onSubmit={(e) => e.preventDefault()}>
+            {/* MYGED : la recherche de l'en-tête interroge les documents (recherche plein texte) */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = inputRef.current?.value.trim() ?? "";
+                void navigate(
+                  q ? `/documents?q=${encodeURIComponent(q)}` : "/documents",
+                );
+              }}
+            >
               <Field className="xl:w-107.5">
                 <InputGroup className="border-gray-200 bg-transparent dark:border-gray-800 dark:bg-white/3">
                   <InputGroupAddon align="inline-start">

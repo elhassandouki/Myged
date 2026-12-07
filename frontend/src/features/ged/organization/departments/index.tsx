@@ -11,36 +11,35 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb";
 import { PageMeta } from "@/components/shared/page-meta";
+import { useCan } from "@/features/auth/use-can";
+import { useLookups } from "@/features/ged/hooks/use-lookups";
 import { useTranslations } from "@/i18n";
-import { api } from "@/services/api-client";
+import {
+  api,
+  ApiError,
+  errorMessage,
+  type Paginated,
+} from "@/services/api-client";
 import { PencilIcon, PlusIcon, SearchIcon, TrashBinIcon } from "@/icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import type { Department } from "../types";
-import { initialDepartments, initialUsers } from "../types";
 
-const storageKey = "myged.departments";
-const usersStorageKey = "myged.users";
 type DepartmentForm = {
   name: string;
   code: string;
   description: string;
 };
 
-function readDepartments(): Department[] {
-  try {
-    const saved = localStorage.getItem(storageKey);
-    return saved ? (JSON.parse(saved) as Department[]) : initialDepartments;
-  } catch {
-    return initialDepartments;
-  }
-}
-
 export default function DepartmentsPage() {
   const t = useTranslations("organization.departments");
-  const [departments, setDepartments] = useState<Department[]>(readDepartments);
+  const can = useCan();
+  const canManage = can("departments.manage");
+  const { reload: reloadLookups } = useLookups();
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Department | null>(null);
@@ -68,10 +67,19 @@ export default function DepartmentsPage() {
 
   useEffect(() => {
     let active = true;
-    api<{ data: Department[] }>("/departments")
-      .then(({ data }) => active && setDepartments(data))
-      .catch((error: unknown) => active && setApiError(error instanceof Error ? error.message : String(error)));
-    return () => { active = false; };
+    api<Paginated<Department>>("/departments")
+      .then(({ data }) => {
+        if (active) setDepartments(data);
+      })
+      .catch((error: unknown) => {
+        if (active) setApiError(errorMessage(error));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filteredDepartments = useMemo(() => {
@@ -93,7 +101,11 @@ export default function DepartmentsPage() {
 
   const openEdit = (department: Department) => {
     setEditing(department);
-    reset(department);
+    reset({
+      name: department.name,
+      code: department.code,
+      description: department.description ?? "",
+    });
     setDialogOpen(true);
   };
 
@@ -120,74 +132,44 @@ export default function DepartmentsPage() {
     try {
       const department = await api<Department>(
         `/departments${editing ? `/${editing.id}` : ""}`,
-        { method: editing ? "PUT" : "POST", body: JSON.stringify(values), csrf: true },
+        { method: editing ? "PUT" : "POST", body: JSON.stringify(values) },
       );
-      setDepartments((current) => editing
-        ? current.map((item) => item.id === department.id ? department : item)
-        : [department, ...current]);
+      setDepartments((current) =>
+        editing
+          ? current.map((item) =>
+              item.id === department.id ? department : item,
+            )
+          : [department, ...current],
+      );
       setApiError("");
       setDialogOpen(false);
+      await reloadLookups();
     } catch (error) {
-      setApiError(error instanceof Error ? error.message : String(error));
+      // Erreurs de validation Laravel (422) affichées sous les champs
+      if (error instanceof ApiError && Object.keys(error.errors).length) {
+        for (const [field, messages] of Object.entries(error.errors)) {
+          if (field === "name" || field === "code" || field === "description")
+            setError(field, { message: messages[0] });
+        }
+      } else {
+        setApiError(errorMessage(error));
+      }
     }
   };
 
   const deleteDepartment = async (department: Department) => {
     if (!window.confirm(t("confirmDelete", { name: department.name }))) return;
     try {
-      await api<void>(`/departments/${department.id}`, { method: "DELETE", csrf: true });
-      setDepartments((current) => current.filter((item) => item.id !== department.id));
-      setApiError("");
-      const savedUsers = localStorage.getItem(usersStorageKey);
-      const users = savedUsers
-        ? (JSON.parse(savedUsers) as Array<{
-            id: number;
-            departmentId: number | null;
-          }>)
-        : initialUsers;
-      localStorage.setItem(
-        usersStorageKey,
-        JSON.stringify(
-          users.map((user) =>
-            user.departmentId === department.id
-              ? { ...user, departmentId: null }
-              : user,
-          ),
-        ),
+      // Les clés étrangères (users, folders, documents : SET NULL ; shares : CASCADE)
+      // sont gérées par la base de données.
+      await api<void>(`/departments/${department.id}`, { method: "DELETE" });
+      setDepartments((current) =>
+        current.filter((item) => item.id !== department.id),
       );
-      for (const resource of ["folders", "documents"]) {
-        const key = `myged.resource.${resource}`;
-        const savedRecords = localStorage.getItem(key);
-        if (!savedRecords) continue;
-        const records = JSON.parse(savedRecords) as Array<{
-          department_id: number | null;
-          [key: string]: unknown;
-        }>;
-        localStorage.setItem(
-          key,
-          JSON.stringify(
-            records.map((record) =>
-              record.department_id === department.id
-                ? { ...record, department_id: null }
-                : record,
-            ),
-          ),
-        );
-      }
-      const savedShares = localStorage.getItem("myged.resource.shares");
-      if (savedShares) {
-        const shares = JSON.parse(savedShares) as Array<{
-          department_id?: number | null;
-        }>;
-        localStorage.setItem(
-          "myged.resource.shares",
-          JSON.stringify(
-            shares.filter((share) => share.department_id !== department.id),
-          ),
-        );
-      }
-    } catch {
-      setApiError("Could not delete this department. It may still be assigned to users or records.");
+      setApiError("");
+      await reloadLookups();
+    } catch (error) {
+      setApiError(errorMessage(error));
     }
   };
 
@@ -195,7 +177,14 @@ export default function DepartmentsPage() {
     <div>
       <PageMeta title={t("title")} description={t("description")} />
       <PageBreadcrumb pageTitle={t("title")} />
-      {apiError && <p role="alert" className="mb-4 text-sm text-red-600">{apiError}</p>}
+      {apiError && (
+        <p
+          role="alert"
+          className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300"
+        >
+          {apiError}
+        </p>
+      )}
 
       <section className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
@@ -207,10 +196,12 @@ export default function DepartmentsPage() {
               {t("description")}
             </p>
           </div>
-          <Button onClick={openCreate}>
-            <PlusIcon />
-            {t("add")}
-          </Button>
+          {canManage && (
+            <Button onClick={openCreate}>
+              <PlusIcon />
+              {t("add")}
+            </Button>
+          )}
         </div>
 
         <div className="border-b border-gray-100 p-5 dark:border-gray-800">
@@ -252,24 +243,26 @@ export default function DepartmentsPage() {
                     {department.description || "—"}
                   </td>
                   <td className="px-5 py-4">
-                    <div className="flex items-center gap-2">
-                      <Button
-                        size="icon-sm"
-                        variant="outline"
-                        aria-label={t("edit")}
-                        onClick={() => openEdit(department)}
-                      >
-                        <PencilIcon />
-                      </Button>
-                      <Button
-                        size="icon-sm"
-                        variant="outline"
-                        aria-label={t("delete")}
-                        onClick={() => deleteDepartment(department)}
-                      >
-                        <TrashBinIcon className="text-red-500" />
-                      </Button>
-                    </div>
+                    {canManage && (
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="icon-sm"
+                          variant="outline"
+                          aria-label={t("edit")}
+                          onClick={() => openEdit(department)}
+                        >
+                          <PencilIcon />
+                        </Button>
+                        <Button
+                          size="icon-sm"
+                          variant="outline"
+                          aria-label={t("delete")}
+                          onClick={() => void deleteDepartment(department)}
+                        >
+                          <TrashBinIcon className="text-red-500" />
+                        </Button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -279,7 +272,7 @@ export default function DepartmentsPage() {
                     colSpan={4}
                     className="px-5 py-12 text-center text-sm text-gray-500 dark:text-gray-400"
                   >
-                    {t("empty")}
+                    {loading ? t("loading") : t("empty")}
                   </td>
                 </tr>
               )}

@@ -1,0 +1,261 @@
+{
+  "auth": {
+    "loading": "Sitzung wird überprüft...",
+    "signInError": "Anmeldung nicht möglich.",
+    "demoCredentials": "Testkonto: admin@ged.test / password",
+    "title": "Bei deinem Konto anmelden",
+    "description": "Melde dich mit deinem MYGED-Konto an.",
+    "email": "E-Mail-Adresse",
+    "password": "Passwort",
+    "submitting": "Anmeldung läuft...",
+    "submit": "Anmelden"
+  },
+  "organization": {
+    "departments": {
+      "title": "Abteilungen",
+      "description": "Verwalten Sie Abteilungen zur Organisation von GED-Benutzern und Dokumenten.",
+      "search": "Abteilungen suchen...",
+      "code": "Code",
+      "name": "Name",
+      "descriptionField": "Beschreibung",
+      "actions": "Aktionen",
+      "empty": "Keine Abteilungen gefunden.",
+      "edit": "Abteilung bearbeiten",
+      "editTitle": "Abteilung bearbeiten",
+      "createTitle": "Abteilung erstellen",
+      "formDescription": "Geben Sie die Abteilungsdaten ein.",
+      "cancel": "Abbrechen",
+      "create": "Abteilung erstellen",
+      "duplicateCode": "Dieser Code wird bereits verwendet.",
+      "duplicateName": "Dieser Abteilungsname wird bereits verwendet.",
+      "validationName": "Geben Sie mindestens 2 Zeichen ein."
+    },
+    "users": {
+      "title": "Benutzer",
+      "search": "Benutzer suchen...",
+      "name": "Name",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "department": "Abteilung",
+      "role": "Rolle",
+      "status": "Status",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "actions": "Aktionen",
+      "empty": "Keine Benutzer gefunden.",
+      "noDepartment": "Keine Abteilung",
+      "roles": {
+        "admin": "Administrator",
+        "archiviste": "Archivar",
+        "employe": "Mitarbeiter",
+        "lecteur": "Leser"
+      },
+      "edit": "Benutzer bearbeiten",
+      "editTitle": "Benutzer bearbeiten",
+      "createTitle": "Benutzer erstellen",
+      "formDescription": "Geben Sie Kontodaten und Zugriffsstufe ein.",
+      "cancel": "Abbrechen",
+      "create": "Benutzer erstellen",
+      "password": "Passwort",
+      "validationName": "Geben Sie mindestens 2 Zeichen ein.",
+      "validationRole": "Weisen Sie mindestens eine Rolle zu.",
+      "directPermissions": "Direkte Berechtigungen",
+      "validationPassword": "Geben Sie ein Passwort mit mindestens 8 Zeichen ein.",
+      "duplicateEmail": "Diese E-Mail-Adresse wird bereits verwendet."
+    }
+  },
+  "ged": {
+    "search": "Suchen...",
+    "actions": "Aktionen",
+    "edit": "Bearbeiten",
+    "createResource": "{resource} erstellen",
+    "editResource": "{resource} bearbeiten",
+    "create": "Erstellen",
+    "cancel": "Abbrechen",
+    "required": "Dieses Feld ist erforderlich.",
+    "duplicate": "Dieser Wert wird bereits verwendet.",
+    "yes": "Ja",
+    "no": "Nein",
+    "none": "Keine",
+    "trash": "Papierkorb anzeigen",
+    "restore": "Wiederherstellen",
+    "folderHome": "Alle Ordner",
+    "folderDescription": "Keine Beschreibung",
+    "folderBack": "Zur ?bergeordneten Mappe",
+    "subfolders": "Unterordner",
+    "documentsCount": "Dokumente",
+    "folderDocuments": "Dokumente in diesem Ordner",
+    "validationMin": "Geben Sie einen Wert von mindestens {min} ein.",
+    "versionDuplicate": "Dieses Dokument hat diese Versionsnummer bereits.",
+    "validationNumber": "Geben Sie eine nicht negative ganze Zahl ein.",
+    "favoriteDuplicate": "Dieses Dokument ist bereits in den Favoriten des Benutzers.",
+    "fields": {
+      "id": "ID",
+      "parent_id": "Ubergeordnet",
+      "code": "Code",
+      "name": "Name",
+      "description": "Beschreibung",
+      "retention_months": "Aufbewahrung (Monate)",
+      "user_id": "Benutzer",
+      "department_id": "Abteilung",
+      "path": "Ordnerpfad",
+      "color": "Farbe",
+      "reference": "Referenz",
+      "title": "Titel",
+      "folder_id": "Ordner",
+      "category_id": "Kategorie",
+      "status": "Status",
+      "confidentiality": "Vertraulichkeit",
+      "document_date": "Dokumentdatum",
+      "archived_at": "Archiviert am",
+      "retention_until": "Aufbewahren bis",
+      "content_text": "Extrahierter Text",
+      "document_id": "Dokument",
+      "version_number": "Versionsnummer",
+      "original_name": "Datei",
+      "file_path": "Dateipfad",
+      "mime_type": "MIME-Typ",
+      "extension": "Erweiterung",
+      "size": "Gr??e (Bytes)",
+      "shared_by": "Geteilt von",
+      "access_level": "Zugriffsstufe",
+      "password": "Passwort (optional)",
+      "max_downloads": "Downloadlimit",
+      "download_count": "Verwendete Downloads",
+      "is_active": "Aktiv",
+      "requested_level": "Angefragter Zugriff",
+      "reason": "Grund",
+      "response": "Antwort",
+      "processed_by": "Bearbeitet von",
+      "processed_at": "Bearbeitet am",
+      "body": "Kommentar",
+      "created_at": "Erstellt am",
+      "updated_at": "Aktualisiert am",
+      "action": "Aktion",
+      "subject_type": "Objekttyp",
+      "subject_id": "Objekt-ID",
+      "properties": "Eigenschaften",
+      "ip_address": "IP-Adresse",
+      "user_agent": "User-Agent",
+      "type": "Benachrichtigungstyp",
+      "data": "Benachrichtigungsdaten",
+      "read_at": "Gelesen am",
+      "token": "Token"
+    },
+    "values": {
+      "status": {
+        "draft": "Entwurf",
+        "active": "Aktiv",
+        "archived": "Archiviert",
+        "pending": "Ausstehend",
+        "approved": "Genehmigt",
+        "rejected": "Abgelehnt"
+      },
+      "confidentiality": {
+        "internal": "Intern",
+        "confidential": "Vertraulich"
+      },
+      "access_level": {
+        "view": "Ansehen",
+        "download": "Herunterladen",
+        "edit": "Bearbeiten"
+      },
+      "requested_level": {
+        "view": "Ansehen",
+        "download": "Herunterladen",
+        "edit": "Bearbeiten"
+      }
+    },
+    "resources": {
+      "documents": {
+        "title": "Dokumente",
+        "singular": "Dokument",
+        "description": "Verwalten Sie GED-Dokumentmetadaten und Klassifizierung."
+      },
+      "documentVersions": {
+        "title": "Dokumentversionen",
+        "singular": "Dokumentversion"
+      },
+      "folders": {
+        "title": "Ordner",
+        "singular": "Ordner"
+      },
+      "categories": {
+        "title": "Kategorien",
+        "singular": "Kategorie",
+        "description": "Verwalten Sie den hierarchischen Klassifizierungsplan."
+      },
+      "tags": {
+        "singular": "Schlagwort",
+        "description": "Verwalten Sie Dokumenttags und Anzeigefarben."
+      },
+      "shares": {
+        "title": "Interne Freigaben",
+        "singular": "Freigabe",
+        "description": "Teilen Sie ein Dokument oder einen Ordner mit einem Benutzer oder einer Abteilung."
+      },
+      "shareLinks": {
+        "description": "Verwalten Sie ?ffentliche Links, Limits und Ablaufdaten."
+      },
+      "accessRequests": {
+        "title": "Zugriffsanfragen",
+        "singular": "Zugriffsanfrage"
+      },
+      "favorites": {
+        "title": "Favoriten",
+        "singular": "Favorit",
+        "description": "Verwalten Sie Benutzer-Dokument-Favoriten."
+      },
+      "comments": {
+        "title": "Kommentare",
+        "singular": "Kommentar",
+        "description": "Verwalten Sie Kommentare zu GED-Dokumenten."
+      },
+      "notifications": {
+        "title": "Benachrichtigungen",
+        "singular": "Benachrichtigung",
+        "description": "Verwalten Sie Benachrichtigungen und ihren Lesestatus."
+      }
+    },
+    "security": {
+      "rolesTitle": "Rollen",
+      "rolesDescription": "Erstellen Sie Spatie-Rollen und weisen Sie Berechtigungen zu.",
+      "permissionsTitle": "Berechtigungen",
+      "name": "Name",
+      "guard": "Guard",
+      "permissionsCount": "Zugewiesene Berechtigungen",
+      "assignedRoles": "Zugewiesene Rollen",
+      "permissionsCountLabel": "Berechtigungen",
+      "rolesCountLabel": "Rollen",
+      "actions": "Aktionen",
+      "edit": "Bearbeiten",
+      "editRole": "Rolle bearbeiten",
+      "createRole": "Rolle erstellen",
+      "roleFormDescription": "Legen Sie Rollenname, Guard und Berechtigungen fest.",
+      "assignPermissions": "Rollenberechtigungen",
+      "editPermission": "Berechtigung bearbeiten",
+      "createPermission": "Berechtigung erstellen",
+      "permissionFormDescription": "Verwenden Sie ressourcen.aktion, zum Beispiel documents.view.",
+      "validationName": "Geben Sie mindestens 2 Zeichen ein.",
+      "validationPermission": "Geben Sie einen Berechtigungsnamen mit mindestens 3 Zeichen ein.",
+      "cancel": "Abbrechen"
+    }
+  },
+  "sidebar": {
+    "items": {
+      "departments": "Abteilungen",
+      "users": "Benutzer",
+      "documents": "Dokumente",
+      "folders": "Ordner",
+      "categories": "Kategorien",
+      "favorites": "Favoriten",
+      "sharedDocuments": "Geteilte Dokumente",
+      "accessRequests": "Zugriffsanfragen",
+      "documentVersions": "Dokumentversionen",
+      "comments": "Kommentare",
+      "notifications": "Benachrichtigungen",
+      "roles": "Rollen",
+      "permissions": "Berechtigungen"
+    }
+  }
+}

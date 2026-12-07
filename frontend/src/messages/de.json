@@ -11,17 +11,6 @@
     "confirm": "Best?tigen",
     "cancel": "Abbrechen"
   },
-  "auth": {
-    "loading": "Sitzung wird überprüft...",
-    "signInError": "Anmeldung nicht möglich.",
-    "demoCredentials": "Testkonto: admin@ged.test / password",
-    "title": "Bei deinem Konto anmelden",
-    "description": "Melde dich mit deinem MYGED-Konto an.",
-    "email": "E-Mail-Adresse",
-    "password": "Passwort",
-    "submitting": "Anmeldung läuft...",
-    "submit": "Anmelden"
-  },
   "sidebar": {
     "groups": {
       "menu": "Men�",
@@ -34,23 +23,7 @@
     },
     "items": {
       "dashboard": "Dashboard",
-      "departments": "Abteilungen",
-      "users": "Benutzer",
       "ecommerceHome": "E-Commerce",
-      "documents": "Dokumente",
-      "folders": "Ordner",
-      "categories": "Kategorien",
-      "tags": "Schlagw?rter",
-      "favorites": "Favoriten",
-      "sharedDocuments": "Geteilte Dokumente",
-      "accessRequests": "Zugriffsanfragen",
-      "activityLog": "Aktivit?tsprotokoll",
-      "documentVersions": "Dokumentversionen",
-      "shareLinks": "?ffentliche Links",
-      "comments": "Kommentare",
-      "notifications": "Benachrichtigungen",
-      "roles": "Rollen",
-      "permissions": "Berechtigungen",
       "analytics": "Analytik",
       "marketing": "Marketing",
       "crm": "CRM",
@@ -162,94 +135,6 @@
       "title": "#1 Tailwind CSS Dashboard",
       "description": "F�hrendes Tailwind CSS Admin-Template mit �ber 500 UI-Komponenten und Seiten.",
       "purchaseNow": "Jetzt kaufen"
-    }
-  },
-  "organization": {
-    "departments": {
-      "title": "Abteilungen",
-      "description": "Verwalten Sie Abteilungen zur Organisation von GED-Benutzern und Dokumenten.",
-      "add": "Abteilung hinzuf�gen",
-      "search": "Abteilungen suchen...",
-      "code": "Code",
-      "name": "Name",
-      "descriptionField": "Beschreibung",
-      "actions": "Aktionen",
-      "empty": "Keine Abteilungen gefunden.",
-      "edit": "Abteilung bearbeiten",
-      "delete": "Abteilung l?schen",
-      "confirmDelete": "Abteilung {name} l?schen?",
-      "editTitle": "Abteilung bearbeiten",
-      "createTitle": "Abteilung erstellen",
-      "formDescription": "Geben Sie die Abteilungsdaten ein.",
-      "cancel": "Abbrechen",
-      "save": "?nderungen speichern",
-      "create": "Abteilung erstellen",
-      "duplicateCode": "Dieser Code wird bereits verwendet.",
-      "duplicateName": "Dieser Abteilungsname wird bereits verwendet.",
-      "validationName": "Geben Sie mindestens 2 Zeichen ein.",
-      "validationCode": "Verwenden Sie 2�20 Gro?buchstaben, Zahlen oder Bindestriche.",
-      "validationDescription": "Die Beschreibung darf h?chstens 2.000 Zeichen enthalten."
-    },
-    "users": {
-      "title": "Benutzer",
-      "description": "Verwalten Sie GED-Konten, Rollen und Abteilungszugeh?rigkeiten.",
-      "add": "Benutzer hinzuf�gen",
-      "search": "Benutzer suchen...",
-      "name": "Name",
-      "email": "E-Mail",
-      "phone": "Telefon",
-      "department": "Abteilung",
-      "role": "Rolle",
-      "status": "Status",
-      "active": "Aktiv",
-      "inactive": "Inaktiv",
-      "actions": "Aktionen",
-      "empty": "Keine Benutzer gefunden.",
-      "noDepartment": "Keine Abteilung",
-      "roles": {
-        "admin": "Administrator",
-        "archiviste": "Archivar",
-        "employe": "Mitarbeiter",
-        "lecteur": "Leser"
-      },
-      "edit": "Benutzer bearbeiten",
-      "delete": "Benutzer l?schen",
-      "confirmDelete": "Benutzer {name} l?schen?",
-      "editTitle": "Benutzer bearbeiten",
-      "createTitle": "Benutzer erstellen",
-      "formDescription": "Geben Sie Kontodaten und Zugriffsstufe ein.",
-      "cancel": "Abbrechen",
-      "save": "?nderungen speichern",
-      "create": "Benutzer erstellen",
-      "password": "Passwort",
-      "passwordCreateHint": "Mindestens 8 Zeichen. Diese Demo sendet oder speichert keine Passw?rter.",
-      "passwordEditHint": "Leer lassen, um das aktuelle Passwort beizubehalten. Diese Demo sendet keine Passw?rter.",
-      "validationName": "Geben Sie mindestens 2 Zeichen ein.",
-      "validationRole": "Weisen Sie mindestens eine Rolle zu.",
-      "missingRole": "Gel?schte Rolle",
-      "directPermissions": "Direkte Berechtigungen",
-      "directPermissionsHint": "Diese Berechtigungen werden zus?tzlich zu den Rollen direkt dem Benutzer zugewiesen.",
-      "validationEmail": "Geben Sie eine g�ltige E-Mail-Adresse ein.",
-      "validationPhone": "Das Telefon darf h?chstens 20 Zeichen enthalten.",
-      "validationPassword": "Geben Sie ein Passwort mit mindestens 8 Zeichen ein.",
-      "duplicateEmail": "Diese E-Mail-Adresse wird bereits verwendet.",
-      "hasDependents": "Dieser Benutzer besitzt noch Dokumente, Ordner oder Versionen und kann nicht gel?scht werden."
-    }
-  },
-  "ged": {
-    "add": "Eintrag hinzuf�gen", "search": "Suchen...", "actions": "Aktionen", "empty": "Keine Eintr?ge gefunden.", "edit": "Bearbeiten", "delete": "L?schen", "confirmDelete": "{name} l?schen?", "createResource": "{resource} erstellen", "editResource": "{resource} bearbeiten", "create": "Erstellen", "save": "?nderungen speichern", "cancel": "Abbrechen", "required": "Dieses Feld ist erforderlich.", "duplicate": "Dieser Wert wird bereits verwendet.", "yes": "Ja", "no": "Nein", "none": "Keine", "noRelatedRecords": "Erstellen Sie zuerst einen zugeh?rigen Eintrag.", "trash": "Papierkorb anzeigen", "showActive": "Aktive Eintr?ge anzeigen", "restore": "Wiederherstellen",
-    "folderHome": "Alle Ordner", "folderDescription": "Keine Beschreibung", "folderBack": "Zur ?bergeordneten Mappe", "subfolders": "Unterordner", "documentsCount": "Dokumente", "folderDocuments": "Dokumente in diesem Ordner", "validationMin": "Geben Sie einen Wert von mindestens {min} ein.", "versionDuplicate": "Dieses Dokument hat diese Versionsnummer bereits.", "validationNumber": "Geben Sie eine nicht negative ganze Zahl ein.", "shareRuleHint": "W?hlen Sie genau ein Ziel (Dokument oder Ordner) und einen Empf?nger (Benutzer oder Abteilung).", "shareTargetError": "W?hlen Sie ein Dokument oder einen Ordner, nicht beides.", "shareRecipientError": "W?hlen Sie einen Benutzer oder eine Abteilung, nicht beides.", "favoriteDuplicate": "Dieses Dokument ist bereits in den Favoriten des Benutzers.",
-    "fields": {
-      "id": "ID", "parent_id": "Ubergeordnet", "code": "Code", "name": "Name", "description": "Beschreibung", "retention_months": "Aufbewahrung (Monate)", "user_id": "Benutzer", "department_id": "Abteilung", "path": "Ordnerpfad", "color": "Farbe", "reference": "Referenz", "title": "Titel", "folder_id": "Ordner", "category_id": "Kategorie", "status": "Status", "confidentiality": "Vertraulichkeit", "document_date": "Dokumentdatum", "archived_at": "Archiviert am", "retention_until": "Aufbewahren bis", "tag_ids": "Schlagw?rter", "content_text": "Extrahierter Text", "document_id": "Dokument", "version_number": "Versionsnummer", "original_name": "Datei", "file_path": "Dateipfad", "mime_type": "MIME-Typ", "extension": "Erweiterung", "size": "Gr??e (Bytes)", "checksum": "SHA-256-Pr�fsumme", "change_note": "?nderungsnotiz", "shared_by": "Geteilt von", "access_level": "Zugriffsstufe", "expires_at": "L?uft ab am", "password": "Passwort (optional)", "max_downloads": "Downloadlimit", "download_count": "Verwendete Downloads", "is_active": "Aktiv", "requested_level": "Angefragter Zugriff", "reason": "Grund", "response": "Antwort", "processed_by": "Bearbeitet von", "processed_at": "Bearbeitet am", "body": "Kommentar", "created_at": "Erstellt am", "updated_at": "Aktualisiert am", "action": "Aktion", "subject_type": "Objekttyp", "subject_id": "Objekt-ID", "properties": "Eigenschaften", "ip_address": "IP-Adresse", "user_agent": "User-Agent", "type": "Benachrichtigungstyp", "notifiable_type": "Empf?ngertyp", "notifiable_id": "Empf?nger-ID", "data": "Benachrichtigungsdaten", "read_at": "Gelesen am", "has_password": "Passwortgesch�tzt", "token": "Token"
-    },
-    "values": {
-      "status": { "draft": "Entwurf", "active": "Aktiv", "archived": "Archiviert", "pending": "Ausstehend", "approved": "Genehmigt", "rejected": "Abgelehnt" }, "confidentiality": { "public": "?ffentlich", "internal": "Intern", "confidential": "Vertraulich" }, "access_level": { "view": "Ansehen", "download": "Herunterladen", "edit": "Bearbeiten" }, "requested_level": { "view": "Ansehen", "download": "Herunterladen", "edit": "Bearbeiten" }
-    },
-    "resources": {
-      "documents": { "title": "Dokumente", "singular": "Dokument", "description": "Verwalten Sie GED-Dokumentmetadaten und Klassifizierung." }, "documentVersions": { "title": "Dokumentversionen", "singular": "Dokumentversion", "description": "F�gen Sie unver?nderliche Dateiversionen und Metadaten hinzu." }, "folders": { "title": "Ordner", "singular": "Ordner", "description": "Verwalten Sie Ordnerstruktur und Zust?ndigkeiten." }, "categories": { "title": "Kategorien", "singular": "Kategorie", "description": "Verwalten Sie den hierarchischen Klassifizierungsplan." }, "tags": { "title": "Schlagw?rter", "singular": "Schlagwort", "description": "Verwalten Sie Dokumenttags und Anzeigefarben." }, "shares": { "title": "Interne Freigaben", "singular": "Freigabe", "description": "Teilen Sie ein Dokument oder einen Ordner mit einem Benutzer oder einer Abteilung." }, "shareLinks": { "title": "?ffentliche Links", "singular": "?ffentlicher Link", "description": "Verwalten Sie ?ffentliche Links, Limits und Ablaufdaten." }, "accessRequests": { "title": "Zugriffsanfragen", "singular": "Zugriffsanfrage", "description": "Pr�fen und verfolgen Sie Zugriffsanfragen f�r Dokumente." }, "favorites": { "title": "Favoriten", "singular": "Favorit", "description": "Verwalten Sie Benutzer-Dokument-Favoriten." }, "comments": { "title": "Kommentare", "singular": "Kommentar", "description": "Verwalten Sie Kommentare zu GED-Dokumenten." }, "activityLogs": { "title": "Aktivit?tsprotokoll", "singular": "Aktivit?tseintrag", "description": "Schreibgesch�tzter Verlauf. Eintr?ge sind unver?nderlich." }, "notifications": { "title": "Benachrichtigungen", "singular": "Benachrichtigung", "description": "Verwalten Sie Benachrichtigungen und ihren Lesestatus." }
-    },
-    "security": {
-      "rolesTitle": "Rollen", "rolesDescription": "Erstellen Sie Spatie-Rollen und weisen Sie Berechtigungen zu.", "permissionsTitle": "Berechtigungen", "permissionsDescription": "Verwalten Sie den Berechtigungskatalog f�r Rollen und Benutzer.", "addRole": "Rolle hinzuf�gen", "addPermission": "Berechtigung hinzuf�gen", "name": "Name", "guard": "Guard", "permissionsCount": "Zugewiesene Berechtigungen", "assignedRoles": "Zugewiesene Rollen", "permissionsCountLabel": "Berechtigungen", "rolesCountLabel": "Rollen", "actions": "Aktionen", "edit": "Bearbeiten", "delete": "L?schen", "confirmDeleteRole": "Rolle {name} l?schen? Benutzerzuweisungen werden ebenfalls entfernt.", "confirmDeletePermission": "Berechtigung {name} l?schen? Rollen- und Direktzuweisungen werden ebenfalls entfernt.", "editRole": "Rolle bearbeiten", "createRole": "Rolle erstellen", "roleFormDescription": "Legen Sie Rollenname, Guard und Berechtigungen fest.", "assignPermissions": "Rollenberechtigungen", "editPermission": "Berechtigung bearbeiten", "createPermission": "Berechtigung erstellen", "permissionFormDescription": "Verwenden Sie ressourcen.aktion, zum Beispiel documents.view.", "validationName": "Geben Sie mindestens 2 Zeichen ein.", "validationPermission": "Geben Sie einen Berechtigungsnamen mit mindestens 3 Zeichen ein.", "duplicate": "Dieser Name existiert bereits f�r den ausgew?hlten Guard.", "cancel": "Abbrechen", "save": "?nderungen speichern"
     }
   },
   "header": {

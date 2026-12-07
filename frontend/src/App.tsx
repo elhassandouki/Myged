@@ -1,4 +1,5 @@
 import RequireAuth from "@/features/auth/require-auth";
+import { LookupsProvider } from "@/features/ged/hooks/lookups-provider";
 import { gedRoutes } from "@/features/ged/routes";
 import AppLayout from "@/components/layout/app-layout";
 import CalendarPage from "@/pages/main/calendar";
@@ -23,12 +24,20 @@ export default function App() {
   return (
     <Routes>
       <Route element={<RequireAuth />}>
-        <Route element={<AppLayout />}>
-          <Route index element={<EcommercePage />} />
-          <Route path="/profile" element={<ProfilePage />} />
+        <Route
+          element={
+            <LookupsProvider>
+              <AppLayout />
+            </LookupsProvider>
+          }
+        >
+          {/* MYGED : tableau de bord (/) et profil (/profile) sont fournis par gedRoutes */}
           {gedRoutes.map(({ path, element }) => (
             <Route key={path} path={path} element={element} />
           ))}
+          {/* Pages de démonstration du template, conservées */}
+          <Route path="/ecommerce" element={<EcommercePage />} />
+          <Route path="/template/profile" element={<ProfilePage />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/blank" element={<BlankPage />} />
           <Route path="/form-elements" element={<FormElementsPage />} />

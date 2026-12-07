@@ -30,9 +30,9 @@ class DocumentController extends Controller
             ->when($request->filled('category_id'), fn ($q) => $q->where('category_id', $request->integer('category_id')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
             ->when($request->filled('tag'), fn ($q) => $q->whereHas('tags', fn ($t) => $t->where('name', $request->string('tag')->toString())))
-            ->with(['owner:id,name', 'category:id,name', 'tags:id,name,color', 'latestVersion'])
+            ->with(['owner:id,name', 'category:id,name', 'folder:id,name', 'tags:id,name,color', 'latestVersion'])
             ->latest()
-            ->paginate(20);
+            ->paginate(min(max($request->integer('per_page', 20), 1), 100));
 
         return response()->json($documents);
     }
@@ -83,14 +83,32 @@ class DocumentController extends Controller
 
         ActivityLog::record('document.viewed', $document);
 
+        $user = $request->user();
+        $canShare = $user->can('share', $document);
+
         return response()->json([
-            'document' => $document->load(['owner:id,name', 'folder', 'category', 'tags', 'versions.uploader:id,name', 'comments.author:id,name']),
-            'access_level' => $document->accessLevelFor($request->user()),
+            'document' => $document->load(['owner:id,name', 'department:id,name', 'folder', 'category', 'tags', 'versions.uploader:id,name', 'comments.author:id,name']),
+            'access_level' => $document->accessLevelFor($user),
+            'is_favorite' => $user->favorites()->whereKey($document->id)->exists(),
+            // Partages et liens publics : visibles uniquement par ceux qui peuvent partager
+            'shares' => $canShare
+                ? $document->shares()->with(['sharer:id,name', 'recipient:id,name', 'department:id,name'])->latest()->get()
+                : [],
+            'share_links' => $canShare
+                ? $document->shareLinks()->latest()->get()->map(fn ($link) => [
+                    ...$link->toArray(),
+                    'url' => url('/api/public/links/'.$link->token),
+                    'has_password' => $link->password !== null,
+                    'is_usable' => $link->isUsable(),
+                ])
+                : [],
             'can' => [
-                'download' => $request->user()->can('download', $document),
-                'update' => $request->user()->can('update', $document),
-                'delete' => $request->user()->can('delete', $document),
-                'share' => $request->user()->can('share', $document),
+                'view' => true,
+                'download' => $user->can('download', $document),
+                'update' => $user->can('update', $document),
+                'delete' => $user->can('delete', $document),
+                'share' => $canShare,
+                'archive' => $user->can('archive', $document) && $document->status !== DocumentStatus::Archived,
             ],
         ]);
     }
@@ -107,6 +125,24 @@ class DocumentController extends Controller
         ActivityLog::record('document.downloaded', $document, null, ['version' => $version->version_number]);
 
         return Storage::disk('local')->download($version->file_path, $version->original_name);
+    }
+
+    /**
+     * GET /api/documents/{document}/preview?version=2
+     * Affichage en ligne (navigateur) : le niveau « view » suffit, comme pour les liens publics.
+     */
+    public function preview(Request $request, Document $document)
+    {
+        Gate::authorize('view', $document);
+
+        $version = $request->filled('version')
+            ? $document->versions()->where('version_number', $request->integer('version'))->firstOrFail()
+            : $document->latestVersion;
+
+        abort_unless($version, 404, 'Aucun fichier pour ce document.');
+        ActivityLog::record('document.previewed', $document, null, ['version' => $version->version_number]);
+
+        return Storage::disk('local')->response($version->file_path, $version->original_name);
     }
 
     /** POST /api/documents/{document}/versions : nouvelle version du fichier */
@@ -141,6 +177,8 @@ class DocumentController extends Controller
             'folder_id' => ['nullable', 'exists:folders,id'],
             'category_id' => ['nullable', 'exists:categories,id'],
             'confidentiality' => ['sometimes', Rule::enum(Confidentiality::class)],
+            // Publication d'un brouillon (draft -> active) ; l'archivage passe par /archive
+            'status' => ['sometimes', Rule::in([DocumentStatus::Draft->value, DocumentStatus::Active->value])],
             'document_date' => ['nullable', 'date'],
             'tags' => ['sometimes', 'array'],
             'tags.*' => ['exists:tags,id'],
@@ -177,6 +215,23 @@ class DocumentController extends Controller
         ActivityLog::record('document.restored', $document);
 
         return response()->json($document);
+    }
+
+    /** DELETE /api/documents/{id}/force : suppression définitive depuis la corbeille */
+    public function forceDelete(int $id)
+    {
+        $document = Document::onlyTrashed()->findOrFail($id);
+        Gate::authorize('forceDelete', $document);
+
+        DB::transaction(function () use ($document) {
+            // Une par une pour déclencher DocumentVersion::deleted (suppression du fichier)
+            $document->versions()->get()->each->delete();
+            $document->forceDelete();
+        });
+
+        ActivityLog::record('document.force_deleted', null, $document->reference);
+
+        return response()->noContent();
     }
 
     /** POST /api/documents/{document}/archive */

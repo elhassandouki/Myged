@@ -1,4 +1,5 @@
 import { Sidebar, SidebarContent, useSidebar } from "@/components/ui/sidebar";
+import { useNavItemFilter } from "@/features/ged/navigation";
 import { useState } from "react";
 import { useLocation } from "react-router";
 import { navItems, othersItems, supportItems } from "./data";
@@ -61,9 +62,11 @@ export default function AppSidebar() {
     });
   };
 
-  const activeSections = menuSections.filter(
-    (section) => section.items.length > 0,
-  );
+  // MYGED : n'afficher que les entrées autorisées par les permissions de l'utilisateur
+  const filterNavItems = useNavItemFilter();
+  const activeSections = menuSections
+    .map((section) => ({ ...section, items: filterNavItems(section.items) }))
+    .filter((section) => section.items.length > 0);
 
   return (
     <Sidebar side="left" collapsible="icon">

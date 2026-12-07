@@ -6,15 +6,41 @@ use App\Enums\AccessLevel;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Document;
+use App\Models\Folder;
 use App\Models\Share;
 use App\Models\ShareLink;
+use App\Models\User;
+use App\Notifications\DocumentShared;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ShareController extends Controller
 {
+    /**
+     * GET /api/shares?scope=given|received
+     * Partages émis par l'utilisateur et partages qu'il reçoit (lui ou son département).
+     * Un utilisateur ayant documents.view-all voit tous les partages.
+     */
+    public function index(Request $request)
+    {
+        $user = $request->user();
+        $scope = $request->string('scope')->toString();
+
+        $shares = Share::query()
+            ->with(['document:id,reference,title', 'folder:id,name', 'sharer:id,name', 'recipient:id,name', 'department:id,name'])
+            ->when($scope === 'given', fn ($q) => $q->where('shared_by', $user->id))
+            ->when($scope === 'received', fn ($q) => $q->forRecipient($user))
+            ->when(! in_array($scope, ['given', 'received'], true) && ! $user->can('documents.view-all'),
+                fn ($q) => $q->where(fn ($q) => $q->where('shared_by', $user->id)->orWhere(fn ($q) => $q->forRecipient($user))))
+            ->latest()
+            ->paginate($request->integer('per_page', 50));
+
+        return response()->json($shares);
+    }
+
     /** POST /api/documents/{document}/shares : partager avec un utilisateur ou un département */
     public function store(Request $request, Document $document)
     {
@@ -41,18 +67,61 @@ class ShareController extends Controller
         );
 
         ActivityLog::record('document.shared', $document, null, $data);
-        // Ici : $share->recipient?->notify(new DocumentShared($share));
+        $this->notifyRecipients($share);
 
         return response()->json($share, 201);
     }
 
-    /** DELETE /api/shares/{share} : retirer un partage */
-    public function destroy(Share $share)
+    /** POST /api/folders/{folder}/shares : partager un dossier (et tout son contenu, RG16) */
+    public function storeForFolder(Request $request, Folder $folder)
     {
-        Gate::authorize('share', $share->document);
+        $this->authorizeFolderShare($request->user(), $folder);
+
+        $data = $this->validatedShare($request);
+
+        $share = Share::updateOrCreate(
+            [
+                'folder_id' => $folder->id,
+                'user_id' => $data['user_id'] ?? null,
+                'department_id' => $data['department_id'] ?? null,
+            ],
+            [
+                'shared_by' => $request->user()->id,
+                'access_level' => $data['access_level'],
+                'expires_at' => $data['expires_at'] ?? null,
+            ]
+        );
+
+        ActivityLog::record('folder.shared', $folder, null, $data);
+        $this->notifyRecipients($share);
+
+        return response()->json($share, 201);
+    }
+
+    /** PUT /api/shares/{share} : modifier le niveau d'accès ou l'expiration */
+    public function update(Request $request, Share $share)
+    {
+        $this->authorizeShare($request->user(), $share);
+
+        $data = $request->validate([
+            'access_level' => ['required', Rule::enum(AccessLevel::class)],
+            'expires_at' => ['nullable', 'date', 'after:now'],
+        ]);
+
+        $share->update($data);
+        ActivityLog::record('share.updated', $share->document ?? $share->folder, null, $data);
+
+        return response()->json($share->fresh(['document:id,reference,title', 'folder:id,name', 'sharer:id,name', 'recipient:id,name', 'department:id,name']));
+    }
+
+    /** DELETE /api/shares/{share} : retirer un partage */
+    public function destroy(Request $request, Share $share)
+    {
+        // Un partage peut porter sur un document OU sur un dossier (RG16)
+        $this->authorizeShare($request->user(), $share);
 
         $share->delete();
-        ActivityLog::record('document.unshared', $share->document);
+        ActivityLog::record($share->document_id ? 'document.unshared' : 'folder.unshared', $share->document ?? $share->folder);
 
         return response()->noContent();
     }
@@ -95,5 +164,46 @@ class ShareController extends Controller
         return $link->access_level === AccessLevel::Download
             ? Storage::disk('local')->download($version->file_path, $version->original_name)
             : Storage::disk('local')->response($version->file_path, $version->original_name);
+    }
+
+    private function validatedShare(Request $request): array
+    {
+        return $request->validate([
+            'user_id' => ['required_without:department_id', 'prohibits:department_id', 'nullable', 'exists:users,id'],
+            'department_id' => ['required_without:user_id', 'nullable', 'exists:departments,id'],
+            'access_level' => ['required', Rule::enum(AccessLevel::class)],
+            'expires_at' => ['nullable', 'date', 'after:now'],
+        ]);
+    }
+
+    /** Même règle que DocumentPolicy::share, appliquée au dossier */
+    private function authorizeFolderShare(User $user, Folder $folder): void
+    {
+        abort_unless(
+            $user->can('documents.share') && ($folder->user_id === $user->id || $user->can('documents.view-all')),
+            403,
+            'Vous ne pouvez pas partager ce dossier.'
+        );
+    }
+
+    private function authorizeShare(User $user, Share $share): void
+    {
+        if ($share->document_id) {
+            Gate::forUser($user)->authorize('share', $share->document()->withTrashed()->firstOrFail());
+
+            return;
+        }
+
+        $this->authorizeFolderShare($user, $share->folder()->withTrashed()->firstOrFail());
+    }
+
+    /** Notification « base de données » au destinataire (ou aux membres du département) */
+    private function notifyRecipients(Share $share): void
+    {
+        $recipients = $share->user_id
+            ? User::whereKey($share->user_id)->get()
+            : User::where('department_id', $share->department_id)->where('is_active', true)->get();
+
+        Notification::send($recipients->reject(fn (User $u) => $u->id === $share->shared_by), new DocumentShared($share));
     }
 }

@@ -11,17 +11,6 @@
     "confirm": "�����",
     "cancel": "�����"
   },
-  "auth": {
-    "loading": "جارٍ التحقق من جلستك...",
-    "signInError": "تعذر تسجيل الدخول.",
-    "demoCredentials": "حساب تجريبي: admin@ged.test / password",
-    "title": "تسجيل الدخول إلى حسابك",
-    "description": "استخدم حساب MYGED للمتابعة.",
-    "email": "البريد الإلكتروني",
-    "password": "كلمة المرور",
-    "submitting": "جارٍ تسجيل الدخول...",
-    "submit": "تسجيل الدخول"
-  },
   "sidebar": {
     "groups": {
       "menu": "�������",
@@ -34,23 +23,7 @@
     },
     "items": {
       "dashboard": "���� ������",
-      "departments": "�������",
-      "users": "����������",
       "ecommerceHome": "������� �����������",
-      "documents": "�������",
-      "folders": "��������",
-      "categories": "���������",
-      "tags": "������",
-      "favorites": "�������",
-      "sharedDocuments": "������� ��������",
-      "accessRequests": "����� ������",
-      "activityLog": "��� ������",
-      "documentVersions": "������� �������",
-      "shareLinks": "����� ����",
-      "comments": "���������",
-      "notifications": "���������",
-      "roles": "�������",
-      "permissions": "���������",
       "analytics": "���������",
       "marketing": "�������",
       "crm": "����� �������",
@@ -162,94 +135,6 @@
       "title": "���� ������ ��� 1 �� Tailwind CSS",
       "description": "���� ������� ������ �� Tailwind CSS �� ���� �� 500 ���� ����� ����� ������.",
       "purchaseNow": "���� ����"
-    }
-  },
-  "organization": {
-    "departments": {
-      "title": "�������",
-      "description": "����� ������� ������ ������� ������ GED.",
-      "add": "����� ���",
-      "search": "����� �� ���...",
-      "code": "�����",
-      "name": "�����",
-      "descriptionField": "�����",
-      "actions": "���������",
-      "empty": "�� ��� ������ ��� �����.",
-      "edit": "����� �����",
-      "delete": "��� �����",
-      "confirmDelete": "�� ���� ��� ����� {name}�",
-      "editTitle": "����� �����",
-      "createTitle": "����� ���",
-      "formDescription": "���� ������� �����.",
-      "cancel": "�����",
-      "save": "��� ���������",
-      "create": "����� �����",
-      "duplicateCode": "��� ����� ������ ������.",
-      "duplicateName": "��� ��� ����� ������ ������.",
-      "validationName": "���� ����� ��� �����.",
-      "validationCode": "������ �� ����� ��� 20 ����� ������ �� ����� �� ����.",
-      "validationDescription": "��� ��� ������ ����� 2000 ���."
-    },
-    "users": {
-      "title": "����������",
-      "description": "����� ������ GED �������� ��������.",
-      "add": "����� ������",
-      "search": "����� �� ������...",
-      "name": "�����",
-      "email": "������ ����������",
-      "phone": "������",
-      "department": "�����",
-      "role": "�����",
-      "status": "������",
-      "active": "���",
-      "inactive": "��� ���",
-      "actions": "���������",
-      "empty": "�� ��� ������ ��� ��������.",
-      "noDepartment": "���� ���",
-      "roles": {
-        "admin": "���� ������",
-        "archiviste": "���� �������",
-        "employe": "����",
-        "lecteur": "����"
-      },
-      "edit": "����� ��������",
-      "delete": "��� ��������",
-      "confirmDelete": "�� ���� ��� �������� {name}�",
-      "editTitle": "����� ��������",
-      "createTitle": "����� ������",
-      "formDescription": "���� ������� ������ ������ ������.",
-      "cancel": "�����",
-      "save": "��� ���������",
-      "create": "����� ��������",
-      "password": "���� ������",
-      "passwordCreateHint": "8 ���� ��� �����. ��� ����� �� ���� ����� ������ ��� ������.",
-      "passwordEditHint": "����� ������ ������� ��� ���� ������ �������. ��� ����� �� ���� ����� ������.",
-      "validationName": "���� ����� ��� �����.",
-      "validationRole": "���� ����� ������ ��� �����.",
-      "missingRole": "��� �����",
-      "directPermissions": "������� ������",
-      "directPermissionsHint": "����� ��� ��������� �������� ������ ����� ��� ������� ������.",
-      "validationEmail": "���� ������ ���������� ������.",
-      "validationPhone": "��� ��� ������ ������ 20 �����.",
-      "validationPassword": "���� ���� ���� �� 8 ���� ��� �����.",
-      "duplicateEmail": "��� ������ ���������� ������ ������.",
-      "hasDependents": "�� ���� ��� �������� ���� ����� �� ������ �� ������ʡ ���� �� ���� ����."
-    }
-  },
-  "ged": {
-    "add": "����� ���", "search": "���...", "actions": "���������", "empty": "�� ��� ������ ��� �����.", "edit": "�����", "delete": "���", "confirmDelete": "�� ���� ��� {name}�", "createResource": "����� {resource}", "editResource": "����� {resource}", "create": "�����", "save": "��� ���������", "cancel": "�����", "required": "��� ����� �����.", "duplicate": "��� ������ ������� ������.", "yes": "���", "no": "��", "none": "�� ���", "noRelatedRecords": "���� ����� ������� �����.", "trash": "��� ��� ���������", "showActive": "��� ������� ������", "restore": "�������",
-    "folderHome": "???? ????????", "folderDescription": "???? ???", "folderBack": "?????? ??? ?????? ??????", "subfolders": "?????? ?????", "documentsCount": "?????", "folderDocuments": "??????? ?? ??? ??????", "validationMin": "���� ���� �� ��� �� {min}.", "versionDuplicate": "������� ��� ������� ��� ������.", "validationNumber": "���� ����� ������ ��� ����.", "shareRuleHint": "���� ����� ������ ��� (����� �� ����) ��������� ������ ��� (������ �� ���).", "shareTargetError": "���� ����� ����� �� ������ ������ ���� ������.", "shareRecipientError": "���� �������� ������ �� ����� ������ ���� ������.", "favoriteDuplicate": "��� ������� ������ ������ �� ����� ��������.",
-    "fields": {
-      "id": "�������", "parent_id": "������ ����", "code": "�����", "name": "�����", "description": "�����", "retention_months": "��� ����� (�������)", "user_id": "��������", "department_id": "�����", "path": "���� ������", "color": "�����", "reference": "������", "title": "�������", "folder_id": "������", "category_id": "�������", "status": "������", "confidentiality": "������", "document_date": "����� �������", "archived_at": "����� �������", "retention_until": "����� ���", "tag_ids": "������", "content_text": "\u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u0633\u062a\u062e\u0631\u062c", "document_id": "�������", "version_number": "��� �������", "original_name": "�����", "file_path": "���� �����", "mime_type": "��� MIME", "extension": "��������", "size": "����� (����)", "checksum": "���� SHA-256", "change_note": "������ �������", "shared_by": "��� �������� ������", "access_level": "����� ������", "expires_at": "����� ��������", "password": "���� ������ (�������)", "max_downloads": "�� ���������", "download_count": "��������� ���������", "is_active": "���", "requested_level": "������ �������", "reason": "�����", "response": "����", "processed_by": "��� �������� ������", "processed_at": "����� ��������", "body": "�������", "created_at": "����� �������", "updated_at": "����� �������", "action": "�������", "subject_type": "��� ������", "subject_id": "����� ������", "properties": "�������", "ip_address": "����� IP", "user_agent": "���� ��������", "type": "��� �������", "notifiable_type": "��� �������", "notifiable_id": "����� �������", "data": "������ �������", "read_at": "����� �������", "has_password": "���� ����� ����", "token": "Token"
-    },
-    "values": {
-      "status": { "draft": "�����", "active": "���", "archived": "�����", "pending": "��� ��������", "approved": "�����", "rejected": "�����" }, "confidentiality": { "public": "���", "internal": "�����", "confidential": "���" }, "access_level": { "view": "���", "download": "�����", "edit": "�����" }, "requested_level": { "view": "���", "download": "�����", "edit": "�����" }
-    },
-    "resources": {
-      "documents": { "title": "�������", "singular": "�����", "description": "����� ������ ������� �������� �� GED." }, "documentVersions": { "title": "������� �������", "singular": "����� �����", "description": "����� ������� ����� ��� ����� ������� ���� ��������." }, "folders": { "title": "��������", "singular": "����", "description": "����� ���� �������� ��������." }, "categories": { "title": "���������", "singular": "�����", "description": "����� ��� ������� ������� �������." }, "tags": { "title": "������", "singular": "���", "description": "����� ���� ������� ��������." }, "shares": { "title": "��������� ��������", "singular": "������", "description": "������ ����� �� ���� �� ������ ���� �� ��� ����." }, "shareLinks": { "title": "������� ������", "singular": "���� ���", "description": "����� ����� ������� ������ ������� ������� ��������." }, "accessRequests": { "title": "����� ������", "singular": "��� ����", "description": "������ ����� ����� ������ ��� �������." }, "favorites": { "title": "�������", "singular": "���� ����", "description": "����� ������ ������� ��� ���������� ��������." }, "comments": { "title": "���������", "singular": "�����", "description": "����� ��������� �������� ������ GED." }, "activityLogs": { "title": "��� ������", "singular": "��� ����", "description": "��� ����� ������� ��غ ������� ���� ��� �����." }, "notifications": { "title": "���������", "singular": "�����", "description": "����� ����� ��������� ����� �������." }
-    },
-    "security": {
-      "rolesTitle": "�������", "rolesDescription": "����� ����� Spatie ������ ��������� ��� ���.", "permissionsTitle": "���������", "permissionsDescription": "����� ������ ��������� �������� ������� �����������.", "addRole": "����� ���", "addPermission": "����� ������", "name": "�����", "guard": "������", "permissionsCount": "��������� �������", "assignedRoles": "������� �������", "permissionsCountLabel": "������", "rolesCountLabel": "���", "actions": "���������", "edit": "�����", "delete": "���", "confirmDeleteRole": "�� ���� ��� ����� {name}� ����� �������� ���������� �����.", "confirmDeletePermission": "�� ���� ��� �������� {name}� ����� ��������� �������� ���������� ������� �����.", "editRole": "����� �����", "createRole": "����� ���", "roleFormDescription": "��� ��� ����� ������� ���������� ������� ��.", "assignPermissions": "������� �����", "editPermission": "����� ��������", "createPermission": "����� ������", "permissionFormDescription": "������ ������ ����.������ ��� documents.view.", "validationName": "���� ����� ��� �����.", "validationPermission": "���� ����� �������� �� 3 ���� ��� �����.", "duplicate": "��� ����� ����� ������ ���� ������.", "cancel": "�����", "save": "��� ���������"
     }
   },
   "header": {

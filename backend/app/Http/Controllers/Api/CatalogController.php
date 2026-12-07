@@ -23,7 +23,8 @@ class CatalogController extends Controller
     public function index(string $resource)
     {
         $model = $this->model($resource);
-        if ($resource === 'departments') Gate::authorize('users.manage');
+        // MYGED : la liste des départements est aussi lisible par qui peut les gérer
+        if ($resource === 'departments') abort_unless(Gate::any(['users.manage', 'departments.manage']), 403);
         if ($resource === 'categories') Gate::authorize('categories.manage');
         if ($resource === 'tags') Gate::authorize('tags.manage');
         if ($resource === 'folders') Gate::authorize('folders.view');
@@ -48,7 +49,12 @@ class CatalogController extends Controller
         $this->authorizeWrite($resource, 'update');
         $model = $this->model($resource);
         $record = $model::query()->when($resource === 'folders', fn ($q) => $q->withTrashed())->findOrFail($id);
-        $record->update($this->validated($request, $resource, $id));
+        try {
+            $record->update($this->validated($request, $resource, $id));
+        } catch (\InvalidArgumentException $e) {
+            // Folder::updating refuse de déplacer un dossier dans un de ses sous-dossiers
+            throw \Illuminate\Validation\ValidationException::withMessages(['parent_id' => $e->getMessage()]);
+        }
         return response()->json($record->fresh());
     }
 
@@ -96,7 +102,7 @@ class CatalogController extends Controller
     private function validated(Request $request, string $resource, ?int $id = null): array
     {
         $rules = match ($resource) {
-            'categories' => ['parent_id' => ['nullable', 'exists:categories,id'], 'code' => ['required', 'string', 'max:30', Rule::unique('categories')->ignore($id)], 'name' => ['required', 'string', 'max:150'], 'description' => ['nullable', 'string'], 'retention_months' => ['nullable', 'integer', 'min:0']],
+            'categories' => ['parent_id' => ['nullable', 'exists:categories,id', Rule::notIn(array_filter([$id]))], 'code' => ['required', 'string', 'max:30', Rule::unique('categories')->ignore($id)], 'name' => ['required', 'string', 'max:150'], 'description' => ['nullable', 'string'], 'retention_months' => ['nullable', 'integer', 'min:0']],
             'folders' => ['parent_id' => ['nullable', 'exists:folders,id'], 'name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string']],
             'tags' => ['name' => ['required', 'string', 'max:50', Rule::unique('tags')->ignore($id)], 'color' => ['nullable', 'string', 'max:20']],
             'departments' => ['name' => ['required', 'string', 'max:150', Rule::unique('departments')->ignore($id)], 'code' => ['required', 'string', 'max:20', Rule::unique('departments')->ignore($id)], 'description' => ['nullable', 'string']],

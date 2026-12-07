@@ -1,0 +1,293 @@
+/**
+ * Types des objets renvoyés par l'API Laravel (tables du MLD — docs/mld_ged.png).
+ * Les dates sont des chaînes ISO 8601.
+ */
+
+export type DocumentStatus = "draft" | "active" | "archived";
+export type Confidentiality = "public" | "internal" | "confidential";
+export type AccessLevel = "view" | "download" | "edit";
+export type AccessRequestStatus = "pending" | "approved" | "rejected";
+
+export interface UserRef {
+  id: number;
+  name: string;
+}
+
+export interface Department {
+  id: number;
+  name: string;
+  code: string;
+  description?: string | null;
+}
+
+export interface Category {
+  id: number;
+  parent_id: number | null;
+  code: string;
+  name: string;
+  description?: string | null;
+  retention_months: number | null;
+}
+
+export interface Folder {
+  id: number;
+  parent_id: number | null;
+  user_id?: number;
+  department_id: number | null;
+  name: string;
+  description?: string | null;
+  path: string | null;
+  deleted_at?: string | null;
+}
+
+export interface Tag {
+  id: number;
+  name: string;
+  color: string | null;
+}
+
+export interface DocumentVersion {
+  id: number;
+  document_id: number;
+  user_id: number;
+  version_number: number;
+  original_name: string;
+  mime_type: string;
+  extension: string | null;
+  size: number;
+  checksum: string;
+  change_note: string | null;
+  created_at: string;
+  uploader?: UserRef;
+  document?: Pick<GedDocument, "id" | "reference" | "title">;
+}
+
+export interface GedDocument {
+  id: number;
+  reference: string;
+  title: string;
+  description: string | null;
+  folder_id: number | null;
+  category_id: number | null;
+  user_id: number;
+  department_id: number | null;
+  status: DocumentStatus;
+  confidentiality: Confidentiality;
+  document_date: string | null;
+  archived_at: string | null;
+  retention_until: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
+  owner?: UserRef;
+  category?: Pick<Category, "id" | "name"> | null;
+  folder?: Pick<Folder, "id" | "name"> | null;
+  department?: Pick<Department, "id" | "name"> | null;
+  tags?: Tag[];
+  latest_version?: DocumentVersion | null;
+  versions?: DocumentVersion[];
+  comments?: Comment[];
+}
+
+export interface Share {
+  id: number;
+  document_id: number | null;
+  folder_id: number | null;
+  shared_by: number;
+  user_id: number | null;
+  department_id: number | null;
+  access_level: AccessLevel;
+  expires_at: string | null;
+  created_at: string;
+  document?: Pick<GedDocument, "id" | "reference" | "title"> | null;
+  folder?: Pick<Folder, "id" | "name"> | null;
+  sharer?: UserRef | null;
+  recipient?: UserRef | null;
+  department?: Pick<Department, "id" | "name"> | null;
+}
+
+export interface ShareLink {
+  id: number;
+  document_id: number;
+  user_id: number;
+  token: string;
+  url: string;
+  access_level: "view" | "download";
+  expires_at: string | null;
+  max_downloads: number | null;
+  download_count: number;
+  is_active: boolean;
+  has_password: boolean;
+  is_usable: boolean;
+  created_at: string;
+  document?: Pick<GedDocument, "id" | "reference" | "title"> | null;
+  creator?: UserRef | null;
+}
+
+export interface AccessRequest {
+  id: number;
+  document_id: number;
+  user_id: number;
+  requested_level: AccessLevel;
+  reason: string | null;
+  status: AccessRequestStatus;
+  response: string | null;
+  processed_by: number | null;
+  processed_at: string | null;
+  created_at: string;
+  can_review?: boolean;
+  document?: Pick<GedDocument, "id" | "reference" | "title" | "user_id"> | null;
+  requester?: UserRef | null;
+  processor?: UserRef | null;
+}
+
+export interface Comment {
+  id: number;
+  document_id: number;
+  user_id: number;
+  body: string;
+  created_at: string;
+  updated_at: string;
+  author?: UserRef;
+  document?: Pick<GedDocument, "id" | "reference" | "title" | "user_id">;
+}
+
+export interface Favorite {
+  id: number;
+  document_id: number;
+  user_id: number;
+  created_at: string;
+  document: GedDocument;
+}
+
+export interface ActivityLog {
+  id: number;
+  user_id: number | null;
+  action: string;
+  subject_type: string | null;
+  subject_id: number | null;
+  description: string | null;
+  properties: Record<string, unknown> | null;
+  ip_address: string | null;
+  user_agent: string | null;
+  created_at: string;
+  user?: UserRef | null;
+}
+
+export interface AppNotification {
+  id: string;
+  type: string;
+  data: {
+    kind?: string;
+    title?: string;
+    message?: string;
+    document_id?: number | null;
+    folder_id?: number | null;
+    [key: string]: unknown;
+  };
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface Role {
+  id: number;
+  name: string;
+  guard_name: string;
+  permission_ids: number[];
+  users_count: number;
+  is_protected: boolean;
+}
+
+export interface Permission {
+  id: number;
+  name: string;
+  guard_name: string;
+  roles_count: number;
+  is_system: boolean;
+}
+
+export interface GedUser {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  department_id: number | null;
+  is_active: boolean;
+  avatar_path: string | null;
+  last_login_at: string | null;
+  department?: Pick<Department, "id" | "name" | "code"> | null;
+  roles: { id: number; name: string }[];
+  role_ids: number[];
+  permission_ids: number[];
+}
+
+/** GET /api/lookups */
+export interface Lookups {
+  departments: Pick<Department, "id" | "name" | "code">[];
+  users: {
+    id: number;
+    name: string;
+    email: string;
+    department_id: number | null;
+    is_active: boolean;
+  }[];
+  categories: Pick<
+    Category,
+    "id" | "parent_id" | "code" | "name" | "retention_months"
+  >[];
+  folders: Pick<
+    Folder,
+    "id" | "parent_id" | "name" | "path" | "department_id"
+  >[];
+  tags: Tag[];
+  documents: {
+    id: number;
+    reference: string;
+    title: string;
+    status: DocumentStatus;
+    user_id: number;
+    folder_id: number | null;
+  }[];
+  roles: { id: number; name: string }[];
+}
+
+/** GET /api/documents/{id} */
+export interface DocumentDetail {
+  document: GedDocument & {
+    versions: DocumentVersion[];
+    comments: Comment[];
+    tags: Tag[];
+  };
+  access_level: AccessLevel | null;
+  is_favorite: boolean;
+  shares: Share[];
+  share_links: ShareLink[];
+  can: {
+    view: boolean;
+    download: boolean;
+    update: boolean;
+    delete: boolean;
+    share: boolean;
+    archive: boolean;
+  };
+}
+
+/** GET /api/dashboard */
+export interface DashboardData {
+  counts: {
+    documents: number;
+    by_status: Partial<Record<DocumentStatus, number>> | [];
+    by_confidentiality: Partial<Record<Confidentiality, number>> | [];
+    my_documents: number;
+    folders: number;
+    favorites: number;
+    shared_with_me: number;
+    pending_access_requests: number;
+    trash: number;
+    unread_notifications: number;
+  };
+  storage_bytes: number;
+  monthly_uploads: { month: string; total: number }[];
+  recent_documents: GedDocument[];
+  recent_activity: ActivityLog[];
+}

@@ -1,12 +1,16 @@
-import { AuthContext, type AuthUser } from "@/features/auth/auth-context";
-import { api } from "@/services/api-client";
-import { useCallback, useEffect, useState } from "react";
+import {
+  AuthContext,
+  type AuthResponse,
+  type AuthUser,
+} from "@/features/auth/auth-context";
+import { api, UNAUTHORIZED_EVENT } from "@/services/api-client";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-type AuthResponse = {
-  user: Omit<AuthUser, "roles" | "permissions">;
-  roles: string[];
-  permissions: string[];
-};
+const toAuthUser = (result: AuthResponse): AuthUser => ({
+  ...result.user,
+  roles: result.roles,
+  permissions: result.permissions,
+});
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -16,13 +20,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let active = true;
     void api<AuthResponse>("/me")
       .then((result) => {
-        if (active) {
-          setUser({
-            ...result.user,
-            roles: result.roles,
-            permissions: result.permissions,
-          });
-        }
+        if (active) setUser(toAuthUser(result));
       })
       .catch(() => {
         if (active) setUser(null);
@@ -33,6 +31,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
+  }, []);
+
+  // Session expirée côté serveur (401 sur n'importe quel appel) : retour à l'écran de connexion.
+  useEffect(() => {
+    const onUnauthorized = () => setUser(null);
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
   }, []);
 
   const login = useCallback(
@@ -49,11 +54,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           remember: credentials.remember ?? false,
         }),
       });
-      setUser({
-        ...result.user,
-        roles: result.roles,
-        permissions: result.permissions,
-      });
+      setUser(toAuthUser(result));
     },
     [],
   );
@@ -66,9 +67,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
-      {children}
-    </AuthContext.Provider>
+  const refresh = useCallback(async () => {
+    const result = await api<AuthResponse>("/me");
+    setUser(toAuthUser(result));
+  }, []);
+
+  const setFromResponse = useCallback((result: AuthResponse) => {
+    setUser(toAuthUser(result));
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, loading, login, logout, refresh, setFromResponse }),
+    [user, loading, login, logout, refresh, setFromResponse],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
