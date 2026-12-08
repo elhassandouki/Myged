@@ -3,9 +3,9 @@
 Ce document décrit l'état de l'intégration : architecture, démarrage, endpoints de l'API,
 organisation des fichiers et modifications apportées.
 
-> **Base de données : aucune modification de structure.** Tables, colonnes et relations
-> sont celles du MLD (`docs/mld_ged.png`). Aucune migration n'a été ajoutée ; seules deux
-> migrations en double ont reçu une garde (voir « Corrections »).
+> **Base de données : aucun changement aux tables métier de la GED.** Une migration
+> de compatibilité traite les anciens pivots Spatie qui contiennent encore `team_id`
+> lorsque les équipes étaient activées sur une base locale.
 
 ---
 
@@ -67,11 +67,16 @@ npm run dev                   # http://127.0.0.1:3000
 
 | E-mail | Rôle | Département |
 |---|---|---|
-| admin@ged.test | admin | Direction générale |
-| archiviste@ged.test | archiviste | Direction générale |
-| salma@ged.test | employe | Ressources humaines |
-| youssef@ged.test | employe | Finance |
-| karim@ged.test | lecteur | Ressources humaines |
+| admin@ged.test | admin | Direction de l’ESEFA |
+| archiviste@ged.test | archiviste | Affaires administratives |
+| salma@ged.test | employe | Affaires estudiantines |
+| youssef@ged.test | employe | Finance et comptabilité |
+| karim@ged.test | lecteur | Affaires estudiantines |
+
+Les données initiales classent les dossiers de l’ESEFA par service (affaires
+estudiantines, administration, finance/comptabilité, direction, informatique,
+logistique et départements pédagogiques). Les durées de conservation restent
+non définies tant que l’établissement ne fournit pas son calendrier officiel.
 
 ### Tests de l'API
 
@@ -160,9 +165,9 @@ réutilisés tels quels ; aucun CSS, image, police ou bibliothèque du template 
 
 1. **`config/permission.php` : `teams` → `false`.** Le MLD et le SQL de démonstration n'ont
    pas de colonne `team_id` ; avec `teams = true`, Spatie ajoute `team_id` à toutes ses
-   requêtes (erreur SQL dès la connexion). *Si votre base a été créée par `migrate` alors que
-   `teams` valait `true`, elle contient des colonnes `team_id` absentes du MLD : recréez-la
-   avec `php artisan migrate:fresh --seed` pour revenir au modèle de référence.*
+   requêtes (erreur SQL dès la connexion). La migration
+   `2026_12_08_000126_default_legacy_permission_team_ids` permet au seeder de fonctionner
+   sur une ancienne base MySQL qui conserve ces colonnes, sans supprimer les données.
 2. **Migrations en double** `2026_12_06_221907_add_two_factor_columns_to_users_table` et
    `2026_12_06_221908_create_personal_access_tokens_table` : gardes `hasColumns` / `hasTable`
    ajoutées (même principe que les migrations du 2026_12_05). Sans elles, `php artisan migrate`

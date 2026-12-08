@@ -7,6 +7,19 @@ import { initReactI18next } from "react-i18next";
 import { mergeMessages } from "@/features/i18n/merge";
 import { isLocale, isRtl, routing } from "./routing";
 
+// Older builds cached English because it was the only selectable language.
+// Start those installations in French; later user selections remain saved.
+if (typeof window !== "undefined") {
+  const migrationKey = "locale-default-fr-v1";
+  if (window.localStorage.getItem(migrationKey) !== "done") {
+    const savedLocale = window.localStorage.getItem("locale");
+    if (!savedLocale || savedLocale === "en") {
+      window.localStorage.setItem("locale", "fr");
+    }
+    window.localStorage.setItem(migrationKey, "done");
+  }
+}
+
 const syncDocument = (lng: string) => {
   const locale = isLocale(lng) ? lng : routing.defaultLocale;
   document.documentElement.lang = locale;
@@ -23,8 +36,9 @@ i18n
     // MYGED : les traductions du projet (src/features/i18n/<lng>.json) sont
     // fusionnées avec celles du template (src/messages/<lng>.json).
     resourcesToBackend(async (lng: string) => {
+      const templateLocale = lng === "fr" || lng === "ar" ? "en" : lng;
       const [template, project] = await Promise.all([
-        import(`../messages/${lng}.json`),
+        import(`../messages/${templateLocale}.json`),
         import(`../features/i18n/${lng}.json`).catch(() => ({ default: {} })),
       ]);
       return mergeMessages(template.default, project.default);
@@ -43,7 +57,7 @@ i18n
     returnObjects: false,
     interpolation: { escapeValue: false }, // React already escapes
     detection: {
-      order: ["localStorage", "navigator"],
+      order: ["localStorage"],
       lookupLocalStorage: "locale",
       caches: ["localStorage"],
     },

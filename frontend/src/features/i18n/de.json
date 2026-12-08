@@ -4,7 +4,7 @@
     "signInError": "Anmeldung nicht möglich.",
     "demoCredentials": "Testkonto: admin@ged.test / password",
     "title": "Bei deinem Konto anmelden",
-    "description": "Melde dich mit deinem MYGED-Konto an.",
+    "description": "Melde dich beim Dokumentenmanagement der ESEFA an.",
     "email": "E-Mail-Adresse",
     "password": "Passwort",
     "submitting": "Anmeldung läuft...",

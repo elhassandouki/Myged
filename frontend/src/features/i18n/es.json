@@ -4,7 +4,7 @@
     "signInError": "No se pudo iniciar sesión.",
     "demoCredentials": "Cuenta de prueba: admin@ged.test / password",
     "title": "Inicia sesión en tu cuenta",
-    "description": "Usa tu cuenta MYGED para continuar.",
+    "description": "Accede al espacio de gestión documental de ESEFA.",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "submitting": "Iniciando sesión...",

@@ -15,7 +15,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useAuth } from "@/features/auth/use-auth";
 import { useLocation, useNavigate } from "react-router";
 import { useTranslations } from "@/i18n";
-import { signInSchema, type SignInFormData } from "./schema";
+import { createSignInSchema, type SignInFormData } from "./schema";
 
 export default function SignInFormFields() {
   const [showPassword, setShowPassword] = useState(false);
@@ -24,6 +24,11 @@ export default function SignInFormFields() {
   const navigate = useNavigate();
   const location = useLocation();
   const t = useTranslations("auth");
+  const signInSchema = createSignInSchema({
+    emailRequired: t("emailRequired"),
+    emailInvalid: t("emailInvalid"),
+    passwordRequired: t("passwordRequired"),
+  });
 
   const {
     register,
@@ -79,14 +84,14 @@ export default function SignInFormFields() {
           <InputGroupInput
             {...register("password")}
             type={showPassword ? "text" : "password"}
-            placeholder="Enter your password"
+            placeholder={t("passwordPlaceholder")}
             aria-invalid={errors.password ? "true" : undefined}
           />
           <InputGroupAddon align="inline-end">
             <InputGroupButton
               size="icon-xs"
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={t(showPassword ? "hidePassword" : "showPassword")}
               className="text-gray-500 dark:text-gray-400"
             >
               {showPassword ? (
@@ -117,7 +122,7 @@ export default function SignInFormFields() {
             htmlFor="keep-logged-in"
             className="text-theme-sm block cursor-pointer font-normal text-gray-700 dark:text-gray-400"
           >
-            Keep me logged in
+            {t("keepLoggedIn")}
           </FieldLabel>
         </Field>
       </div>
