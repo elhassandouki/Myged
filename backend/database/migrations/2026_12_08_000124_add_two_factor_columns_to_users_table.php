@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // MYGED : copie de 2025_08_14_170933 republiée par le kit Laravel ; sans effet si les colonnes existent.
+        if (Schema::hasColumns('users', ['two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at'])) {
+            return;
+        }
+
         Schema::table('users', function (Blueprint $table) {
             $table->text('two_factor_secret')
                 ->after('password')
@@ -31,12 +36,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn([
-                'two_factor_secret',
-                'two_factor_recovery_codes',
-                'two_factor_confirmed_at',
-            ]);
-        });
+        // MYGED : rien à défaire, les colonnes appartiennent à la migration 2025_08_14_170933.
     }
 };

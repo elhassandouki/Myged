@@ -74,7 +74,7 @@ class ShareLinkController extends Controller
     {
         return [
             ...$link->toArray(),
-            'url' => url('/api/public/links/'.$link->token),
+            'url' => $link->publicUrl(),
             'has_password' => $link->password !== null,
             'is_usable' => $link->isUsable(),
         ];

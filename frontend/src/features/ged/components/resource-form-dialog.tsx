@@ -20,9 +20,16 @@ import {
   selectClassName,
   textareaClassName,
 } from "@/features/ged/components/ged-ui";
+import DocumentPicker from "@/features/ged/components/document-picker";
+import TagPicker from "@/features/ged/components/tag-picker";
 import { useLookups } from "@/features/ged/hooks/use-lookups";
-import { relationLabel, relationOptions } from "@/features/ged/utils/relations";
-import { toDateInput, toDateTimeLocal } from "@/features/ged/utils/format";
+import { relationOptions } from "@/features/ged/utils/relations";
+import { checkUpload, uploadRules } from "@/features/ged/utils/upload";
+import {
+  formatBytes,
+  toDateInput,
+  toDateTimeLocal,
+} from "@/features/ged/utils/format";
 import { useTranslations } from "@/i18n";
 import { ApiError, errorMessage } from "@/services/api-client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -72,7 +79,11 @@ function toRecordValues(
     fields.map((field) => {
       const value = values[field.key] ?? "";
       if (field.kind === "boolean") return [field.key, value === "true"];
-      if (field.kind === "number" || field.kind === "relation")
+      if (
+        field.kind === "number" ||
+        field.kind === "relation" ||
+        field.kind === "documentSearch"
+      )
         return [field.key, value === "" ? null : Number(value)];
       if (field.kind === "tags")
         return [field.key, value.split(",").filter(Boolean).map(Number)];
@@ -296,54 +307,58 @@ export default function ResourceFormDialog({
                     <option value="false">{t("no")}</option>
                   </select>
                 ) : field.kind === "tags" ? (
-                  <div className="flex flex-wrap gap-2 rounded-xl border border-gray-200 p-3 dark:border-gray-700">
-                    {lookups.tags.map((tag) => {
-                      const value = String(tag.id);
-                      const checked = selectedTags.includes(value);
-                      return (
-                        <label
-                          key={tag.id}
-                          className="flex cursor-pointer items-center gap-2 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => {
-                              const next = checked
-                                ? selectedTags.filter((item) => item !== value)
-                                : [...selectedTags, value];
-                              setValue(field.key, next.join(","), {
-                                shouldDirty: true,
-                              });
-                            }}
-                            className="size-4 accent-brand-500"
-                          />
-                          <span
-                            className="size-2.5 rounded-full"
-                            style={{ backgroundColor: tag.color ?? "#94a3b8" }}
-                          />
-                          {relationLabel(lookups, "tags", tag.id)}
-                        </label>
-                      );
-                    })}
-                    {lookups.tags.length === 0 && (
-                      <span className="text-sm text-gray-500">
-                        {t("noRelatedRecords")}
-                      </span>
-                    )}
-                  </div>
-                ) : field.kind === "file" ? (
-                  <Input
-                    type="file"
-                    aria-invalid={Boolean(error)}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0] ?? null;
-                      setSelectedFile(file);
-                      setValue(field.key, file?.name ?? "", {
-                        shouldValidate: true,
-                      });
-                    }}
+                  <TagPicker
+                    selected={selectedTags}
+                    onChange={(ids) =>
+                      setValue(field.key, ids.join(","), { shouldDirty: true })
+                    }
                   />
+                ) : field.kind === "documentSearch" ? (
+                  <DocumentPicker
+                    value={watch(field.key) ?? ""}
+                    invalid={Boolean(error)}
+                    onChange={(id) =>
+                      setValue(field.key, id, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      })
+                    }
+                  />
+                ) : field.kind === "file" ? (
+                  <>
+                    <Input
+                      type="file"
+                      accept={uploadRules(lookups).accept}
+                      aria-invalid={Boolean(error)}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0] ?? null;
+                        const problem = file
+                          ? checkUpload(file, lookups)
+                          : null;
+                        if (problem) {
+                          event.target.value = "";
+                          setSelectedFile(null);
+                          setValue(field.key, "");
+                          setError(field.key, {
+                            message:
+                              problem.kind === "size"
+                                ? t("uploadCheck.tooLarge", problem)
+                                : t("uploadCheck.badType", problem),
+                          });
+                          return;
+                        }
+                        setSelectedFile(file);
+                        setValue(field.key, file?.name ?? "", {
+                          shouldValidate: true,
+                        });
+                      }}
+                    />
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {t("uploadCheck.limits", {
+                        max: formatBytes(uploadRules(lookups).maxBytes),
+                      })}
+                    </p>
+                  </>
                 ) : field.kind === "number" ? (
                   <Input
                     type="number"

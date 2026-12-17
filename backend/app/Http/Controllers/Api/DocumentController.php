@@ -21,18 +21,33 @@ class DocumentController extends Controller
     public function index(Request $request)
     {
         Gate::authorize('viewAny', Document::class);
+        $user = $request->user();
 
         $documents = Document::query()
             ->when($request->boolean('trashed'), fn ($q) => $q->onlyTrashed())
             ->visibleTo($request->user())
-            ->search($request->string('q')->toString())
+            ->search($request->string('q')->toString(), $request->user())
             ->when($request->filled('folder_id'), fn ($q) => $q->where('folder_id', $request->integer('folder_id')))
             ->when($request->filled('category_id'), fn ($q) => $q->where('category_id', $request->integer('category_id')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
-            ->when($request->filled('tag'), fn ($q) => $q->whereHas('tags', fn ($t) => $t->where('name', $request->string('tag')->toString())))
-            ->with(['owner:id,name', 'category:id,name', 'folder:id,name', 'tags:id,name,color', 'latestVersion'])
+            ->when($request->filled('tag_id'), fn ($q) => $q->whereHas('tags', fn ($t) => $t->whereKey($request->integer('tag_id'))->visibleTo($user)))
+            ->when($request->filled('tag'), fn ($q) => $q->whereHas('tags', fn ($t) => $t->where('name', $request->string('tag')->toString())->visibleTo($user)))
+            ->with(['owner:id,name', 'category:id,name', 'folder:id,name', 'tags' => $this->visibleTags($user), 'latestVersion'])
             ->latest()
             ->paginate(min(max($request->integer('per_page', 20), 1), 100));
+
+        // Droits réels de l'utilisateur sur chaque document (partage en lecture,
+        // téléchargement ou modification) : le front affiche les boutons en conséquence.
+        $documents->through(fn (Document $document) => [
+            ...$document->toArray(),
+            'access_level' => $document->accessLevelFor($user),
+            'can' => [
+                'download' => $user->can('download', $document),
+                'update' => $user->can('update', $document),
+                'delete' => $user->can('delete', $document),
+                'share' => $user->can('share', $document),
+            ],
+        ]);
 
         return response()->json($documents);
     }
@@ -43,7 +58,7 @@ class DocumentController extends Controller
         Gate::authorize('create', Document::class);
 
         $data = $request->validate([
-            'file' => ['required', 'file', 'max:20480', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,odt,txt,csv,png,jpg,jpeg'],
+            'file' => $this->fileRules(),
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'folder_id' => ['nullable', 'exists:folders,id'],
@@ -52,8 +67,8 @@ class DocumentController extends Controller
             'status' => ['nullable', Rule::in([DocumentStatus::Draft->value, DocumentStatus::Active->value])],
             'document_date' => ['nullable', 'date'],
             'tags' => ['array'],
-            'tags.*' => ['exists:tags,id'],
-        ]);
+            'tags.*' => ['integer', $this->visibleTagRule($request)],
+        ], $this->uploadMessages());
 
         $user = $request->user();
 
@@ -87,7 +102,15 @@ class DocumentController extends Controller
         $canShare = $user->can('share', $document);
 
         return response()->json([
-            'document' => $document->load(['owner:id,name', 'department:id,name', 'folder', 'category', 'tags', 'versions.uploader:id,name', 'comments.author:id,name']),
+            'document' => $document->load([
+                'owner:id,name', 'department:id,name', 'folder', 'category',
+                'tags' => $this->visibleTags($user),
+                'versions.uploader:id,name',
+            ])->setRelation('comments', $document->comments()
+                ->whereNull('parent_id')
+                ->with(['author:id,name', 'replies.author:id,name'])
+                ->oldest()
+                ->get()),
             'access_level' => $document->accessLevelFor($user),
             'is_favorite' => $user->favorites()->whereKey($document->id)->exists(),
             // Partages et liens publics : visibles uniquement par ceux qui peuvent partager
@@ -97,7 +120,7 @@ class DocumentController extends Controller
             'share_links' => $canShare
                 ? $document->shareLinks()->latest()->get()->map(fn ($link) => [
                     ...$link->toArray(),
-                    'url' => url('/api/public/links/'.$link->token),
+                    'url' => $link->publicUrl(),
                     'has_password' => $link->password !== null,
                     'is_usable' => $link->isUsable(),
                 ])
@@ -124,7 +147,7 @@ class DocumentController extends Controller
 
         ActivityLog::record('document.downloaded', $document, null, ['version' => $version->version_number]);
 
-        return Storage::disk('local')->download($version->file_path, $version->original_name);
+        return self::fileResponse($version, forceDownload: true);
     }
 
     /**
@@ -142,7 +165,28 @@ class DocumentController extends Controller
         abort_unless($version, 404, 'Aucun fichier pour ce document.');
         ActivityLog::record('document.previewed', $document, null, ['version' => $version->version_number]);
 
-        return Storage::disk('local')->response($version->file_path, $version->original_name);
+        return self::fileResponse($version);
+    }
+
+    /**
+     * Affiche en ligne les seuls types sûrs (PDF, images, texte) ; tout autre type
+     * est téléchargé. Les en-têtes empêchent le navigateur d'exécuter le fichier.
+     */
+    public static function fileResponse($version, bool $forceDownload = false)
+    {
+        $mime = $version->mime_type ?: 'application/octet-stream';
+        $inline = ! $forceDownload && in_array($mime, config('myged.inline_mimes', []), true);
+        $headers = [
+            'Content-Type' => $mime,
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => 'sandbox',
+        ];
+
+        abort_unless(Storage::disk('local')->exists($version->file_path), 404, 'Le fichier est introuvable sur le serveur.');
+
+        return $inline
+            ? Storage::disk('local')->response($version->file_path, $version->original_name, $headers)
+            : Storage::disk('local')->download($version->file_path, $version->original_name, $headers);
     }
 
     /** POST /api/documents/{document}/versions : nouvelle version du fichier */
@@ -151,9 +195,9 @@ class DocumentController extends Controller
         Gate::authorize('update', $document);
 
         $data = $request->validate([
-            'file' => ['required', 'file', 'max:20480'],
+            'file' => $this->fileRules(),
             'change_note' => ['nullable', 'string', 'max:500'],
-        ]);
+        ], $this->uploadMessages());
 
         $version = DB::transaction(function () use ($document, $request, $data) {
             $next = (int) $document->versions()->lockForUpdate()->max('version_number') + 1;
@@ -181,17 +225,24 @@ class DocumentController extends Controller
             'status' => ['sometimes', Rule::in([DocumentStatus::Draft->value, DocumentStatus::Active->value])],
             'document_date' => ['nullable', 'date'],
             'tags' => ['sometimes', 'array'],
-            'tags.*' => ['exists:tags,id'],
+            'tags.*' => ['integer', $this->visibleTagRule($request)],
         ]);
 
         $document->update(collect($data)->except('tags')->all());
         if (array_key_exists('tags', $data)) {
-            $document->tags()->sync($data['tags']);
+            // Les étiquettes personnelles des autres utilisateurs restent en place :
+            // on ne remplace que celles que l'utilisateur courant peut voir.
+            $hidden = $document->tags()
+                ->whereNotNull('tags.user_id')
+                ->where('tags.user_id', '!=', $request->user()->id)
+                ->pluck('tags.id')
+                ->all();
+            $document->tags()->sync([...$data['tags'], ...$hidden]);
         }
 
         ActivityLog::record('document.updated', $document, null, ['changes' => array_keys($document->getChanges())]);
 
-        return response()->json($document->fresh(['tags', 'latestVersion']));
+        return response()->json($document->fresh(['tags' => $this->visibleTags($request->user()), 'latestVersion']));
     }
 
     /** DELETE /api/documents/{document} : mise à la corbeille */
@@ -243,6 +294,45 @@ class DocumentController extends Controller
         ActivityLog::record('document.archived', $document);
 
         return response()->json($document);
+    }
+
+    /** Règles communes au premier fichier et aux nouvelles versions. */
+    private function fileRules(): array
+    {
+        return ['required', 'file', 'max:'.config('myged.max_upload_kb'), 'mimes:'.config('myged.allowed_mimes')];
+    }
+
+    /**
+     * « The file failed to upload » vient presque toujours de PHP (php.ini) :
+     * le fichier dépasse upload_max_filesize ou post_max_size. On le dit clairement.
+     */
+    private function uploadMessages(): array
+    {
+        $limit = LookupController::uploadMaxBytes();
+
+        return [
+            'file.uploaded' => sprintf(
+                'Le serveur a refusé le fichier : il dépasse probablement la taille maximale autorisée par PHP (%s). '
+                .'Augmentez upload_max_filesize et post_max_size dans php.ini, ou envoyez un fichier plus léger.',
+                LookupController::humanSize($limit)
+            ),
+            'file.max' => 'Le fichier dépasse la taille maximale de '.LookupController::humanSize(config('myged.max_upload_kb') * 1024).'.',
+            'file.mimes' => 'Format non accepté. Formats autorisés : '.str_replace(',', ', ', config('myged.allowed_mimes')).'.',
+        ];
+    }
+
+    /** Étiquette par défaut ou appartenant à l'utilisateur courant. */
+    private function visibleTagRule(Request $request): \Illuminate\Validation\Rules\Exists
+    {
+        return Rule::exists('tags', 'id')->where(fn ($q) => $q
+            ->whereNull('user_id')
+            ->orWhere('user_id', $request->user()->id));
+    }
+
+    /** Chargement des étiquettes limité à celles que l'utilisateur peut voir. */
+    private function visibleTags($user): \Closure
+    {
+        return fn ($q) => $q->visibleTo($user)->select(['tags.id', 'tags.name', 'tags.color', 'tags.user_id']);
     }
 
     private function storeVersion(Document $document, UploadedFile $file, int $userId, int $number, ?string $note)

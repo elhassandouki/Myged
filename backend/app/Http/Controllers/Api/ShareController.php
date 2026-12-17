@@ -144,26 +144,82 @@ class ShareController extends Controller
 
         return response()->json([
             'id' => $link->id,
-            'url' => url('/api/public/links/'.$link->token),
+            'url' => $link->publicUrl(),
             'expires_at' => $link->expires_at,
         ], 201);
     }
 
-    /** GET /api/public/links/{token}?password=... : accès SANS compte */
+    /**
+     * GET /api/public/links/{token}/info (sans connexion)
+     * Ce que la page publique affiche avant d'ouvrir le fichier : titre, besoin
+     * d'un mot de passe, état du lien. Ne compte pas comme un téléchargement.
+     */
+    public function publicInfo(string $token)
+    {
+        $link = ShareLink::where('token', $token)->firstOrFail();
+        $document = $link->document()->with('latestVersion')->first();
+        $reason = $document?->latestVersion ? $link->unavailableReason() : 'unavailable';
+
+        return response()->json([
+            'reference' => $document?->reference,
+            'title' => $document?->title,
+            'access_level' => $link->access_level,
+            'has_password' => $link->password !== null,
+            'expires_at' => $link->expires_at,
+            'available' => $reason === null,
+            'reason' => $reason,
+            'file' => $document?->latestVersion ? [
+                'name' => $document->latestVersion->original_name,
+                'mime_type' => $document->latestVersion->mime_type,
+                'size' => $document->latestVersion->size,
+                'inline' => in_array($document->latestVersion->mime_type, config('myged.inline_mimes', []), true),
+            ] : null,
+        ]);
+    }
+
+    /**
+     * POST /api/public/links/{token}/open { password?, download? } (sans connexion)
+     * Vérifie le mot de passe puis renvoie le fichier : affiché dans la page pour
+     * un lien « lecture », téléchargé pour un lien « téléchargement ».
+     */
+    public function publicOpen(Request $request, string $token)
+    {
+        $link = ShareLink::where('token', $token)->firstOrFail();
+
+        return $this->servePublicLink($link, $request->input('password'), $request->boolean('download'));
+    }
+
+    /**
+     * GET /api/public/links/{token} : ancienne adresse des liens, gardée pour les
+     * liens déjà envoyés. Un lien protégé redirige vers la page de saisie.
+     */
     public function publicDownload(Request $request, string $token)
     {
-        $link = ShareLink::where('token', $token)->with('document.latestVersion')->firstOrFail();
+        $link = ShareLink::where('token', $token)->firstOrFail();
 
+        if ($link->password !== null) {
+            return redirect()->away($link->publicUrl());
+        }
+
+        return $this->servePublicLink($link, null, false);
+    }
+
+    private function servePublicLink(ShareLink $link, ?string $password, bool $wantsDownload)
+    {
+        $document = $link->document()->with('latestVersion')->first();
+
+        abort_unless($document?->latestVersion, 410, 'Ce document n\'est plus disponible.');
         abort_unless($link->isUsable(), 410, 'Ce lien a expiré ou a été désactivé.');
-        abort_unless($link->checkPassword($request->input('password')), 403, 'Mot de passe incorrect.');
+        abort_unless($link->checkPassword($password), 403, 'Mot de passe incorrect.');
 
-        $version = $link->document->latestVersion;
+        $version = $document->latestVersion;
         $link->increment('download_count');
-        ActivityLog::record('share_link.accessed', $link->document, null, ['link_id' => $link->id]);
+        ActivityLog::record('share_link.accessed', $document, null, ['link_id' => $link->id]);
 
-        return $link->access_level === AccessLevel::Download
-            ? Storage::disk('local')->download($version->file_path, $version->original_name)
-            : Storage::disk('local')->response($version->file_path, $version->original_name);
+        // Un lien « lecture » ne permet pas de télécharger.
+        $download = $link->access_level === AccessLevel::Download && $wantsDownload;
+
+        return DocumentController::fileResponse($version, forceDownload: $download);
     }
 
     private function validatedShare(Request $request): array

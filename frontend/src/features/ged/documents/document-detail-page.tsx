@@ -29,7 +29,10 @@ import {
   ValueBadge,
 } from "@/features/ged/components/ged-ui";
 import ResourceFormDialog from "@/features/ged/components/resource-form-dialog";
+import CommentThread from "@/features/ged/components/comment-thread";
 import ShareDialog from "@/features/ged/components/share-dialog";
+import { TagChip } from "@/features/ged/components/tag-picker";
+import { checkUpload, uploadRules } from "@/features/ged/utils/upload";
 import { useLookups } from "@/features/ged/hooks/use-lookups";
 import { getResourceApi } from "@/features/ged/resource-api";
 import {
@@ -101,7 +104,6 @@ export default function DocumentDetailPage() {
   const [versionOpen, setVersionOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
-  const [comment, setComment] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -195,35 +197,6 @@ export default function DocumentDetailPage() {
     }
   };
 
-  const addComment = (event: FormEvent) => {
-    event.preventDefault();
-    if (!comment.trim()) return;
-    void run(
-      () =>
-        api("/comments", {
-          method: "POST",
-          body: JSON.stringify({
-            document_id: document.id,
-            body: comment.trim(),
-          }),
-        }),
-      t("commentAdded"),
-    ).then(() => setComment(""));
-  };
-
-  const deleteComment = (commentId: number) => {
-    if (
-      !window.confirm(
-        t("confirmDelete", { name: t("resources.comments.singular") }),
-      )
-    )
-      return;
-    void run(
-      () => api<void>(`/comments/${commentId}`, { method: "DELETE" }),
-      t("deletedNotice"),
-    );
-  };
-
   const removeShare = (shareId: number) => {
     if (
       !window.confirm(
@@ -304,18 +277,6 @@ export default function DocumentDetailPage() {
                     {t(`values.access_level.${detail.access_level}`)}
                   </Badge>
                 )}
-                {document.tags.map((tag) => (
-                  <span
-                    key={tag.id}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-gray-100 px-2 py-0.5 text-xs text-gray-700 dark:bg-gray-800 dark:text-gray-300"
-                  >
-                    <span
-                      className="size-2 rounded-full"
-                      style={{ backgroundColor: tag.color ?? "#94a3b8" }}
-                    />
-                    {tag.name}
-                  </span>
-                ))}
               </div>
             </div>
           </div>
@@ -508,63 +469,21 @@ export default function DocumentDetailPage() {
             </div>
           </SectionCard>
 
-          {/* Commentaires */}
+          {/* Commentaires et réponses */}
           <SectionCard title={t("commentsTitle")}>
-            <div className="space-y-4 p-5">
-              <form onSubmit={addComment} className="space-y-3">
-                <textarea
-                  value={comment}
-                  onChange={(event) => setComment(event.target.value)}
-                  rows={3}
-                  placeholder={t("commentPlaceholder")}
-                  className={textareaClassName}
-                />
-                <div className="flex justify-end">
-                  <Button type="submit" size="sm" disabled={!comment.trim()}>
-                    {t("addComment")}
-                  </Button>
-                </div>
-              </form>
-              {document.comments.length === 0 && (
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {t("noComments")}
-                </p>
-              )}
-              <ul className="space-y-3">
-                {document.comments.map((item) => (
-                  <li
-                    key={item.id}
-                    className="rounded-xl border border-gray-100 p-4 dark:border-gray-800"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                          {item.author?.name ?? "—"}
-                        </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          {formatDateTime(item.created_at)}
-                        </p>
-                      </div>
-                      {(item.user_id === user?.id ||
-                        document.user_id === user?.id ||
-                        can("documents.view-all")) && (
-                        <Button
-                          size="icon-xs"
-                          variant="ghost"
-                          aria-label={t("delete")}
-                          onClick={() => deleteComment(item.id)}
-                        >
-                          <TrashBinIcon className="text-red-500" />
-                        </Button>
-                      )}
-                    </div>
-                    <p className="mt-2 text-sm whitespace-pre-line text-gray-700 dark:text-gray-300">
-                      {item.body}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <CommentThread
+              documentId={document.id}
+              comments={document.comments}
+              canDelete={(item) =>
+                item.user_id === user?.id ||
+                document.user_id === user?.id ||
+                can("documents.view-all")
+              }
+              onChanged={async (message) => {
+                setNotice(message);
+                await load();
+              }}
+            />
           </SectionCard>
         </div>
 
@@ -583,6 +502,17 @@ export default function DocumentDetailPage() {
               </InfoRow>
               <InfoRow label={t("fields.category_id")}>
                 {document.category?.name ?? "—"}
+              </InfoRow>
+              <InfoRow label={t("fields.tag_ids")}>
+                {document.tags.length ? (
+                  <span className="flex flex-wrap justify-end gap-1">
+                    {document.tags.map((tag) => (
+                      <TagChip key={tag.id} tag={tag} />
+                    ))}
+                  </span>
+                ) : (
+                  "—"
+                )}
               </InfoRow>
               <InfoRow label={t("owner")}>
                 {document.owner?.name ?? "—"}
@@ -799,6 +729,8 @@ function NewVersionDialog({
   onDone: () => void;
 }) {
   const t = useTranslations("ged");
+  const { lookups } = useLookups();
+  const rules = uploadRules(lookups);
   const [file, setFile] = useState<File | null>(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -847,8 +779,27 @@ function NewVersionDialog({
             </FieldLabel>
             <Input
               type="file"
-              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+              accept={rules.accept}
+              onChange={(event) => {
+                const picked = event.target.files?.[0] ?? null;
+                const problem = picked ? checkUpload(picked, lookups) : null;
+                if (problem) {
+                  event.target.value = "";
+                  setFile(null);
+                  setError(
+                    problem.kind === "size"
+                      ? t("uploadCheck.tooLarge", problem)
+                      : t("uploadCheck.badType", problem),
+                  );
+                  return;
+                }
+                setError("");
+                setFile(picked);
+              }}
             />
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {t("uploadCheck.limits", { max: formatBytes(rules.maxBytes) })}
+            </p>
           </Field>
           <Field>
             <FieldLabel>{t("fields.change_note")}</FieldLabel>

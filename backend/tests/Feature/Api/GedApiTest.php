@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\AccessRequest;
 use App\Models\Category;
+use App\Models\Comment;
 use App\Models\Department;
 use App\Models\Document;
 use App\Models\Folder;
@@ -194,10 +195,13 @@ class GedApiTest extends TestCase
             'access_level' => 'download', 'max_downloads' => 2,
         ])->assertCreated()->json();
         $this->actingAs($this->employee)->getJson('/api/share-links')->assertOk()->assertJsonPath('data.0.is_usable', true);
-        $this->get(parse_url($link['url'], PHP_URL_PATH))->assertOk();
+        // L'adresse remise est la page publique du front : /l/{token}
+        $this->assertStringContainsString('/l/', $link['url']);
+        $publicPath = '/api/public/links/'.basename(parse_url($link['url'], PHP_URL_PATH));
+        $this->get($publicPath)->assertOk();
         $this->actingAs($this->employee)->putJson("/api/share-links/{$link['id']}", ['is_active' => false])
             ->assertOk()->assertJsonPath('is_usable', false);
-        $this->get(parse_url($link['url'], PHP_URL_PATH))->assertStatus(410);
+        $this->get($publicPath)->assertStatus(410);
         $this->actingAs($this->employee)->deleteJson("/api/share-links/{$link['id']}")->assertNoContent();
 
         // Notifications : lecture
@@ -333,5 +337,165 @@ class GedApiTest extends TestCase
         ])->assertStatus(422);
 
         $this->assertSame(0, Share::count());
+    }
+
+    // ------------------------------------------------------------------
+    // MYGED 16/12 : nouvelles fonctions
+    // ------------------------------------------------------------------
+
+    public function test_password_protected_link_opens_through_public_page(): void
+    {
+        $document = $this->uploadDocument($this->employee);
+        $link = $this->actingAs($this->employee)->postJson("/api/documents/{$document->id}/links", [
+            'access_level' => 'view', 'password' => 'secret123',
+        ])->assertCreated()->json();
+        $token = basename(parse_url($link['url'], PHP_URL_PATH));
+        $this->app['auth']->forgetGuards();
+
+        $this->getJson("/api/public/links/{$token}/info")->assertOk()
+            ->assertJsonPath('has_password', true)
+            ->assertJsonPath('available', true)
+            ->assertJsonPath('title', $document->title);
+
+        // L'ancienne adresse ne sert plus le fichier : elle renvoie vers la page de saisie
+        $this->get("/api/public/links/{$token}")->assertRedirect($link['url']);
+
+        $this->postJson("/api/public/links/{$token}/open", ['password' => 'mauvais'])->assertForbidden();
+        $response = $this->post("/api/public/links/{$token}/open", ['password' => 'secret123']);
+        $response->assertOk();
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        $this->assertStringStartsWith('inline', (string) $response->headers->get('Content-Disposition'));
+
+        // Document mis à la corbeille : 410 au lieu d'une erreur 500
+        $this->actingAs($this->employee)->deleteJson("/api/documents/{$document->id}")->assertNoContent();
+        $this->app['auth']->forgetGuards();
+        $this->postJson("/api/public/links/{$token}/open", ['password' => 'secret123'])->assertStatus(410);
+        $this->getJson("/api/public/links/{$token}/info")->assertOk()->assertJsonPath('available', false);
+    }
+
+    public function test_access_request_document_search(): void
+    {
+        $public = $this->uploadDocument($this->employee, ['title' => 'Facture fournisseur mars', 'confidentiality' => 'public']);
+        $secret = $this->uploadDocument($this->employee, ['title' => 'Facture dossier sensible', 'confidentiality' => 'confidential']);
+
+        $results = $this->actingAs($this->reader)->getJson('/api/access-requests/documents?q=fact')->assertOk()->json();
+        $ids = array_column($results, 'id');
+        $this->assertContains($public->id, $ids);
+        $this->assertNotContains($secret->id, $ids, 'Le titre d\'un document confidentiel ne doit pas apparaître');
+
+        // Référence exacte : le document confidentiel est proposé
+        $byRef = $this->actingAs($this->reader)->getJson('/api/access-requests/documents?q='.urlencode($secret->reference))->json();
+        $this->assertSame($secret->id, $byRef[0]['id']);
+        $this->assertNull($byRef[0]['access_level']);
+
+        $this->actingAs($this->reader)->postJson('/api/access-requests', [
+            'document_id' => $secret->id, 'requested_level' => 'view',
+        ])->assertCreated();
+        $again = $this->actingAs($this->reader)->getJson('/api/access-requests/documents?q='.urlencode($secret->reference))->json();
+        $this->assertTrue($again[0]['pending']);
+    }
+
+    public function test_comment_replies(): void
+    {
+        $document = $this->uploadDocument($this->employee, ['confidentiality' => 'public']);
+        $root = $this->actingAs($this->employee)->postJson('/api/comments', [
+            'document_id' => $document->id, 'body' => 'Merci de relire la page 2.',
+        ])->assertCreated()->json();
+
+        $reply = $this->actingAs($this->reader)->postJson('/api/comments', [
+            'document_id' => $document->id, 'parent_id' => $root['id'], 'body' => 'C\'est fait.',
+        ])->assertCreated()->json();
+        $this->assertSame($root['id'], $reply['parent_id']);
+
+        // Répondre à une réponse rattache au commentaire principal (un seul niveau)
+        $nested = $this->actingAs($this->employee)->postJson('/api/comments', [
+            'document_id' => $document->id, 'parent_id' => $reply['id'], 'body' => 'Parfait.',
+        ])->assertCreated()->json();
+        $this->assertSame($root['id'], $nested['parent_id']);
+
+        $comments = $this->actingAs($this->employee)->getJson("/api/documents/{$document->id}")->json('document.comments');
+        $this->assertCount(1, $comments);
+        $this->assertCount(2, $comments[0]['replies']);
+
+        // L'auteur du commentaire est prévenu
+        $this->assertSame(1, $this->employee->fresh()->notifications()->where('data->kind', 'comment_reply')->count());
+
+        // Supprimer le commentaire principal supprime les réponses
+        $this->actingAs($this->employee)->deleteJson("/api/comments/{$root['id']}")->assertNoContent();
+        $this->assertSame(0, Comment::count());
+    }
+
+    public function test_personal_tags_are_private_and_searchable(): void
+    {
+        $default = Tag::create(['name' => 'À traiter', 'color' => '#DC2626']);
+
+        $mine = $this->actingAs($this->employee)->postJson('/api/my-tags', ['name' => 'Projet Alpha'])->assertCreated()->json();
+        // Même nom qu'une étiquette par défaut : réutilisée, pas de doublon
+        $this->actingAs($this->employee)->postJson('/api/my-tags', ['name' => 'à traiter'])->assertOk()->assertJsonPath('id', $default->id);
+
+        $document = $this->uploadDocument($this->employee, ['confidentiality' => 'public', 'tags' => [$default->id, $mine['id']]]);
+
+        // Le lecteur ne voit ni ne peut utiliser l'étiquette personnelle
+        $this->actingAs($this->reader)->getJson('/api/lookups')->assertJsonMissing(['name' => 'Projet Alpha']);
+        $tags = $this->actingAs($this->reader)->getJson("/api/documents/{$document->id}")->json('document.tags');
+        $this->assertSame(['À traiter'], array_column($tags, 'name'));
+        $other = $this->makeUser('autre@ged.test', $this->fin, 'employe');
+        $this->actingAs($other)->post('/api/documents', [
+            'title' => 'X', 'confidentiality' => 'internal', 'tags' => [$mine['id']],
+            'file' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf'),
+        ], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonValidationErrors('tags.0');
+
+        // Recherche par étiquette (filtre et texte libre)
+        $this->actingAs($this->employee)->getJson("/api/documents?tag_id={$mine['id']}")->assertJsonPath('total', 1);
+        $this->actingAs($this->employee)->getJson('/api/documents?q=Alpha')->assertJsonPath('total', 1);
+        $this->actingAs($this->reader)->getJson('/api/documents?q=Alpha')->assertJsonPath('total', 0);
+
+        // Un autre utilisateur qui modifie les étiquettes ne retire pas celles des autres
+        $admin = $this->makeUser('admin2@ged.test', $this->rh, 'admin');
+        $this->actingAs($admin)->putJson("/api/documents/{$document->id}", ['tags' => []])->assertOk();
+        $this->assertSame([$mine['id']], $document->fresh()->tags()->pluck('tags.id')->all());
+
+        $this->actingAs($this->reader)->deleteJson("/api/my-tags/{$mine['id']}")->assertForbidden();
+        $this->actingAs($this->employee)->deleteJson("/api/my-tags/{$mine['id']}")->assertNoContent();
+    }
+
+    public function test_document_list_reports_real_rights_per_document(): void
+    {
+        $document = $this->uploadDocument($this->employee, ['confidentiality' => 'confidential']);
+        $colleague = $this->makeUser('collegue@ged.test', $this->fin, 'employe');
+
+        $this->actingAs($this->employee)->postJson("/api/documents/{$document->id}/shares", [
+            'user_id' => $colleague->id, 'access_level' => 'view',
+        ])->assertCreated();
+
+        $row = $this->actingAs($colleague)->getJson('/api/documents')->json('data.0');
+        $this->assertSame('view', $row['access_level']);
+        $this->assertFalse($row['can']['update']);
+        $this->assertFalse($row['can']['download']);
+        $this->actingAs($colleague)->putJson("/api/documents/{$document->id}", ['title' => 'Piraté'])->assertForbidden();
+
+        // Partage sans date d'expiration : reste actif ; avec une date passée : n'est plus valable
+        $share = Share::where('user_id', $colleague->id)->first();
+        $this->assertNull($share->expires_at);
+        $share->update(['access_level' => 'edit']);
+        $this->assertTrue($this->actingAs($colleague)->getJson('/api/documents')->json('data.0.can.update'));
+        $share->forceFill(['expires_at' => now()->subMinute()])->save();
+        $this->actingAs($colleague)->getJson('/api/documents')->assertJsonPath('total', 0);
+    }
+
+    public function test_new_version_rejects_unsafe_files_and_explains_limits(): void
+    {
+        $document = $this->uploadDocument($this->employee);
+
+        $this->actingAs($this->employee)->post("/api/documents/{$document->id}/versions", [
+            'file' => UploadedFile::fake()->createWithContent('page.html', '<script>alert(1)</script>'),
+        ], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonValidationErrors('file');
+
+        $this->actingAs($this->employee)->post("/api/documents/{$document->id}/versions", [
+            'file' => UploadedFile::fake()->create('v2.pdf', 50, 'application/pdf'),
+        ], ['Accept' => 'application/json'])->assertCreated()->assertJsonPath('version_number', 2);
+
+        $this->actingAs($this->employee)->getJson('/api/lookups')
+            ->assertJsonStructure(['upload' => ['max_bytes', 'allowed_extensions']]);
     }
 }

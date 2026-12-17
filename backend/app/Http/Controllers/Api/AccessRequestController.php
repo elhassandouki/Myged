@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\AccessLevel;
 use App\Enums\AccessRequestStatus;
+use App\Enums\Confidentiality;
+use App\Enums\DocumentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AccessRequest;
 use App\Models\ActivityLog;
@@ -22,6 +24,57 @@ use Illuminate\Validation\ValidationException;
  */
 class AccessRequestController extends Controller
 {
+    /**
+     * GET /api/access-requests/documents?q=fac
+     * Suggestions pour le formulaire de demande d'accès : recherche par référence
+     * ou par titre (lettres contenues). Les documents confidentiels auxquels
+     * l'utilisateur n'a pas accès ne sortent que sur leur référence exacte, pour ne
+     * pas révéler leur titre à tout le monde.
+     */
+    public function documents(Request $request)
+    {
+        $user = $request->user();
+        $q = trim($request->string('q')->toString());
+        if ($q === '') {
+            return response()->json([]);
+        }
+
+        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q).'%';
+
+        $candidates = Document::query()
+            ->where('status', '!=', DocumentStatus::Draft->value)
+            ->where(fn ($w) => $w->where('reference', 'like', $like)->orWhere('title', 'like', $like))
+            ->with('owner:id,name')
+            ->orderByRaw('CASE WHEN LOWER(reference) = ? THEN 0 WHEN LOWER(reference) LIKE ? THEN 1 ELSE 2 END', [mb_strtolower($q), mb_strtolower($q).'%'])
+            ->orderBy('reference')
+            ->limit(40)
+            ->get();
+
+        $pending = AccessRequest::where('user_id', $user->id)
+            ->where('status', AccessRequestStatus::Pending->value)
+            ->pluck('document_id')
+            ->all();
+
+        $results = $candidates
+            ->map(fn (Document $document) => [$document, $document->accessLevelFor($user)])
+            ->filter(fn (array $pair) => $pair[1] !== null
+                || $pair[0]->confidentiality !== Confidentiality::Confidential
+                || mb_strtolower($pair[0]->reference) === mb_strtolower($q))
+            ->take(10)
+            ->map(fn (array $pair) => [
+                'id' => $pair[0]->id,
+                'reference' => $pair[0]->reference,
+                'title' => $pair[0]->title,
+                'confidentiality' => $pair[0]->confidentiality,
+                'owner' => $pair[0]->owner?->name,
+                'access_level' => $pair[1],
+                'pending' => in_array($pair[0]->id, $pending, true),
+            ])
+            ->values();
+
+        return response()->json($results);
+    }
+
     /** GET /api/access-requests?scope=mine|to_review&status=pending */
     public function index(Request $request)
     {
@@ -63,6 +116,7 @@ class AccessRequestController extends Controller
         ]);
 
         $user = $request->user();
+        $field = filled($data['document_id'] ?? null) ? 'document_id' : 'document_reference';
         $document = Document::query()
             ->when(filled($data['document_id'] ?? null),
                 fn ($q) => $q->whereKey($data['document_id']),
@@ -70,7 +124,7 @@ class AccessRequestController extends Controller
             ->first();
 
         if (! $document) {
-            throw ValidationException::withMessages(['document_reference' => 'Aucun document ne correspond à cette référence.']);
+            throw ValidationException::withMessages([$field => 'Aucun document ne correspond à cette référence.']);
         }
 
         $requested = AccessLevel::from($data['requested_level']);
@@ -83,7 +137,7 @@ class AccessRequestController extends Controller
             ->where('status', AccessRequestStatus::Pending->value)
             ->exists();
         if ($alreadyPending) {
-            throw ValidationException::withMessages(['document_reference' => 'Une demande est déjà en attente pour ce document.']);
+            throw ValidationException::withMessages([$field => 'Une demande est déjà en attente pour ce document.']);
         }
 
         $accessRequest = AccessRequest::create([

@@ -226,8 +226,10 @@ class DemoSeeder extends Seeder
             'à signer' => ['À valider', '#2563EB'],
             '2026' => ['Année universitaire 2026-2027', '#D97706'],
         ] as $oldName => [$newName, $color]) {
-            Tag::whereRaw('BINARY `name` = ?', [(string) $oldName])
-                ->update(['name' => $newName, 'color' => $color]);
+            // Comparaison exacte faite en PHP (portable MySQL / SQLite, sensible à la casse)
+            Tag::whereNull('user_id')->get()
+                ->filter(fn (Tag $tag) => $tag->name === (string) $oldName)
+                ->each(fn (Tag $tag) => $tag->update(['name' => $newName, 'color' => $color]));
         }
 
         foreach ([
@@ -238,7 +240,7 @@ class DemoSeeder extends Seeder
             ['Finance', '#059669'],
             ['Année universitaire 2026-2027', '#D97706'],
         ] as [$name, $color]) {
-            Tag::updateOrCreate(['name' => $name], ['color' => $color]);
+            Tag::updateOrCreate(['name' => $name, 'user_id' => null], ['color' => $color]);
         }
     }
 }

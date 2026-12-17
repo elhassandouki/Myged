@@ -44,6 +44,8 @@ export interface Tag {
   id: number;
   name: string;
   color: string | null;
+  /** null = étiquette par défaut ; sinon étiquette personnelle de cet utilisateur */
+  user_id?: number | null;
 }
 
 export interface DocumentVersion {
@@ -145,6 +147,9 @@ export interface Comment {
   id: number;
   document_id: number;
   user_id: number;
+  /** Commentaire auquel celui-ci répond (null = commentaire principal) */
+  parent_id?: number | null;
+  replies?: Comment[];
   body: string;
   created_at: string;
   updated_at: string;
@@ -249,6 +254,36 @@ export interface Lookups {
     folder_id: number | null;
   }[];
   roles: { id: number; name: string }[];
+  /** Taille maximale réellement acceptée (application + PHP) et formats autorisés */
+  upload?: { max_bytes: number; allowed_extensions: string[] };
+}
+
+/** GET /api/access-requests/documents?q= */
+export interface DocumentSuggestion {
+  id: number;
+  reference: string;
+  title: string;
+  confidentiality: string;
+  owner: string | null;
+  access_level: AccessLevel | null;
+  pending: boolean;
+}
+
+/** GET /api/public/links/{token}/info */
+export interface PublicLinkInfo {
+  reference: string | null;
+  title: string | null;
+  access_level: "view" | "download";
+  has_password: boolean;
+  expires_at: string | null;
+  available: boolean;
+  reason: "disabled" | "expired" | "limit_reached" | "unavailable" | null;
+  file: {
+    name: string;
+    mime_type: string;
+    size: number;
+    inline: boolean;
+  } | null;
 }
 
 /** GET /api/documents/{id} */

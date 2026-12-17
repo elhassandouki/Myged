@@ -48,7 +48,10 @@ export default function ShareDialog({
   );
   const [recipientId, setRecipientId] = useState("");
   const [accessLevel, setAccessLevel] = useState("view");
-  const [expiresAt, setExpiresAt] = useState("");
+  // Sans date : le partage reste actif jusqu'à ce qu'on le retire.
+  const [withExpiry, setWithExpiry] = useState(false);
+  const [today] = useState(() => new Date().toISOString().slice(0, 10));
+  const [expiresOn, setExpiresOn] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -56,6 +59,10 @@ export default function ShareDialog({
     event.preventDefault();
     if (!recipientId) {
       setError(t("shareRecipientRequired"));
+      return;
+    }
+    if (withExpiry && !expiresOn) {
+      setError(t("shareExpiryRequired"));
       return;
     }
     setSubmitting(true);
@@ -70,7 +77,11 @@ export default function ShareDialog({
             department_id:
               recipientType === "department" ? Number(recipientId) : null,
             access_level: accessLevel,
-            expires_at: fromDateTimeLocal(expiresAt),
+            // Le partage s'arrête à la fin du jour choisi (heure locale)
+            expires_at:
+              withExpiry && expiresOn
+                ? fromDateTimeLocal(`${expiresOn}T23:59`)
+                : null,
           }),
         },
       );
@@ -161,13 +172,48 @@ export default function ShareDialog({
               ))}
             </select>
           </Field>
+          <p className="-mt-2 text-xs text-gray-500 dark:text-gray-400">
+            {t(`accessLevelHelp.${accessLevel}`)}
+          </p>
           <Field>
-            <FieldLabel>{t("fields.expires_at")}</FieldLabel>
-            <Input
-              type="datetime-local"
-              value={expiresAt}
-              onChange={(event) => setExpiresAt(event.target.value)}
-            />
+            <FieldLabel>{t("shareDuration")}</FieldLabel>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {[false, true].map((limited) => (
+                <label
+                  key={String(limited)}
+                  className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm ${
+                    withExpiry === limited
+                      ? "border-brand-400 bg-brand-50 dark:border-brand-700 dark:bg-brand-500/10"
+                      : "border-gray-200 dark:border-gray-700"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="share-duration"
+                    checked={withExpiry === limited}
+                    onChange={() => setWithExpiry(limited)}
+                    className="mt-0.5 size-4 accent-brand-500"
+                  />
+                  <span>
+                    <span className="block font-medium text-gray-800 dark:text-white/90">
+                      {t(limited ? "shareUntilDate" : "shareUnlimited")}
+                    </span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                      {t(limited ? "shareUntilDateHelp" : "shareUnlimitedHelp")}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            {withExpiry && (
+              <Input
+                type="date"
+                aria-label={t("fields.expires_at")}
+                min={today}
+                value={expiresOn}
+                onChange={(event) => setExpiresOn(event.target.value)}
+              />
+            )}
           </Field>
           <DialogFooter className="mx-0 mb-0 p-0 pt-2">
             <Button

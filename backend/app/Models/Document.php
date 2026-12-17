@@ -213,13 +213,38 @@ class Document extends Model
     // ------------------------------------------------------------------
 
     /** Recherche plein texte (MySQL) : Document::search('facture')->get() */
-    public function scopeSearch(Builder $query, ?string $terms): Builder
+    /**
+     * Recherche : référence ou titre (même partiels), description et contenu
+     * (index plein texte MySQL), et étiquettes visibles par l'utilisateur.
+     */
+    public function scopeSearch(Builder $query, ?string $terms, ?User $user = null): Builder
     {
-        if (blank($terms)) {
+        $terms = trim((string) $terms);
+        if ($terms === '') {
             return $query;
         }
 
-        return $query->whereFullText(['title', 'description', 'content_text'], $terms);
+        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $terms).'%';
+        $fullText = in_array($query->getConnection()->getDriverName(), ['mysql', 'mariadb'], true);
+
+        return $query->where(function (Builder $q) use ($terms, $like, $fullText, $user) {
+            $q->where('documents.reference', 'like', $like)
+                ->orWhere('documents.title', 'like', $like)
+                ->orWhereHas('tags', function (Builder $t) use ($like, $user) {
+                    $t->where('tags.name', 'like', $like);
+                    if ($user) {
+                        $t->visibleTo($user);
+                    } else {
+                        $t->whereNull('tags.user_id');
+                    }
+                });
+
+            if ($fullText) {
+                $q->orWhereFullText(['documents.title', 'documents.description', 'documents.content_text'], $terms);
+            } else {
+                $q->orWhere('documents.description', 'like', $like);
+            }
+        });
     }
 
     /** Archive le document et calcule la fin de conservation (RG13) */

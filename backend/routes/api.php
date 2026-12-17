@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\DocumentVersionController;
 use App\Http\Controllers\Api\FavoriteController;
 use App\Http\Controllers\Api\LookupController;
+use App\Http\Controllers\Api\MyTagController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PermissionController;
 use App\Http\Controllers\Api\ProfileController;
@@ -20,7 +21,8 @@ use App\Http\Controllers\Api\ShareController;
 use App\Http\Controllers\Api\ShareLinkController;
 use App\Http\Controllers\Api\UserController;
 
-Route::post('/login', [AuthController::class, 'login']);
+// MYGED : 10 tentatives par minute et par adresse IP
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 Route::get('/me', [AuthController::class, 'me'])->middleware('auth:sanctum');
 
@@ -28,7 +30,12 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::get('/public/links/{token}', [ShareController::class, 'publicDownload']);
+// Liens publics (sans connexion) — MYGED : page de saisie du mot de passe côté front
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/public/links/{token}', [ShareController::class, 'publicDownload']);
+    Route::get('/public/links/{token}/info', [ShareController::class, 'publicInfo']);
+});
+Route::post('/public/links/{token}/open', [ShareController::class, 'publicOpen'])->middleware('throttle:10,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('documents', DocumentController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
@@ -74,6 +81,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Demandes d'accès
     Route::get('/access-requests', [AccessRequestController::class, 'index']);
+    Route::get('/access-requests/documents', [AccessRequestController::class, 'documents']);
     Route::post('/access-requests', [AccessRequestController::class, 'store']);
     Route::post('/access-requests/{accessRequest}/approve', [AccessRequestController::class, 'approve']);
     Route::post('/access-requests/{accessRequest}/reject', [AccessRequestController::class, 'reject']);
@@ -84,6 +92,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/favorites', [FavoriteController::class, 'store']);
     Route::delete('/favorites/{document}', [FavoriteController::class, 'destroy']);
     Route::apiResource('comments', CommentController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    // MYGED (16/12) — étiquettes personnelles créées depuis le formulaire d'un document
+    Route::get('/my-tags', [MyTagController::class, 'index']);
+    Route::post('/my-tags', [MyTagController::class, 'store']);
+    Route::delete('/my-tags/{tag}', [MyTagController::class, 'destroy']);
 
     // Journal et notifications
     Route::get('/activity-logs', [ActivityLogController::class, 'index']);

@@ -90,6 +90,54 @@
       "duplicateEmail": "This email address is already in use.",
       "hasDependents": "This user still owns documents, folders, or document versions and cannot be deleted. Deactivate the account instead.",
       "loading": "Loading users..."
+    },
+    "access": {
+      "rolesTitle": "Role(s)",
+      "rolesHint": "Choose one or more roles; their rights add up.",
+      "searchRole": "Search a role…",
+      "noRole": "No matching role.",
+      "customRole": "Custom role",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "roleDescriptions": {
+        "admin": "Full access: settings, accounts, every document.",
+        "archiviste": "Manages every document, filing and archiving.",
+        "employe": "Uploads, edits and shares own and department documents.",
+        "lecteur": "Views and downloads documents they can access."
+      },
+      "matrixTitle": "Granted rights",
+      "matrixHint": "Greyed boxes come from the chosen roles. Tick a free box to add a right to this account only.",
+      "matrixReadOnly": "Rights coming from the chosen roles.",
+      "directCount": "{count, plural, one {# right added} other {# rights added}}",
+      "adminAccess": "Administrator access",
+      "adminAccessHint": "Grants every right (Administrator role).",
+      "selectAll": "Select all",
+      "grantedBy": "Granted by: {roles}",
+      "legendRole": "Granted by a role",
+      "legendDirect": "Added to this account",
+      "modules": {
+        "documents": "Documents",
+        "folders": "Folders",
+        "categories": "Categories",
+        "tags": "Default tags",
+        "departments": "Departments",
+        "users": "Users",
+        "roles": "Roles & permissions",
+        "activityLogs": "Activity log",
+        "others": "Other"
+      },
+      "actions": {
+        "view": "View",
+        "create": "Create",
+        "update": "Edit",
+        "delete": "Delete",
+        "download": "Download",
+        "share": "Share",
+        "archive": "Archive",
+        "restore": "Restore",
+        "forceDelete": "Delete permanently",
+        "viewAll": "See all documents",
+        "manage": "Manage"
+      }
     }
   },
   "ged": {
@@ -191,7 +239,9 @@
       "document_reference": "Document reference",
       "tag": "Tag",
       "scope": "Scope",
-      "unread": "Read state"
+      "unread": "Read state",
+      "tags": "Tags",
+      "tag_id": "Tag"
     },
     "values": {
       "status": {
@@ -395,11 +445,13 @@
     "deactivate": "Deactivate",
     "hints": {
       "retentionMonths": "Leave empty for unlimited retention.",
-      "documentFile": "Required. PDF, Office, OpenDocument, text, CSV or image — 20 MB max.",
+      "documentFile": "Required. PDF, Word, Excel, PowerPoint, OpenDocument, text, CSV or image (PNG, JPG).",
       "documentFileEdit": "Optional: choosing a file uploads a new version.",
       "linkPassword": "Optional, at least 6 characters.",
       "linkPasswordEdit": "Leave blank to keep the current password.",
-      "documentReference": "Example: DOC-2026-000004. The owner of the document will be notified."
+      "documentReference": "Example: DOC-2026-000004. The owner of the document will be notified.",
+      "accessLevel": "View: see only. Download: see and download. Edit: all of that, plus edit and upload versions.",
+      "shareExpiry": "Optional. Without a date, the share stays active until you remove it."
     },
     "filters": {
       "any": "All",
@@ -412,7 +464,8 @@
         "scope": "All",
         "action": "All actions",
         "user_id": "All users",
-        "unread": "All notifications"
+        "unread": "All notifications",
+        "tag_id": "All tags"
       },
       "scope": {
         "given": "Shared by me",
@@ -527,9 +580,78 @@
       "permission_updated": "Permission updated",
       "permission_deleted": "Permission deleted",
       "profile_updated": "Profile updated",
-      "profile_password_changed": "Password changed"
+      "profile_password_changed": "Password changed",
+      "comment_replied": "Comment reply"
     },
-    "actions": "Actions"
+    "actions": "Actions",
+    "noExpiry": "No end date",
+    "accessLevelHelp": {
+      "view": "The recipient can view the document on screen, without downloading or editing it.",
+      "download": "The recipient can view and download the document, without editing it.",
+      "edit": "The recipient can view, download, edit details and upload new versions."
+    },
+    "shareDuration": "Share duration",
+    "shareUnlimited": "No limit",
+    "shareUnlimitedHelp": "Active until you remove it.",
+    "shareUntilDate": "Until a date",
+    "shareUntilDateHelp": "Stops automatically at the end of the chosen day.",
+    "shareExpiryRequired": "Pick the end date, or choose “No limit”.",
+    "reply": "Reply",
+    "replyAdded": "Reply posted.",
+    "replyPlaceholder": "Reply to {name}…",
+    "sendReply": "Post reply",
+    "confirmDeleteThread": "Delete this comment and {count, plural, one {its reply} other {its # replies}}?",
+    "documentPicker": {
+      "placeholder": "Type a reference or a few letters of the title…",
+      "hint": "Example: “DOC-2026” or “invoice”. A confidential document only appears with its exact reference.",
+      "noResult": "No matching document.",
+      "owner": "Owner: {name}",
+      "pending": "Request pending",
+      "hasAccess": "Current access: {level}",
+      "change": "Choose another document"
+    },
+    "tagPicker": {
+      "none": "No tags",
+      "placeholder": "Search a tag or create one (Enter)",
+      "defaults": "Suggested tags",
+      "mineGroup": "My tags",
+      "create": "Create tag “{name}”",
+      "hint": "Tags you create are only visible to you.",
+      "mine": "mine",
+      "personalTitle": "Personal tag: only visible to you",
+      "remove": "Remove tag {name}"
+    },
+    "uploadCheck": {
+      "tooLarge": "This file is {size}: the server accepts at most {max}. Compress it or ask the administrator to raise the limit.",
+      "badType": "Format not accepted. Allowed formats: {extensions}.",
+      "limits": "Maximum size: {max}."
+    },
+    "publicLink": {
+      "title": "Shared document",
+      "subtitle": "A document has been shared with you.",
+      "loading": "Loading…",
+      "notFound": "This link does not exist or was deleted.",
+      "unavailableTitle": "Document unavailable",
+      "reasons": {
+        "disabled": "This link was disabled by its owner.",
+        "expired": "This link has expired.",
+        "limit_reached": "This link reached its maximum number of openings.",
+        "unavailable": "This document is no longer available."
+      },
+      "protected": "This document is protected. Enter the password the sender gave you.",
+      "password": "Password",
+      "passwordRequired": "Enter the password.",
+      "open": "Open document",
+      "opening": "Opening…",
+      "wrongPassword": "Wrong password.",
+      "tooManyAttempts": "Too many attempts. Try again in a minute.",
+      "noPreview": "This format cannot be shown in the browser: the file was downloaded.",
+      "viewOnly": "View only",
+      "viewAndDownload": "Viewing and downloading allowed",
+      "download": "Download",
+      "expires": "expires {date}",
+      "footer": "Secure share link — ESEFA GED"
+    }
   },
   "sidebar": {
     "items": {

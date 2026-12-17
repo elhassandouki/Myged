@@ -11,7 +11,6 @@ import {
   LinkIcon,
   ShareIcon,
   StarIcon,
-  TagIcon,
   UserCircleIcon,
 } from "@/icons";
 import type { NavItem } from "@/components/layout/app-layout/sidebar/types";
@@ -71,7 +70,6 @@ export const gedAdminItems: NavItem[] = [
     key: "categories",
     path: "/categories",
   },
-  { icon: <TagIcon className="size-6" />, key: "tags", path: "/tags" },
   {
     icon: <GroupIcon className="size-6" />,
     key: "departments",

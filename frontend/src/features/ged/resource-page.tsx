@@ -23,6 +23,8 @@ import {
 } from "@/features/ged/components/ged-ui";
 import ResourceFormDialog from "@/features/ged/components/resource-form-dialog";
 import ShareDialog from "@/features/ged/components/share-dialog";
+import { TagChip } from "@/features/ged/components/tag-picker";
+import type { Tag } from "@/features/ged/api/types";
 import { useLookups } from "@/features/ged/hooks/use-lookups";
 import {
   asText,
@@ -208,6 +210,15 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
   const isMine = (record: ResourceRecord) =>
     user !== null && Number(record.user_id) === user.id;
 
+  /** Droit renvoyé par l'API pour un document (absent = on laisse le backend trancher). */
+  const rightOf = (
+    record: ResourceRecord,
+    right: "update" | "delete" | "download" | "share",
+  ): boolean => {
+    const rights = record.can as Record<string, boolean> | undefined;
+    return rights?.[right] ?? true;
+  };
+
   const canEditRecord = (record: ResourceRecord): boolean => {
     if (
       config.readOnly ||
@@ -217,7 +228,9 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
     )
       return false;
     if (!can(config.permissions?.update)) return false;
-    if (resource === "documents") return record.status !== "archived";
+    // Droits réels sur CE document (partage en lecture = pas de modification)
+    if (resource === "documents")
+      return record.status !== "archived" && rightOf(record, "update");
     if (resource === "comments") return isMine(record);
     return true;
   };
@@ -231,6 +244,7 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
     )
       return false;
     if (!can(config.permissions?.delete)) return false;
+    if (resource === "documents") return rightOf(record, "delete");
     if (resource === "comments") {
       const document = record.document as { user_id?: number } | undefined;
       return (
@@ -339,15 +353,16 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
             icon: <EyeIcon />,
             onClick: openDocument,
           });
-          actions.push({
-            key: "download",
-            label: t("download"),
-            icon: <DownloadIcon />,
-            onClick: () =>
-              void apiDownload(`/documents/${record.id}/download`).catch(
-                (e: unknown) => setLoadError(errorMessage(e)),
-              ),
-          });
+          if (rightOf(record, "download"))
+            actions.push({
+              key: "download",
+              label: t("download"),
+              icon: <DownloadIcon />,
+              onClick: () =>
+                void apiDownload(`/documents/${record.id}/download`).catch(
+                  (e: unknown) => setLoadError(errorMessage(e)),
+                ),
+            });
         }
         break;
       case "documentVersions":
@@ -455,7 +470,29 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
         ? "—"
         : relationLabel(lookups, display.relation, value);
 
+    if (
+      display.emptyLabel &&
+      (value === null || value === undefined || value === "")
+    )
+      return (
+        <span className="text-gray-500 dark:text-gray-400">
+          {t(display.emptyLabel)}
+        </span>
+      );
+
     switch (display.format) {
+      case "tags": {
+        const tags = Array.isArray(value) ? (value as Tag[]) : [];
+        return tags.length ? (
+          <span className="flex max-w-56 flex-wrap gap-1">
+            {tags.map((tag) => (
+              <TagChip key={tag.id} tag={tag} />
+            ))}
+          </span>
+        ) : (
+          "—"
+        );
+      }
       case "badge":
         return <ValueBadge field={column} value={value} />;
       case "datetime":
@@ -555,7 +592,7 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
   const renderActions = (record: ResourceRecord) => {
     const extra = rowActions(record);
     return (
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-nowrap items-center gap-2">
         {extra.map((action) => (
           <Button
             key={action.key}
@@ -1010,7 +1047,9 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
                           </td>
                         ))}
                         {hasActionsColumn && (
-                          <td className="px-5 py-4">{renderActions(record)}</td>
+                          <td className="px-5 py-4 whitespace-nowrap">
+                            {renderActions(record)}
+                          </td>
                         )}
                       </tr>
                     ))}

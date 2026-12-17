@@ -194,3 +194,24 @@ réutilisés tels quels ; aucun CSS, image, police ou bibliothèque du template 
   pour personnaliser la marque).
 - Le bouton « thème » du template a un `aria-label` erroné (« Toggle notifications ») :
   fichier du template laissé tel quel.
+
+## Mise à jour du 16 décembre 2026
+
+### Fonctions ajoutées ou corrigées
+| Demande | Ce qui change |
+| --- | --- |
+| Bouton « Ajouter » de la page Documents partagés | Retiré : on partage depuis la fiche du document. |
+| Lien public protégé | Le lien pointe vers la page du front `/l/{token}` (`FRONTEND_URL`), qui demande le mot de passe puis affiche ou télécharge le fichier. API : `GET /api/public/links/{token}/info`, `POST /api/public/links/{token}/open` (10 essais/min). L'ancienne adresse redirige. |
+| Demande d'accès | Champ de recherche par référence ou titre (`GET /api/access-requests/documents?q=`). Un document confidentiel n'apparaît qu'avec sa référence exacte. |
+| Réponses aux commentaires | `parent_id` sur `comments` (un niveau), notification `CommentReplied` à l'auteur. |
+| Partage sans date | Choix explicite « Sans limite » / « Jusqu'à une date » (fin du jour choisi) ; la liste affiche « Illimité ». |
+| « Fail to upload » sur certains PDF | Cause : limite PHP `upload_max_filesize` (2 Mo par défaut). Le front contrôle la taille réelle (`/api/lookups` → `upload.max_bytes`) avant l'envoi ; le serveur explique l'erreur. À régler dans php.ini : `upload_max_filesize = 20M`, `post_max_size = 25M`. Les nouvelles versions acceptent les mêmes formats que le premier dépôt (HTML refusé). |
+| Étiquettes | Page de gestion retirée. Étiquettes par défaut (`tags.user_id` NULL) + étiquettes personnelles créées depuis le formulaire (`POST /api/my-tags`), visibles par leur seul créateur. Colonne Étiquettes dans la liste, filtre `tag_id`, recherche par nom d'étiquette. |
+| Rôles des utilisateurs | Cartes de rôles + matrice « module × action » (droits des rôles grisés, droits directs cochables). |
+| Lecture = Modification dans la liste | `GET /api/documents` renvoie `access_level` et `can` par document ; la liste n'affiche plus Modifier/Télécharger sans le droit réel. |
+
+### Base de données
+Deux ajouts, sans suppression : `comments.parent_id` et `tags.user_id` (nom unique par propriétaire). Les migrations en double `2026_12_08_000124` et `000125` sont neutralisées. Après mise à jour : `php artisan migrate`.
+
+### Tests
+`php artisan test --filter=GedApiTest` : 16 tests (6 nouveaux). Guide utilisateur : `docs/Guide parcours utilisateur ESEFA GED.pdf`.

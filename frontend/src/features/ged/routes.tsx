@@ -53,10 +53,8 @@ export const gedRoutes: { path: string; element: ReactNode }[] = [
       <ResourcePage key="categories" resource="categories" />,
     ),
   },
-  {
-    path: "/tags",
-    element: guard("tags", <ResourcePage key="tags" resource="tags" />),
-  },
+  // MYGED (16/12) : plus d'écran de gestion des étiquettes ; elles se choisissent
+  // ou se créent directement dans le formulaire d'un document.
   {
     path: "/shares",
     element: guard(

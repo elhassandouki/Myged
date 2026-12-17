@@ -189,6 +189,46 @@ export async function apiBlob(
   };
 }
 
+/** Envoie un formulaire JSON et récupère le fichier renvoyé (ex. lien public protégé). */
+export async function apiPostBlob(
+  path: string,
+  body: Record<string, unknown>,
+): Promise<{ blob: Blob; filename: string }> {
+  const response = await send(path, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw await toApiError(response);
+  return {
+    blob: await response.blob(),
+    filename: filenameFrom(response, "document"),
+  };
+}
+
+/** Types qu'un navigateur peut afficher sans risque (jamais HTML ni SVG). */
+export const SAFE_PREVIEW_TYPES = [
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "text/plain",
+];
+
+export const isSafePreview = (blob: Blob) =>
+  SAFE_PREVIEW_TYPES.includes(blob.type.split(";")[0].trim().toLowerCase());
+
+/** Enregistre un Blob déjà récupéré sous le nom donné. */
+export function saveBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /** Télécharge un fichier protégé et déclenche l'enregistrement dans le navigateur. */
 export async function apiDownload(
   path: string,
@@ -212,7 +252,14 @@ export async function apiOpenInNewTab(
 ): Promise<void> {
   const preview = window.open("", "_blank");
   try {
-    const { blob } = await apiBlob(path, query);
+    const { blob, filename } = await apiBlob(path, query);
+    // Un fichier HTML ou SVG ouvert ici s'exécuterait avec la session de
+    // l'utilisateur : seuls PDF, images et texte s'affichent, le reste se télécharge.
+    if (!isSafePreview(blob)) {
+      preview?.close();
+      saveBlob(blob, filename);
+      return;
+    }
     const url = URL.createObjectURL(blob);
     if (preview) preview.location.href = url;
     else window.location.href = url;

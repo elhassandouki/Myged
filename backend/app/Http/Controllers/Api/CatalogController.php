@@ -29,6 +29,8 @@ class CatalogController extends Controller
         if ($resource === 'tags') Gate::authorize('tags.manage');
         if ($resource === 'folders') Gate::authorize('folders.view');
         return $model::query()->when($resource === 'folders', fn ($q) => $q->withTrashed())
+            // MYGED : seules les étiquettes par défaut se gèrent ici (les personnelles restent privées)
+            ->when($resource === 'tags', fn ($q) => $q->whereNull('user_id'))
             ->orderBy('id')->paginate(100);
     }
 
@@ -104,7 +106,7 @@ class CatalogController extends Controller
         $rules = match ($resource) {
             'categories' => ['parent_id' => ['nullable', 'exists:categories,id', Rule::notIn(array_filter([$id]))], 'code' => ['required', 'string', 'max:30', Rule::unique('categories')->ignore($id)], 'name' => ['required', 'string', 'max:150'], 'description' => ['nullable', 'string'], 'retention_months' => ['nullable', 'integer', 'min:0']],
             'folders' => ['parent_id' => ['nullable', 'exists:folders,id'], 'name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string']],
-            'tags' => ['name' => ['required', 'string', 'max:50', Rule::unique('tags')->ignore($id)], 'color' => ['nullable', 'string', 'max:20']],
+            'tags' => ['name' => ['required', 'string', 'max:50', Rule::unique('tags')->whereNull('user_id')->ignore($id)], 'color' => ['nullable', 'string', 'max:20']],
             'departments' => ['name' => ['required', 'string', 'max:150', Rule::unique('departments')->ignore($id)], 'code' => ['required', 'string', 'max:20', Rule::unique('departments')->ignore($id)], 'description' => ['nullable', 'string']],
         };
         return $request->validate($rules);

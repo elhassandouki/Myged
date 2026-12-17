@@ -42,6 +42,23 @@ class ShareLink extends Model
             && ($this->max_downloads === null || $this->download_count < $this->max_downloads);
     }
 
+    /** Adresse de la page publique du frontend (saisie du mot de passe, aperçu, téléchargement). */
+    public function publicUrl(): string
+    {
+        return rtrim((string) config('myged.frontend_url'), '/').'/l/'.$this->token;
+    }
+
+    /** Raison pour laquelle le lien ne peut plus servir (null = utilisable). */
+    public function unavailableReason(): ?string
+    {
+        return match (true) {
+            ! $this->is_active => 'disabled',
+            $this->expires_at !== null && ! $this->expires_at->isFuture() => 'expired',
+            $this->max_downloads !== null && $this->download_count >= $this->max_downloads => 'limit_reached',
+            default => null,
+        };
+    }
+
     public function checkPassword(?string $plain): bool
     {
         return $this->password === null || ($plain !== null && Hash::check($plain, $this->password));

@@ -13,7 +13,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/features/auth/use-auth";
 import { useCan } from "@/features/auth/use-can";
-import type { Permission } from "@/features/ged/api/types";
+import type { Permission, Role } from "@/features/ged/api/types";
 import { useLookups } from "@/features/ged/hooks/use-lookups";
 import { useTranslations } from "@/i18n";
 import { PencilIcon, PlusIcon, SearchIcon, TrashBinIcon } from "@/icons";
@@ -28,6 +28,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import type { GedUser } from "../types";
+import RoleAccessPicker from "./role-access-picker";
 
 /**
  * Gestion des comptes : GET/POST/PUT/DELETE /api/users (permission users.manage).
@@ -43,6 +44,9 @@ export default function UsersPage() {
   const roles = lookups.roles;
   const [users, setUsers] = useState<GedUser[]>([]);
   const [permissions, setPermissions] = useState<Permission[]>([]);
+  const [rolePermissions, setRolePermissions] = useState<
+    Record<number, number[]>
+  >({});
   const [apiError, setApiError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [loadedKey, setLoadedKey] = useState(-1);
@@ -116,6 +120,17 @@ export default function UsersPage() {
     api<{ data: Permission[] }>("/permissions")
       .then(({ data }) => {
         if (active) setPermissions(data);
+      })
+      .catch(() => undefined);
+    // Permissions de chaque rôle : alimentent la matrice des droits
+    api<{ data: Role[] }>("/roles")
+      .then(({ data }) => {
+        if (active)
+          setRolePermissions(
+            Object.fromEntries(
+              data.map((role) => [role.id, role.permission_ids]),
+            ),
+          );
       })
       .catch(() => undefined);
     return () => {
@@ -259,14 +274,7 @@ export default function UsersPage() {
     }
   };
 
-  const toggleId = (
-    field: "roleIds" | "directPermissionIds",
-    currentValues: string[],
-    value: string,
-  ) => {
-    const next = currentValues.includes(value)
-      ? currentValues.filter((item) => item !== value)
-      : [...currentValues, value];
+  const setIds = (field: "roleIds" | "directPermissionIds", next: string[]) => {
     if (field === "roleIds") setSelectedRoleIds(next);
     else setSelectedPermissionIds(next);
     setValue(field, next, { shouldDirty: true, shouldValidate: true });
@@ -407,7 +415,7 @@ export default function UsersPage() {
       </section>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader className="pe-10">
             <DialogTitle>
               {editing ? t("editTitle") : t("createTitle")}
@@ -455,68 +463,18 @@ export default function UsersPage() {
                 ))}
               </select>
             </Field>
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                {t("role")}
-              </legend>
-              <div className="grid grid-cols-1 gap-2 rounded-xl border border-gray-200 p-3 sm:grid-cols-2 dark:border-gray-700">
-                {roles.map((role) => (
-                  <label
-                    key={role.id}
-                    className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedRoleIds.includes(String(role.id))}
-                      onChange={() =>
-                        toggleId("roleIds", selectedRoleIds, String(role.id))
-                      }
-                      className="size-4 accent-brand-500"
-                    />
-                    {roleName(role.id)}
-                  </label>
-                ))}
-              </div>
-              {errors.roleIds?.message && (
-                <p className="text-sm text-red-500">{errors.roleIds.message}</p>
-              )}
-            </fieldset>
-            {canManagePermissions && (
-              <details className="rounded-xl border border-gray-200 p-3 dark:border-gray-700">
-                <summary className="cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300">
-                  {t("directPermissions")}
-                </summary>
-                <p className="my-2 text-xs text-gray-500 dark:text-gray-400">
-                  {t("directPermissionsHint")}
-                </p>
-                <div className="max-h-48 space-y-2 overflow-y-auto">
-                  {permissions.map((permission) => (
-                    <label
-                      key={permission.id}
-                      className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selectedPermissionIds.includes(
-                          String(permission.id),
-                        )}
-                        onChange={() =>
-                          toggleId(
-                            "directPermissionIds",
-                            selectedPermissionIds,
-                            String(permission.id),
-                          )
-                        }
-                        className="size-4 accent-brand-500"
-                      />
-                      <span className="font-mono text-xs">
-                        {permission.name}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </details>
-            )}
+            <RoleAccessPicker
+              roles={roles}
+              roleLabel={roleName}
+              selectedRoleIds={selectedRoleIds}
+              onRolesChange={(ids) => setIds("roleIds", ids)}
+              permissions={permissions}
+              rolePermissions={rolePermissions}
+              directIds={selectedPermissionIds}
+              onDirectChange={(ids) => setIds("directPermissionIds", ids)}
+              canEditDirect={canManagePermissions}
+              error={errors.roleIds?.message}
+            />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field>
                 <FieldLabel>{t("status")}</FieldLabel>

@@ -34,7 +34,9 @@ export type FieldKind =
   | "color"
   | "boolean"
   | "file"
-  | "tags";
+  | "tags"
+  /** Recherche d'un document par référence ou titre (demande d'accès) */
+  | "documentSearch";
 
 export type RelationKey =
   "documents" | "folders" | "categories" | "tags" | "users" | "departments";
@@ -63,6 +65,7 @@ export type ColumnFormat =
   | "color"
   | "boolean"
   | "url"
+  | "tags"
   | "text";
 
 export interface ColumnDisplay {
@@ -70,6 +73,8 @@ export interface ColumnDisplay {
   /** Objet imbriqué renvoyé par l'API à utiliser en priorité (ex. "owner", "requester"). */
   nested?: string;
   format?: ColumnFormat;
+  /** Clé de traduction (ged.*) affichée quand la valeur est vide, ex. « Illimité ». */
+  emptyLabel?: string;
 }
 
 export interface FilterDefinition {
@@ -208,6 +213,7 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
     columns: [
       "reference",
       "title",
+      "tags",
       "category_id",
       "folder_id",
       "status",
@@ -215,6 +221,7 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       "updated_at",
     ],
     display: {
+      tags: { format: "tags" },
       category_id: { relation: "categories", nested: "category" },
       folder_id: { relation: "folders", nested: "folder" },
       status: { format: "badge" },
@@ -229,7 +236,7 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       },
       { key: "category_id", relation: "categories" },
       { key: "folder_id", relation: "folders" },
-      { key: "tag", relation: "tags", valueField: "name" },
+      { key: "tag_id", relation: "tags" },
     ],
     serverSearch: true,
     softDeletes: true,
@@ -273,8 +280,10 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       ref("folder_id", "folders", false, { createOnly: true }),
       ref("user_id", "users", false, { createOnly: true }),
       ref("department_id", "departments", false, { createOnly: true }),
-      select("access_level", ["view", "download", "edit"], true, "view"),
-      { key: "expires_at", kind: "datetime-local" },
+      select("access_level", ["view", "download", "edit"], true, "view", {
+        hint: "accessLevel",
+      }),
+      { key: "expires_at", kind: "datetime-local", hint: "shareExpiry" },
     ],
     columns: [
       "document_id",
@@ -292,11 +301,14 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       user_id: { relation: "users", nested: "recipient" },
       department_id: { relation: "departments", nested: "department" },
       access_level: { format: "badge" },
-      expires_at: { format: "datetime" },
+      expires_at: { format: "datetime", emptyLabel: "noExpiry" },
     },
     filters: [
       { key: "scope", options: ["given", "received"], labels: "filters.scope" },
     ],
+    // Un partage se crée depuis la fiche du document (bouton « Partager ») :
+    // pas de bouton « Ajouter » sur la page des documents partagés.
+    canCreate: false,
     permissions: {
       create: "documents.share",
       update: "documents.share",
@@ -345,12 +357,7 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
   accessRequests: {
     key: "accessRequests",
     fields: [
-      {
-        key: "document_reference",
-        kind: "text",
-        required: true,
-        hint: "documentReference",
-      },
+      { key: "document_id", kind: "documentSearch", required: true },
       select("requested_level", ["view", "download", "edit"], true, "view"),
       { key: "reason", kind: "textarea" },
     ],
