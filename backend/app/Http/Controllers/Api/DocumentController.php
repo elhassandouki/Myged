@@ -7,6 +7,7 @@ use App\Enums\DocumentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Document;
+use App\Support\FolderStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -340,7 +341,14 @@ class DocumentController extends Controller
         $extension = strtolower($file->getClientOriginalExtension());
 
         // Disque "local" = storage/app/private : jamais accessible par URL directe.
-        $path = $file->storeAs('documents/'.now()->format('Y/m'), Str::uuid().'.'.$extension, 'local');
+        // MYGED : le fichier est rangé dans le répertoire de son dossier
+        // (storage/app/private/GED/<dossier>/<REF> - v<n> - <nom>).
+        $folder = $document->folder_id ? \App\Models\Folder::withTrashed()->find($document->folder_id) : null;
+        $path = $file->storeAs(
+            FolderStorage::ensure($folder),
+            FolderStorage::fileName($document, $number, $file->getClientOriginalName()),
+            'local'
+        );
 
         return $document->versions()->create([
             'user_id' => $userId,

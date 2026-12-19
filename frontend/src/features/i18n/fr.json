@@ -292,7 +292,7 @@
       "tags": {
         "title": "Étiquettes",
         "singular": "étiquette",
-        "description": "Gérez les étiquettes des documents."
+        "description": "Étiquettes globales, proposées à tous les utilisateurs. Une étiquette créée depuis le formulaire d'un document reste personnelle."
       },
       "shares": {
         "title": "Partages internes",
@@ -451,7 +451,8 @@
       "linkPasswordEdit": "Laissez vide pour conserver le mot de passe actuel.",
       "documentReference": "Exemple : DOC-2026-000004. Le propriétaire du document sera notifié.",
       "accessLevel": "Lecture : consulter seulement. Téléchargement : consulter et télécharger. Modification : tout cela, plus modifier et ajouter des versions.",
-      "shareExpiry": "Facultatif. Sans date, le partage reste actif jusqu'à ce que vous le retiriez."
+      "shareExpiry": "Facultatif. Sans date, le partage reste actif jusqu'à ce que vous le retiriez.",
+      "linkExpiry": "Facultatif. Le lien cesse de fonctionner à la fin du jour choisi."
     },
     "filters": {
       "any": "Tous",
@@ -499,7 +500,7 @@
       "description": "Vue d’ensemble des documents auxquels vous avez accès.",
       "welcome": "Bienvenue, {name}",
       "documents": "Documents accessibles",
-      "sharedWithMe": "Partages reçus",
+      "sharedWithMe": "Partagés avec moi",
       "pendingRequests": "Demandes en attente",
       "storage": "Espace utilisé",
       "monthlyUploads": "Documents déposés",
@@ -512,7 +513,177 @@
       "recentDocuments": "Documents récents",
       "recentActivity": "Activité récente",
       "seeAll": "Tout afficher",
-      "system": "Système"
+      "system": "Système",
+      "subtitle": "{current} ({currentRange}) · comparé à {previous} ({previousRange})",
+      "periodLabel": "Période",
+      "periods": {
+        "day": "Aujourd’hui",
+        "week": "Cette semaine",
+        "month": "Ce mois-ci",
+        "year": "Cette année"
+      },
+      "previousPeriods": {
+        "day": "hier",
+        "week": "la semaine dernière",
+        "month": "le mois dernier",
+        "year": "l’année dernière"
+      },
+      "previousNames": {
+        "day": "Hier",
+        "week": "Semaine dernière",
+        "month": "Mois dernier",
+        "year": "Année dernière"
+      },
+      "comparePoint": {
+        "day": "hier à la même heure",
+        "week": "la semaine dernière à la même date",
+        "month": "le mois dernier à la même date",
+        "year": "l’année dernière à la même date"
+      },
+      "startOf": {
+        "day": "au début de la journée",
+        "week": "au début de la semaine",
+        "month": "au début du mois",
+        "year": "au début de l’année"
+      },
+      "customize": "Personnaliser",
+      "export": "Exporter",
+      "exportCsv": "Données (CSV)",
+      "exportPdf": "Imprimer / PDF",
+      "trash": "Corbeille",
+      "journal": "Journal",
+      "allDocuments": "Tous les documents",
+      "document": "Document",
+      "documentsTotal": "{count, plural, one {# document} other {# documents}}",
+      "kpi": {
+        "new": "Nouveau",
+        "startSub": "{value} {when}",
+        "compareSub": "{value} {when}",
+        "received": "{count, plural, =0 {aucune reçue} one {+ # reçue} other {+ # reçues}}",
+        "receivedSub": "{count, plural, =0 {aucune reçue} one {# reçue} other {# reçues}} {when}"
+      },
+      "uploads": {
+        "subtitle": "Fichiers déposés : nouveaux documents et nouvelles versions",
+        "unit": "{count, plural, one {dépôt} other {dépôts}}"
+      },
+      "weekday": {
+        "subtitle": "Consultations, téléchargements, dépôts et partages · {days} derniers jours",
+        "aria": "Le jour le plus actif est {day} avec {count} actions",
+        "empty": "Aucune activité sur la période"
+      },
+      "classification": {
+        "subtitle": "Avec un dossier, une catégorie et au moins une étiquette",
+        "target": "Objectif : {target} %",
+        "aria": "{percent} % des documents sont bien classés, objectif {target} %",
+        "missing": "{count, plural, one {# document à compléter} other {# documents à compléter}}",
+        "reached": "Objectif atteint"
+      },
+      "top": {
+        "views": "Consultations",
+        "downloads": "Téléch.",
+        "favorites": "Favoris",
+        "empty": "Aucune consultation sur la période."
+      },
+      "downloads": {
+        "subtitle": "Fichiers récupérés sur le poste des utilisateurs",
+        "users": "par {count, plural, one {# utilisateur} other {# utilisateurs}} · {average} fichier(s) en moyenne chacun",
+        "empty": "Aucun téléchargement sur la période.",
+        "top": "Les plus téléchargés",
+        "aria": "Téléchargements · {period}"
+      },
+      "csv": {
+        "indicator": "Indicateur",
+        "reference": "Comparaison",
+        "downloadUsers": "Utilisateurs ayant téléchargé",
+        "previousDate": "Date de comparaison"
+      },
+      "edit": {
+        "open": "Personnaliser le tableau de bord",
+        "title": "Personnaliser le tableau de bord",
+        "subtitle": "Déplacez, redimensionnez, retirez ou ajoutez des widgets, puis enregistrez.",
+        "hint": "Glissez un widget pour le déplacer (au clavier : sa poignée puis les flèches), choisissez sa largeur, retirez-le avec la croix ou ajoutez-en un en bas de page. Les lignes restent toujours complètes.",
+        "cancel": "Annuler",
+        "save": "Enregistrer",
+        "reset": "Réinitialiser",
+        "move": "Déplacer « {name} »",
+        "remove": "Retirer « {name} »",
+        "width": "Largeur",
+        "widthOf": "Largeur de « {name} »",
+        "full": "Tout",
+        "add": "Ajouter un widget",
+        "addAvailable": "{count, plural, =0 {Tous les widgets sont déjà affichés} one {# widget disponible : {names}} other {# widgets disponibles : {names}}}",
+        "pickerTitle": "Ajouter un widget",
+        "pickerDescription": "Seuls les widgets absents de votre tableau de bord sont proposés.",
+        "pickerEmpty": "Tous les widgets sont déjà sur votre tableau de bord.",
+        "addSelected": "{count, plural, =0 {Ajouter} one {Ajouter # widget} other {Ajouter # widgets}}",
+        "defaultWidth": "Largeur par défaut : {size}",
+        "moved": "« {name} » en position {position} sur {total}.",
+        "dropped": "« {name} » déposé en position {position} sur {total}.",
+        "removed": "« {name} » retiré.",
+        "added": "{count, plural, one {# widget ajouté} other {# widgets ajoutés}}.",
+        "saved": "Disposition enregistrée.",
+        "cancelled": "Modifications annulées.",
+        "resetDone": "Disposition par défaut rétablie (enregistrez pour la garder).",
+        "emptyDashboard": "Votre tableau de bord est vide."
+      },
+      "widgets": {
+        "kpi-documents": {
+          "title": "Documents accessibles",
+          "description": "Nombre de documents que vous pouvez consulter et son évolution sur la période."
+        },
+        "kpi-uploads": {
+          "title": "Dépôts",
+          "description": "Fichiers déposés sur la période, comparés à la période précédente."
+        },
+        "kpi-storage": {
+          "title": "Espace de stockage",
+          "description": "Place occupée par les fichiers et ce qui a été ajouté sur la période."
+        },
+        "kpi-requests": {
+          "title": "Demandes en attente",
+          "description": "Demandes d’accès à traiter et demandes reçues sur la période."
+        },
+        "quick-access": {
+          "title": "Accès rapides",
+          "description": "Raccourcis vers vos documents, dossiers, favoris, partages, notifications et corbeille."
+        },
+        "uploads-chart": {
+          "title": "Activité des dépôts",
+          "description": "Courbe des dépôts de la période comparée à la période précédente."
+        },
+        "weekday": {
+          "title": "Jours les plus actifs",
+          "description": "Activité sur les documents selon le jour de la semaine."
+        },
+        "classification": {
+          "title": "Documents bien classés",
+          "description": "Part des documents avec dossier, catégorie et étiquette, par rapport à l’objectif."
+        },
+        "confidentiality": {
+          "title": "Confidentialité des documents",
+          "description": "Répartition public, interne et confidentiel."
+        },
+        "status": {
+          "title": "Statut des documents",
+          "description": "Répartition des documents actifs, brouillons et archivés."
+        },
+        "top-documents": {
+          "title": "Documents les plus consultés",
+          "description": "Classement des documents consultés et téléchargés sur la période."
+        },
+        "recent-activity": {
+          "title": "Activité récente",
+          "description": "Dernières actions du journal."
+        },
+        "recent-documents": {
+          "title": "Documents récents",
+          "description": "Derniers documents ajoutés auxquels vous avez accès."
+        },
+        "downloads": {
+          "title": "Téléchargements",
+          "description": "Fichiers téléchargés sur la période, par combien d’utilisateurs, et les plus demandés."
+        }
+      }
     },
     "profile": {
       "title": "Mon profil",
@@ -581,7 +752,13 @@
       "permission_deleted": "Autorisation supprimée",
       "profile_updated": "Profil modifié",
       "profile_password_changed": "Mot de passe modifié",
-      "comment_replied": "Réponse à un commentaire"
+      "comment_replied": "Réponse à un commentaire",
+      "backup_succeeded": "Sauvegarde réussie",
+      "backup_failed": "Sauvegarde échouée",
+      "backup_unhealthy": "Sauvegarde à vérifier",
+      "backup_cleanup_failed": "Nettoyage des sauvegardes échoué",
+      "backup_requested": "Sauvegarde demandée",
+      "backup_downloaded": "Sauvegarde téléchargée"
     },
     "actions": "Actions",
     "noExpiry": "Illimité",
@@ -608,7 +785,8 @@
       "owner": "Propriétaire : {name}",
       "pending": "Demande en attente",
       "hasAccess": "Accès actuel : {level}",
-      "change": "Choisir un autre document"
+      "change": "Choisir un autre document",
+      "hintVisible": "Tapez une référence ou quelques lettres du titre parmi les documents auxquels vous avez accès."
     },
     "tagPicker": {
       "none": "Aucune étiquette",
@@ -651,6 +829,102 @@
       "download": "Télécharger",
       "expires": "expire le {date}",
       "footer": "Lien de partage sécurisé — ESEFA GED"
+    },
+    "datePlaceholder": "jj/mm/aaaa",
+    "clearDate": "Effacer la date",
+    "changeAccessLevel": "Changer le niveau d'accès de {name}",
+    "accessLevelChanged": "Niveau d'accès modifié : {level}.",
+    "recipients": "Destinataires",
+    "recipientSearch": "Chercher une personne ou un service…",
+    "wholeDepartment": "Tout le service",
+    "departmentShort": "Service",
+    "noRecipientMatch": "Aucun résultat.",
+    "shareWithCount": "Partager avec {count} destinataires",
+    "backups": {
+      "title": "Sauvegardes",
+      "description": "Sauvegardes automatiques de la base et des fichiers, en local et sur Google Drive.",
+      "subtitle": "Tous les jours à {time} · base de données + fichiers · {google, select, yes {copie sur le serveur et sur Google Drive} other {copie sur le serveur (Google Drive pas encore relié)}}",
+      "runNow": "Sauvegarder maintenant",
+      "inProgress": "Sauvegarde en cours…",
+      "seconds": "{count, plural, one {# seconde} other {# secondes}}",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "trigger": {
+        "scheduled": "automatique",
+        "manual": "manuelle",
+        "command": "en ligne de commande"
+      },
+      "banner": {
+        "running": "Sauvegarde en cours depuis {time} ({who}). La page se met à jour toute seule.",
+        "requested": "Sauvegarde demandée à {time} par {who} : elle démarre dans la minute.",
+        "lateTitle": "La sauvegarde demandée n'a pas démarré.",
+        "lateText": "Le démarrage immédiat n'a pas fonctionné et le planificateur de Laravel ne semble pas tourner. Sous Windows, double-cliquez une fois sur backend\\scripts\\planificateur-installer.bat ; sous Linux, ajoutez la tâche cron « php artisan schedule:run » ; en développement, lancez « php artisan schedule:work ».",
+        "never": "Aucune sauvegarde n'a encore été faite. La première aura lieu ce soir, ou maintenant avec « Sauvegarder maintenant ».",
+        "byUser": "lancée par {user}",
+        "success": "Dernière sauvegarde réussie le {when} ({how}, {duration}).",
+        "partial": "Sauvegarde du {when} enregistrée en partie : échec sur {failed}.",
+        "failed": "La sauvegarde du {when} a échoué."
+      },
+      "status": {
+        "ok": "À jour",
+        "empty": "Aucune archive",
+        "too_old": "Trop ancienne",
+        "too_big": "Espace presque plein",
+        "unreachable": "Injoignable",
+        "not_configured": "Non relié"
+      },
+      "statusHelp": {
+        "empty": "Aucune archive pour l'instant : la prochaine sauvegarde la créera.",
+        "too_old": "La dernière archive a plus d'un jour : vérifiez que le planificateur tourne et consultez l'historique.",
+        "too_big": "Les archives dépassent la limite : les plus anciennes seront supprimées au prochain nettoyage.",
+        "unreachable": "Impossible d'accéder à cette destination. Vérifiez la connexion et les identifiants."
+      },
+      "destination": {
+        "newest": "Dernière archive",
+        "count": "Archives conservées",
+        "used": "Espace utilisé"
+      },
+      "google": {
+        "notConfigured": "Google Drive n'est pas encore relié : les sauvegardes sont gardées sur le serveur uniquement.",
+        "showHelp": "Comment le relier ?",
+        "hideHelp": "Masquer les étapes",
+        "step1": "Dans Google Cloud Console, créez un projet et activez l'API Google Drive.",
+        "step2": "Configurez l'écran de consentement OAuth, puis publiez-le (« En production ») : en mode Test, l'accès expire après 7 jours.",
+        "step3": "Créez un identifiant OAuth « Application Web » avec https://developers.google.com/oauthplayground comme URI de redirection.",
+        "step4": "Dans OAuth Playground, cochez « Use your own OAuth credentials », autorisez https://www.googleapis.com/auth/drive puis récupérez le refresh token.",
+        "step5": "Dans backend/.env, renseignez GOOGLE_DRIVE_CLIENT_ID, GOOGLE_DRIVE_CLIENT_SECRET et GOOGLE_DRIVE_REFRESH_TOKEN.",
+        "step6": "Lancez « php artisan config:clear » puis « Sauvegarder maintenant » pour vérifier. Détails : docs/SAUVEGARDE.md."
+      },
+      "archives": {
+        "title": "Archives disponibles",
+        "date": "Date",
+        "destination": "Destination",
+        "size": "Taille",
+        "download": "Télécharger",
+        "downloadOne": "Télécharger {name} ({where})",
+        "empty": "Aucune archive pour l'instant.",
+        "warning": "Les archives ne sont pas protégées par mot de passe : elles contiennent tous les documents, y compris confidentiels. Conservez-les en lieu sûr."
+      },
+      "settings": {
+        "title": "Réglages",
+        "schedule": "Planning",
+        "daily": "Tous les jours à {time}",
+        "contents": "Contenu",
+        "contentsValue": "Base de données + fichiers déposés",
+        "destinations": "Destinations",
+        "bothDestinations": "Serveur + Google Drive",
+        "localOnly": "Serveur uniquement",
+        "password": "Mot de passe",
+        "passwordYes": "Oui",
+        "passwordNo": "Non",
+        "retention": "Conservation",
+        "retentionValue": "Toutes pendant {all} jours, puis 1 par jour pendant {daily} jours, 1 par semaine pendant {weekly} semaines et 1 par mois pendant {monthly} mois.",
+        "note": "Ces réglages se modifient dans backend/.env et config/backup.php (voir docs/SAUVEGARDE.md)."
+      },
+      "history": {
+        "title": "Historique",
+        "empty": "Aucun événement pour l'instant.",
+        "system": "Système"
+      }
     }
   },
   "sidebar": {
@@ -670,7 +944,8 @@
       "comments": "Commentaires",
       "notifications": "Notifications",
       "roles": "Rôles",
-      "permissions": "Autorisations"
+      "permissions": "Autorisations",
+      "backups": "Sauvegardes"
     },
     "groups": {
       "menu": "Menu",
@@ -683,7 +958,8 @@
     "accountSettings": "Paramètres du compte",
     "support": "Assistance",
     "language": "Langue",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "about": "À propos"
   },
   "header": {
     "searchPlaceholder": "Rechercher des documents…",

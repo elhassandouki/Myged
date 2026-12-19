@@ -215,3 +215,54 @@ Deux ajouts, sans suppression : `comments.parent_id` et `tags.user_id` (nom uniq
 
 ### Tests
 `php artisan test --filter=GedApiTest` : 16 tests (6 nouveaux). Guide utilisateur : `docs/Guide parcours utilisateur ESEFA GED.pdf`.
+
+## Mise à jour du 17 décembre 2026
+
+| Demande | Ce qui change |
+| --- | --- |
+| Dates | Tous les champs de date ouvrent un calendrier (jour, mois en liste, année) : composant `features/ged/components/date-picker.tsx` (flatpickr, déjà fourni par le template). Une date de fin vaut jusqu'à la fin du jour choisi. |
+| « Enregistrer » ne marchait pas (modifier un partage) | Le contrôle « document ou dossier, utilisateur ou service » tournait aussi en modification sur des champs masqués : il ne s'applique plus qu'à la création. |
+| Choix du document (liens publics, favoris, commentaires, versions) | Champ de recherche au fil de la saisie (référence ou titre) au lieu d'une liste déroulante. |
+| Étiquettes | Page Étiquettes rétablie (menu Administration) : elle gère les étiquettes globales. Une étiquette créée depuis le formulaire d'un document reste personnelle, même pour l'administrateur. |
+| Niveau d'un partage | Liste Lecture / Téléchargement / Modification à côté de chaque nom dans « Partages internes » : plus besoin de supprimer puis recréer. |
+| Partage multiple | Plusieurs personnes et services en une fois (un partage par destinataire). |
+| Dossiers dans storage | Chaque dossier existe dans `storage/app/private/GED/<dossier>/<sous-dossier>` ; les fichiers y sont rangés sous « REF - vN - nom.ext ». Renommer ou déplacer un dossier, ou changer un document de dossier, déplace les fichiers. Service `app/Support/FolderStorage.php`. Pour ranger les fichiers déjà déposés : `php artisan ged:storage-sync`. |
+| Menu du profil | « Paramètres du compte » retiré ; « Assistance » ouvre `/help` (guides, FAQ, rôles) ; « À propos » ouvre `/about` (coordonnées de démonstration à remplacer dans `features/ged/help/help-content.ts`). |
+
+Tests : `php artisan test --filter=GedApiTest` → 17 tests.
+
+## Mise à jour du 19 décembre 2026 — nouveau tableau de bord
+
+| Demande | Ce qui change |
+| --- | --- |
+| Période et comparaison | Sélecteur « Aujourd'hui / Cette semaine / Ce mois-ci / Cette année ». Chaque période est comparée à la précédente (hier, semaine dernière, mois dernier, année dernière), avec les dates écrites sous le titre et dans la légende de la courbe. Les évolutions des indicateurs comparent la même durée écoulée (ex. lundi → samedi 15 h des deux semaines). |
+| Indicateurs | Documents accessibles, Dépôts, **Espace de stockage** (à la place de Téléchargements), Demandes en attente. |
+| Téléchargements | Widget dédié : total de la période et évolution, nombre d'utilisateurs et moyenne par utilisateur, barres par heure / jour / mois, les 3 documents les plus téléchargés. |
+| Nouveaux widgets | Activité des dépôts (courbe comparée), Jours les plus actifs, Documents bien classés (jauge, objectif `MYGED_CLASSIFICATION_TARGET`, 80 % par défaut), Documents les plus consultés. Confidentialité, Statut, Accès rapides, Documents récents et Activité récente sont redessinés. |
+| Fluidité | Changement de période : la courbe, les barres, la jauge et les chiffres passent en douceur à leurs nouvelles valeurs (désactivé si « réduire les animations » est activé dans le système). |
+| Personnalisation | Bouton « Personnaliser » (ou crayon au survol d'un widget) : glisser-déposer des widgets (souris, doigt ou clavier : poignée puis flèches), largeur 1/4 à pleine largeur, croix pour retirer, « Ajouter un widget » en bas (seuls les widgets absents sont proposés), Annuler / Réinitialiser / Enregistrer. Les lignes restent toujours complètes : les widgets d'une ligne incomplète sont élargis. La disposition est enregistrée par utilisateur dans le navigateur (`localStorage`), sans modifier la base. |
+| Export | « Exporter » → Données (CSV, s'ouvre dans Excel) ou Imprimer / PDF (seul le tableau de bord est imprimé). |
+| Corbeille | `/documents?trash=1` ouvre directement la corbeille (lien de l'accès rapide). |
+
+API : `GET /api/dashboard?period=day|week|month|year` (semaine par défaut). Les champs existants sont conservés ; s'ajoutent `period`, `kpis`, `uploads_series`, `downloads_series`, `top_downloads`, `top_documents`, `weekday_activity`, `classification`. Les statistiques d'activité viennent du journal (`document.viewed`, `document.previewed`, `document.downloaded`) et ne portent que sur les documents visibles par l'utilisateur.
+
+Fichiers frontend : `features/ged/dashboard/` (`index.tsx`, `widgets.tsx`, `charts.tsx`, `dashboard-grid.tsx`, `layout.ts`, `period.ts`, `export.ts`, `dashboard.css`). Aucune dépendance npm ajoutée, aucune modification de la base.
+
+Tests : `php artisan test --filter=GedApiTest` → 18 tests.
+
+## Mise à jour du 19 décembre 2026 — sauvegardes
+
+| Élément | Ce qui change |
+| --- | --- |
+| Sauvegarde | spatie/laravel-backup : chaque jour à 22 h (`MYGED_BACKUP_TIME`), archive zip de la base (mysqldump) et des fichiers (`storage/app/private` et `public`), sans mot de passe. |
+| Destinations | Serveur (`storage/app/backups`) et Google Drive (adaptateur `jeffersongoncalves/flysystem-google-drive`, actif dès que `GOOGLE_DRIVE_CLIENT_ID`, `_SECRET` et `_REFRESH_TOKEN` sont renseignés). Si Drive échoue, la copie locale est gardée. |
+| Conservation | 7 jours complets, puis 1/jour 16 jours, 1/semaine 8 semaines, 1/mois 4 mois, 1/an 2 ans ; 5 Go max par destination. |
+| Page Administration › Sauvegardes | Administrateur uniquement : état de chaque destination, archives téléchargeables, « Sauvegarder maintenant » (démarré dans la minute par le planificateur), historique, aide pour relier Google Drive. |
+| Alertes | Échec, sauvegarde trop ancienne ou nettoyage échoué → journal d'activité (`backup.*`) et notification aux administrateurs. Contrôle chaque matin à 8 h. |
+| Code | `config/backup.php`, `app/Providers/GedBackupServiceProvider.php`, `app/Console/Commands/RunGedBackup.php` (`php artisan myged:backup`), `app/Support/BackupState.php`, `app/Support/BackupOverview.php`, `app/Http/Controllers/Api/BackupController.php`, `app/Notifications/BackupProblem.php`, planification dans `routes/console.php` ; front `features/ged/backups/backups-page.tsx`. Aucune table ajoutée. |
+
+API : `GET /api/backups`, `POST /api/backups/run`, `GET /api/backups/download?disk=&path=` (administrateur).
+
+À faire une fois : `composer require spatie/laravel-backup jeffersongoncalves/flysystem-google-drive`, activer `extension=zip`, renseigner `DB_DUMP_BINARY_PATH` si besoin, créer la tâche planifiée « php artisan schedule:run » chaque minute, puis relier Google Drive. Guide complet : `docs/SAUVEGARDE.md`.
+
+Tests : `php artisan test --filter=GedApiTest` → 19 tests (le test des sauvegardes demande les paquets installés).

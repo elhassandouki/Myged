@@ -55,6 +55,10 @@ export interface FieldDefinition {
   editOnly?: boolean;
   /** Clé de traduction (ged.hints.*) affichée sous le champ. */
   hint?: string;
+  /** Date : interdit les jours passés (dates d'expiration). */
+  future?: boolean;
+  /** documentSearch : « visible » = documents accessibles (défaut : demande d'accès). */
+  source?: "visible" | "request";
 }
 
 export type ColumnFormat =
@@ -249,7 +253,12 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
   documentVersions: {
     key: "documentVersions",
     fields: [
-      ref("document_id", "documents", true),
+      {
+        key: "document_id",
+        kind: "documentSearch",
+        source: "visible",
+        required: true,
+      },
       { key: "file", kind: "file", required: true },
       { key: "change_note", kind: "textarea" },
     ],
@@ -276,14 +285,20 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
   shares: {
     key: "shares",
     fields: [
-      ref("document_id", "documents", false, { createOnly: true }),
+      {
+        key: "document_id",
+        kind: "documentSearch",
+        source: "visible",
+        required: false,
+        createOnly: true,
+      },
       ref("folder_id", "folders", false, { createOnly: true }),
       ref("user_id", "users", false, { createOnly: true }),
       ref("department_id", "departments", false, { createOnly: true }),
       select("access_level", ["view", "download", "edit"], true, "view", {
         hint: "accessLevel",
       }),
-      { key: "expires_at", kind: "datetime-local", hint: "shareExpiry" },
+      { key: "expires_at", kind: "date", hint: "shareExpiry", future: true },
     ],
     columns: [
       "document_id",
@@ -318,10 +333,16 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
   shareLinks: {
     key: "shareLinks",
     fields: [
-      ref("document_id", "documents", true, { createOnly: true }),
+      {
+        key: "document_id",
+        kind: "documentSearch",
+        source: "visible",
+        required: true,
+        createOnly: true,
+      },
       select("access_level", ["view", "download"], true, "download"),
       { key: "password", kind: "password", hint: "linkPassword" },
-      { key: "expires_at", kind: "datetime-local" },
+      { key: "expires_at", kind: "date", hint: "linkExpiry", future: true },
       { key: "max_downloads", kind: "number", min: 1 },
       {
         key: "is_active",
@@ -391,7 +412,14 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
   },
   favorites: {
     key: "favorites",
-    fields: [ref("document_id", "documents", true)],
+    fields: [
+      {
+        key: "document_id",
+        kind: "documentSearch",
+        source: "visible",
+        required: true,
+      },
+    ],
     columns: ["document_id", "created_at"],
     display: {
       document_id: { relation: "documents", nested: "document" },
@@ -402,7 +430,13 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
   comments: {
     key: "comments",
     fields: [
-      ref("document_id", "documents", true, { createOnly: true }),
+      {
+        key: "document_id",
+        kind: "documentSearch",
+        source: "visible",
+        required: true,
+        createOnly: true,
+      },
       { key: "body", kind: "textarea", required: true },
     ],
     columns: ["document_id", "user_id", "body", "created_at"],

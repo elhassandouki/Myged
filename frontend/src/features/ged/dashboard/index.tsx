@@ -1,49 +1,104 @@
 /**
  * Tableau de bord GED (remplace le tableau de bord e-commerce du template sur « / »).
- * Données : GET /api/dashboard (statistiques filtrées selon les droits de l'utilisateur).
- * Réutilise la carte d'indicateur (MetricCard) et ApexCharts du template.
+ * Données : GET /api/dashboard?period=day|week|month|year (statistiques filtrées
+ * selon les droits de l'utilisateur, comparées à la période précédente).
+ *
+ * Personnalisation : bouton « Personnaliser » → on déplace les widgets par
+ * glisser-déposer, on change leur largeur, on les retire (croix) ou on en
+ * ajoute (seuls les widgets absents sont proposés). La disposition est
+ * enregistrée pour chaque utilisateur sur ce navigateur (layout.ts).
  */
 import { PageMeta } from "@/components/shared/page-meta";
-import { useTheme } from "@/contexts";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown";
 import { useAuth } from "@/features/auth/use-auth";
-import type { DashboardData } from "@/features/ged/api/types";
-import {
-  AlertMessage,
-  EmptyState,
-  SectionCard,
-  ValueBadge,
-} from "@/features/ged/components/ged-ui";
-import { formatBytes, formatDateTime } from "@/features/ged/utils/format";
+import type { DashboardData, DashboardPeriod } from "@/features/ged/api/types";
+import { AlertMessage, EmptyState } from "@/features/ged/components/ged-ui";
 import { useLocale, useTranslations } from "@/i18n";
-import {
-  ClockIcon,
-  DatabaseIcon,
-  FileIcon,
-  FolderIcon,
-  ShareIcon,
-  StarIcon,
-} from "@/icons";
-import MetricCard from "@/pages/main/dashboard/ecommerce/components/metrics/metric-card";
 import { api, errorMessage } from "@/services/api-client";
-import type { ApexOptions } from "apexcharts";
-import { useEffect, useState } from "react";
-import ReactApexChart from "react-apexcharts";
-import { Link } from "react-router";
+import { cn } from "@/utils";
+import { useEffect, useRef, useState } from "react";
+import DashboardGrid, { type DragHandleProps } from "./dashboard-grid";
+import "./dashboard.css";
+import { exportDashboardCsv } from "./export";
+import {
+  DEFAULT_LAYOUT,
+  WIDGETS,
+  loadLayout,
+  saveLayout,
+  sizeLabel,
+  unusedWidgets,
+  type WidgetId,
+  type WidgetPlacement,
+} from "./layout";
+import { PERIODS, rangeLabel } from "./period";
+import {
+  WIDGET_ICONS,
+  renderWidgetContent,
+  type WidgetContext,
+} from "./widgets";
+
+const PERIOD_KEY = "myged.dashboard.period";
+
+function initialPeriod(): DashboardPeriod {
+  try {
+    const value = window.localStorage.getItem(PERIOD_KEY);
+    if (value && (PERIODS as string[]).includes(value)) {
+      return value as DashboardPeriod;
+    }
+  } catch {
+    // stockage indisponible
+  }
+  return "week";
+}
 
 export default function GedDashboardPage() {
   const t = useTranslations("ged.dashboard");
   const tGed = useTranslations("ged");
   const locale = useLocale();
-  const { theme } = useTheme();
   const { user } = useAuth();
+
+  const [period, setPeriod] = useState<DashboardPeriod>(initialPeriod);
   const [data, setData] = useState<DashboardData | null>(null);
+  const [loadedPeriod, setLoadedPeriod] = useState<DashboardPeriod | null>(
+    null,
+  );
   const [error, setError] = useState("");
+
+  const [layout, setLayout] = useState<WidgetPlacement[]>(() =>
+    loadLayout(user?.id),
+  );
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<WidgetPlacement[]>(layout);
+  const [entering, setEntering] = useState<Set<WidgetId>>(new Set());
+  const [leaving, setLeaving] = useState<WidgetId | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [picked, setPicked] = useState<Set<WidgetId>>(new Set());
+  const [live, setLive] = useState("");
+  const addButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let active = true;
-    api<DashboardData>("/dashboard")
+    api<DashboardData>(`/dashboard?period=${period}`)
       .then((result) => {
-        if (active) setData(result);
+        if (!active) return;
+        setData(result);
+        setLoadedPeriod(period);
+        setError("");
       })
       .catch((err: unknown) => {
         if (active) setError(errorMessage(err));
@@ -51,324 +106,468 @@ export default function GedDashboardPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [period]);
 
-  const axisColor = theme === "dark" ? "#94A3B8" : "#364153";
-  const months = data?.monthly_uploads ?? [];
-  const barOptions: ApexOptions = {
-    colors: ["#465FFF"],
-    chart: {
-      fontFamily: "Outfit, sans-serif",
-      type: "bar",
-      toolbar: { show: false },
-    },
-    plotOptions: {
-      bar: {
-        columnWidth: "40%",
-        borderRadius: 6,
-        borderRadiusApplication: "end",
-      },
-    },
-    dataLabels: { enabled: false },
-    xaxis: {
-      categories: months.map((item) =>
-        new Date(`${item.month}-01T00:00:00`).toLocaleDateString(locale, {
-          month: "short",
-        }),
+  const changePeriod = (next: DashboardPeriod) => {
+    setPeriod(next);
+    try {
+      window.localStorage.setItem(PERIOD_KEY, next);
+    } catch {
+      // stockage indisponible
+    }
+  };
+
+  const shownLayout = editing ? draft : layout;
+  const widgetName = (id: WidgetId) => t(`widgets.${id}.title`);
+  const available = unusedWidgets(draft);
+
+  // ------------------------------------------------------------ personnalisation
+  const startEditing = () => {
+    setDraft(layout);
+    setEntering(new Set());
+    setEditing(true);
+  };
+  const cancelEditing = () => {
+    setDraft(layout);
+    setEditing(false);
+    setLive(t("edit.cancelled"));
+  };
+  const saveEditing = () => {
+    setLayout(draft);
+    saveLayout(user?.id, draft);
+    setEditing(false);
+    setLive(t("edit.saved"));
+  };
+  const resetDraft = () => {
+    setEntering(
+      new Set(
+        DEFAULT_LAYOUT.map((item) => item.id).filter(
+          (id) => !draft.some((w) => w.id === id),
+        ),
       ),
-      axisBorder: { show: false },
-      axisTicks: { show: false },
-      labels: { style: { colors: axisColor } },
-    },
-    yaxis: {
-      labels: {
-        style: { colors: [axisColor] },
-        formatter: (value: number) => String(Math.round(value)),
+    );
+    setDraft(DEFAULT_LAYOUT);
+    setLive(t("edit.resetDone"));
+  };
+  const resizeWidget = (id: WidgetId, size: number) => {
+    setDraft((current) =>
+      current.map((item) => (item.id === id ? { ...item, size } : item)),
+    );
+  };
+  const removeWidget = (id: WidgetId) => {
+    setLeaving(id);
+    const reduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    window.setTimeout(
+      () => {
+        setDraft((current) => current.filter((item) => item.id !== id));
+        setLeaving(null);
+        setLive(t("edit.removed", { name: widgetName(id) }));
       },
-    },
-    grid: { borderColor: theme === "dark" ? "#1E2640" : "#F3F4F6" },
-    tooltip: { theme: theme === "dark" ? "dark" : "light" },
+      reduced ? 0 : 180,
+    );
+  };
+  const addWidgets = () => {
+    const ids = available.filter((id) => picked.has(id));
+    if (!ids.length) return;
+    setEntering(new Set(ids));
+    setDraft((current) => [
+      ...current,
+      ...ids.map((id) => ({ id, size: WIDGETS[id].defaultSize })),
+    ]);
+    setPicked(new Set());
+    setPickerOpen(false);
+    setLive(t("edit.added", { count: ids.length }));
+    window.setTimeout(
+      () =>
+        addButtonRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "end",
+        }),
+      60,
+    );
+  };
+  const announce = (kind: string, item: WidgetPlacement, index: number) => {
+    setLive(
+      t(kind === "dropped" ? "edit.dropped" : "edit.moved", {
+        name: widgetName(item.id),
+        position: index + 1,
+        total: draft.length,
+      }),
+    );
   };
 
-  const byConfidentiality = (data?.counts.by_confidentiality ?? {}) as Record<
-    string,
-    number
-  >;
-  const confidentialityKeys = ["public", "internal", "confidential"].filter(
-    (key) => Number(byConfidentiality[key] ?? 0) > 0,
-  );
-  const donutOptions: ApexOptions = {
-    chart: { fontFamily: "Outfit, sans-serif", type: "donut" },
-    labels: confidentialityKeys.map((key) =>
-      tGed(`values.confidentiality.${key}`),
-    ),
-    colors: confidentialityKeys.map(
-      (key) =>
-        ({ public: "#0BA5EC", internal: "#465FFF", confidential: "#F04438" })[
-          key
-        ] ?? "#94A3B8",
-    ),
-    legend: { position: "bottom", labels: { colors: axisColor } },
-    dataLabels: { enabled: false },
-    stroke: { show: false },
+  // ------------------------------------------------------------ rendu
+  const ctx: WidgetContext | null = data
+    ? { data, period: loadedPeriod ?? period, locale, t, tGed }
+    : null;
+  const refreshing = data !== null && loadedPeriod !== period;
+  const subtitle = data
+    ? t("subtitle", {
+        current: t(`periods.${data.period.key}`),
+        currentRange: rangeLabel(
+          data.period.key,
+          data.period.current.start,
+          data.period.current.end,
+          locale,
+        ),
+        previous: t(`previousPeriods.${data.period.key}`),
+        previousRange: rangeLabel(
+          data.period.key,
+          data.period.previous.start,
+          data.period.previous.end,
+          locale,
+        ),
+      })
+    : t("description");
+
+  const renderWidget = (
+    item: WidgetPlacement,
+    handle: DragHandleProps,
+    dragging: boolean,
+  ) => {
+    if (!ctx) return null;
+    const content = renderWidgetContent(item.id, ctx);
+    if (!editing) {
+      return (
+        <div className="group/widget relative flex flex-1 flex-col [&>*]:flex-1">
+          {content}
+          <button
+            type="button"
+            onClick={startEditing}
+            aria-label={t("edit.open")}
+            title={t("edit.open")}
+            className="ged-no-print absolute end-2 top-2 flex size-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 opacity-0 shadow-theme-xs transition group-hover/widget:opacity-100 hover:text-brand-600 focus-visible:opacity-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 [&_svg]:size-4"
+          >
+            {WIDGET_ICONS.pen}
+          </button>
+        </div>
+      );
+    }
+    const definition = WIDGETS[item.id];
+    return (
+      <div
+        className={cn(
+          "flex flex-1 flex-col gap-3 rounded-2xl border-[1.5px] border-dashed bg-white/60 p-2.5 transition-colors dark:bg-white/[0.02]",
+          dragging
+            ? "border-brand-500 bg-white dark:bg-gray-900"
+            : "border-gray-300 dark:border-gray-700",
+        )}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-drag-handle
+            onKeyDown={handle.onKeyDown}
+            aria-label={t("edit.move", { name: widgetName(item.id) })}
+            aria-describedby="ged-dashboard-drag-help"
+            className="flex size-9 shrink-0 cursor-grab items-center justify-center rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 focus-visible:ring-3 focus-visible:ring-brand-500/30 dark:bg-white/5 dark:text-gray-300 [&_svg]:size-5"
+          >
+            {WIDGET_ICONS.grip}
+          </button>
+          <span className="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold text-gray-800 dark:text-white/90">
+            <span className="shrink-0 text-brand-500 [&_svg]:size-4">
+              {WIDGET_ICONS[item.id]}
+            </span>
+            <span className="truncate">{widgetName(item.id)}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => removeWidget(item.id)}
+            aria-label={t("edit.remove", { name: widgetName(item.id) })}
+            title={t("edit.remove", { name: widgetName(item.id) })}
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 [&_svg]:size-4"
+          >
+            {WIDGET_ICONS.x}
+          </button>
+          {definition.sizes.length > 1 && (
+            <div className="flex w-full items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+              {t("edit.width")}
+              <div
+                role="group"
+                aria-label={t("edit.widthOf", { name: widgetName(item.id) })}
+                className="inline-flex gap-0.5 rounded-lg bg-gray-100 p-0.5 dark:bg-white/5"
+              >
+                {definition.sizes.map((size) => {
+                  const active = item.size === size;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => resizeWidget(item.id, size)}
+                      className={cn(
+                        "h-7 min-w-10 rounded-md px-2 text-xs font-semibold transition",
+                        active
+                          ? "bg-white text-gray-800 shadow-theme-xs dark:bg-gray-800 dark:text-white"
+                          : "text-gray-600 hover:text-gray-800 dark:text-gray-400",
+                      )}
+                    >
+                      {size === 12 ? t("edit.full") : sizeLabel(size)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+        <div
+          className="ged-widget-preview flex flex-1 flex-col opacity-80 [&>*]:flex-1"
+          inert
+        >
+          {content}
+        </div>
+      </div>
+    );
   };
 
-  const byStatus = (data?.counts.by_status ?? {}) as Record<string, number>;
+  const segmentClass = (active: boolean) =>
+    cn(
+      "h-9 rounded-lg px-2 text-xs font-semibold whitespace-nowrap transition sm:px-3.5 sm:text-sm",
+      active
+        ? "bg-white text-gray-800 shadow-theme-xs dark:bg-gray-800 dark:text-white"
+        : "text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white",
+    );
 
   return (
     <>
       <PageMeta title={t("title")} description={t("description")} />
-      <div className="mb-6">
-        <h2 className="text-xl font-semibold text-gray-800 dark:text-white/90">
-          {t("welcome", { name: user?.name ?? "" })}
-        </h2>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          {t("description")}
+      <div className="ged-dashboard-print flex flex-col gap-5">
+        <header className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-bold tracking-tight text-gray-800 dark:text-white/90">
+              {editing ? t("edit.title") : t("title")}
+            </h1>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              {editing ? t("edit.subtitle") : subtitle}
+            </p>
+            {!editing && (
+              <div
+                role="group"
+                aria-label={t("periodLabel")}
+                className="ged-no-print mt-3 grid w-full grid-cols-4 gap-0.5 rounded-xl bg-gray-100 p-1 sm:inline-flex sm:w-auto dark:bg-white/5"
+              >
+                {PERIODS.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={period === key}
+                    onClick={() => changePeriod(key)}
+                    className={segmentClass(period === key)}
+                  >
+                    {t(`periods.${key}`)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {editing ? (
+            <div className="ged-no-print flex shrink-0 flex-wrap items-center gap-2">
+              <Button variant="ghost" type="button" onClick={resetDraft}>
+                {t("edit.reset")}
+              </Button>
+              <Button variant="outline" type="button" onClick={cancelEditing}>
+                {t("edit.cancel")}
+              </Button>
+              <Button type="button" onClick={saveEditing}>
+                <span className="[&_svg]:size-4">{WIDGET_ICONS.check}</span>
+                {t("edit.save")}
+              </Button>
+            </div>
+          ) : (
+            <div className="ged-no-print flex shrink-0 flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                type="button"
+                onClick={startEditing}
+                disabled={!data}
+              >
+                <span className="[&_svg]:size-4">{WIDGET_ICONS.pen}</span>
+                {t("customize")}
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button type="button" disabled={!data}>
+                      <span className="[&_svg]:size-4">
+                        {WIDGET_ICONS.download}
+                      </span>
+                      {t("export")}
+                    </Button>
+                  }
+                />
+                <DropdownMenuContent align="end" className="min-w-56">
+                  <DropdownMenuItem
+                    onClick={() =>
+                      data &&
+                      exportDashboardCsv(data, shownLayout, { t, tGed, locale })
+                    }
+                  >
+                    {WIDGET_ICONS.table}
+                    {t("exportCsv")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => window.print()}>
+                    {WIDGET_ICONS.printer}
+                    {t("exportPdf")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
+        </header>
+
+        {editing && (
+          <div className="ged-no-print flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
+            <span className="mt-0.5 shrink-0 [&_svg]:size-4">
+              {WIDGET_ICONS.pen}
+            </span>
+            <p id="ged-dashboard-drag-help">{t("edit.hint")}</p>
+          </div>
+        )}
+
+        <AlertMessage>{error}</AlertMessage>
+
+        {!data && !error ? (
+          <EmptyState>{tGed("loading")}</EmptyState>
+        ) : data ? (
+          <div
+            className={cn(
+              "transition-opacity duration-300",
+              refreshing && "opacity-70",
+            )}
+            aria-busy={refreshing}
+          >
+            {shownLayout.length === 0 && !editing ? (
+              <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-gray-300 p-10 text-center dark:border-gray-700">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {t("edit.emptyDashboard")}
+                </p>
+                <Button type="button" onClick={startEditing}>
+                  {t("customize")}
+                </Button>
+              </div>
+            ) : (
+              <DashboardGrid
+                layout={shownLayout}
+                editing={editing}
+                onReorder={setDraft}
+                renderWidget={renderWidget}
+                enteringIds={entering}
+                leavingId={leaving}
+                announce={announce}
+              />
+            )}
+
+            {editing && (
+              <button
+                ref={addButtonRef}
+                type="button"
+                onClick={() => {
+                  setPicked(new Set());
+                  setPickerOpen(true);
+                }}
+                disabled={available.length === 0}
+                className="mt-5 flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gray-300 bg-white px-4 py-8 text-gray-600 transition hover:border-brand-400 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-white/[0.02] dark:text-gray-300"
+              >
+                <span className="flex size-10 items-center justify-center rounded-full bg-brand-50 text-brand-500 dark:bg-brand-500/10 [&_svg]:size-5">
+                  {WIDGET_ICONS.plus}
+                </span>
+                <span className="text-base font-semibold">{t("edit.add")}</span>
+                <span className="text-xs text-gray-500 dark:text-gray-400">
+                  {t("edit.addAvailable", {
+                    count: available.length,
+                    names: available.map(widgetName).join(", "),
+                  })}
+                </span>
+              </button>
+            )}
+          </div>
+        ) : null}
+
+        <p aria-live="polite" className="sr-only">
+          {live}
         </p>
       </div>
-      <AlertMessage>{error}</AlertMessage>
 
-      {!data && !error ? (
-        <EmptyState>{tGed("loading")}</EmptyState>
-      ) : data ? (
-        <div className="grid grid-cols-12 gap-4 md:gap-6">
-          <div className="col-span-12 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
-            <MetricCard
-              icon={<FileIcon />}
-              title={t("documents")}
-              value={data.counts.documents}
-            />
-            <MetricCard
-              icon={<ShareIcon />}
-              title={t("sharedWithMe")}
-              value={data.counts.shared_with_me}
-            />
-            <MetricCard
-              icon={<ClockIcon />}
-              title={t("pendingRequests")}
-              value={data.counts.pending_access_requests}
-            />
-            <MetricCard
-              icon={<DatabaseIcon />}
-              title={t("storage")}
-              value={formatBytes(data.storage_bytes)}
-            />
-          </div>
-
-          <div className="col-span-12 xl:col-span-8">
-            <SectionCard
-              title={t("monthlyUploads")}
-              description={t("monthlyUploadsDescription")}
-            >
-              <div className="px-3 pt-3 pb-1">
-                <ReactApexChart
-                  options={barOptions}
-                  series={[
-                    {
-                      name: t("documents"),
-                      data: months.map((item) => item.total),
-                    },
-                  ]}
-                  type="bar"
-                  height={260}
-                />
-              </div>
-            </SectionCard>
-          </div>
-
-          <div className="col-span-12 xl:col-span-4">
-            <SectionCard title={t("byConfidentiality")}>
-              <div className="p-4">
-                {confidentialityKeys.length ? (
-                  <ReactApexChart
-                    options={donutOptions}
-                    series={confidentialityKeys.map((key) =>
-                      Number(byConfidentiality[key] ?? 0),
-                    )}
-                    type="donut"
-                    height={250}
-                  />
-                ) : (
-                  <EmptyState>{tGed("empty")}</EmptyState>
-                )}
-                <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  {(["draft", "active", "archived"] as const).map((status) => (
-                    <div
-                      key={status}
-                      className="rounded-xl bg-gray-50 p-3 dark:bg-white/[0.03]"
+      <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+        <DialogContent>
+          <DialogHeader className="pe-10">
+            <DialogTitle>{t("edit.pickerTitle")}</DialogTitle>
+            <DialogDescription>{t("edit.pickerDescription")}</DialogDescription>
+          </DialogHeader>
+          {available.length ? (
+            <ul className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto">
+              {available.map((id) => {
+                const checked = picked.has(id);
+                return (
+                  <li key={id}>
+                    <label
+                      className={cn(
+                        "flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition",
+                        checked
+                          ? "border-brand-500 bg-brand-50/60 dark:bg-brand-500/10"
+                          : "border-gray-200 hover:border-gray-300 dark:border-gray-800",
+                      )}
                     >
-                      <p className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                        {Number(byStatus[status] ?? 0)}
-                      </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {tGed(`values.status.${status}`)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </SectionCard>
-          </div>
-
-          <div className="col-span-12 grid grid-cols-2 gap-4 md:gap-6 xl:grid-cols-4">
-            {[
-              {
-                to: "/documents",
-                icon: <FileIcon className="size-5" />,
-                label: t("myDocuments"),
-                value: data.counts.my_documents,
-              },
-              {
-                to: "/folders",
-                icon: <FolderIcon className="size-5" />,
-                label: t("folders"),
-                value: data.counts.folders,
-              },
-              {
-                to: "/favorites",
-                icon: <StarIcon className="size-5" />,
-                label: t("favorites"),
-                value: data.counts.favorites,
-              },
-              {
-                to: "/notifications",
-                icon: <ClockIcon className="size-5" />,
-                label: t("unreadNotifications"),
-                value: data.counts.unread_notifications,
-              },
-            ].map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-brand-300 dark:border-gray-800 dark:bg-white/[0.03]"
-              >
-                <span className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/10">
-                  {item.icon}
-                </span>
-                <span>
-                  <span className="block text-lg font-semibold text-gray-800 dark:text-white/90">
-                    {item.value}
-                  </span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">
-                    {item.label}
-                  </span>
-                </span>
-              </Link>
-            ))}
-          </div>
-
-          <div className="col-span-12 xl:col-span-7">
-            <SectionCard
-              title={t("recentDocuments")}
-              actions={
-                <Link
-                  to="/documents"
-                  className="text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
-                >
-                  {t("seeAll")}
-                </Link>
-              }
-            >
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-100 dark:divide-gray-800">
-                  <thead className="bg-gray-50 dark:bg-gray-900/40">
-                    <tr>
-                      {[
-                        "reference",
-                        "title",
-                        "status",
-                        "confidentiality",
-                        "updated_at",
-                      ].map((column) => (
-                        <th
-                          key={column}
-                          className="px-5 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                        >
-                          {tGed(`fields.${column}`)}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                    {data.recent_documents.map((document) => (
-                      <tr key={document.id}>
-                        <td className="px-5 py-3 text-sm text-gray-500 dark:text-gray-400">
-                          {document.reference}
-                        </td>
-                        <td className="px-5 py-3 text-sm">
-                          <Link
-                            to={`/documents/${document.id}`}
-                            className="font-medium text-gray-800 hover:text-brand-600 dark:text-white/90"
-                          >
-                            {document.title}
-                          </Link>
-                        </td>
-                        <td className="px-5 py-3">
-                          <ValueBadge field="status" value={document.status} />
-                        </td>
-                        <td className="px-5 py-3">
-                          <ValueBadge
-                            field="confidentiality"
-                            value={document.confidentiality}
-                          />
-                        </td>
-                        <td className="px-5 py-3 text-sm text-gray-500 dark:text-gray-400">
-                          {formatDateTime(document.updated_at)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {data.recent_documents.length === 0 && (
-                  <EmptyState>{tGed("empty")}</EmptyState>
-                )}
-              </div>
-            </SectionCard>
-          </div>
-
-          <div className="col-span-12 xl:col-span-5">
-            <SectionCard
-              title={t("recentActivity")}
-              actions={
-                <Link
-                  to="/activity"
-                  className="text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
-                >
-                  {t("seeAll")}
-                </Link>
-              }
-            >
-              <ul className="divide-y divide-gray-100 dark:divide-gray-800">
-                {data.recent_activity.map((log) => (
-                  <li
-                    key={log.id}
-                    className="flex items-start justify-between gap-3 px-5 py-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-gray-800 dark:text-white/90">
-                        {tGed(
-                          `activityActions.${log.action.replace(/\./g, "_")}`,
-                          { defaultValue: log.action },
-                        )}
-                      </p>
-                      <p className="truncate text-xs text-gray-500 dark:text-gray-400">
-                        {log.user?.name ?? t("system")}
-                        {log.description ? ` · ${log.description}` : ""}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-xs text-gray-400">
-                      {formatDateTime(log.created_at)}
-                    </span>
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/10 [&_svg]:size-5">
+                        {WIDGET_ICONS[id]}
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col gap-1">
+                        <span className="text-sm font-semibold text-gray-800 dark:text-white/90">
+                          {widgetName(id)}
+                        </span>
+                        <span className="text-sm text-gray-600 dark:text-gray-400">
+                          {t(`widgets.${id}.description`)}
+                        </span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                          {t("edit.defaultWidth", {
+                            size:
+                              WIDGETS[id].defaultSize === 12
+                                ? t("edit.full")
+                                : sizeLabel(WIDGETS[id].defaultSize),
+                          })}
+                        </span>
+                      </span>
+                      <Checkbox
+                        checked={checked}
+                        onCheckedChange={(value) =>
+                          setPicked((current) => {
+                            const next = new Set(current);
+                            if (value) next.add(id);
+                            else next.delete(id);
+                            return next;
+                          })
+                        }
+                        aria-label={widgetName(id)}
+                      />
+                    </label>
                   </li>
-                ))}
-                {data.recent_activity.length === 0 && (
-                  <EmptyState>{tGed("empty")}</EmptyState>
-                )}
-              </ul>
-            </SectionCard>
-          </div>
-        </div>
-      ) : null}
+                );
+              })}
+            </ul>
+          ) : (
+            <EmptyState>{t("edit.pickerEmpty")}</EmptyState>
+          )}
+          <DialogFooter className="mx-0 mb-0 p-0 pt-2">
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => setPickerOpen(false)}
+            >
+              {t("edit.cancel")}
+            </Button>
+            <Button
+              type="button"
+              onClick={addWidgets}
+              disabled={picked.size === 0}
+            >
+              {t("edit.addSelected", { count: picked.size })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

@@ -16,11 +16,20 @@ export default function DocumentPicker({
   value,
   onChange,
   invalid,
+  source = "request",
+  initialLabel,
 }: {
   /** id du document choisi ("" = aucun) */
   value: string;
   onChange: (id: string, document: DocumentSuggestion | null) => void;
   invalid?: boolean;
+  /**
+   * « request » : tous les documents (demande d'accès) ;
+   * « visible » : seulement ceux que l'utilisateur peut ouvrir (lien public, favori…).
+   */
+  source?: "request" | "visible";
+  /** Libellé du document déjà choisi (formulaire ouvert en modification) */
+  initialLabel?: string;
 }) {
   const t = useTranslations("ged");
   const listId = useId();
@@ -42,7 +51,7 @@ export default function DocumentPicker({
     const request = ++requestRef.current;
     const timer = window.setTimeout(() => {
       setSearching(true);
-      api<DocumentSuggestion[]>("/access-requests/documents", { query: { q } })
+      searchDocuments(source, q)
         .then((data) => {
           if (request !== requestRef.current) return;
           setResults(data);
@@ -57,7 +66,7 @@ export default function DocumentPicker({
         });
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [query]);
+  }, [query, source]);
 
   const choose = (document: DocumentSuggestion) => {
     setSelected(document);
@@ -87,6 +96,22 @@ export default function DocumentPicker({
       setOpen(false);
     }
   };
+
+  if (!selected && value && initialLabel) {
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-[10px] border border-gray-200 px-4 py-3 text-sm text-gray-800 dark:border-gray-700 dark:text-white/90">
+        <span className="truncate">{initialLabel}</span>
+        <button
+          type="button"
+          onClick={clear}
+          aria-label={t("documentPicker.change")}
+          className="rounded-md p-1 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+        >
+          <XIcon className="size-4" />
+        </button>
+      </div>
+    );
+  }
 
   if (selected && value) {
     return (
@@ -203,10 +228,46 @@ export default function DocumentPicker({
         </ul>
       )}
       <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
-        {t("documentPicker.hint")}
+        {t(
+          source === "visible"
+            ? "documentPicker.hintVisible"
+            : "documentPicker.hint",
+        )}
       </p>
     </div>
   );
+}
+
+interface DocumentRow {
+  id: number;
+  reference: string;
+  title: string;
+  confidentiality: string;
+  owner?: { name: string } | null;
+  access_level?: DocumentSuggestion["access_level"];
+}
+
+/** Recherche selon la source : demande d'accès ou documents accessibles. */
+async function searchDocuments(
+  source: "request" | "visible",
+  q: string,
+): Promise<DocumentSuggestion[]> {
+  if (source === "request")
+    return api<DocumentSuggestion[]>("/access-requests/documents", {
+      query: { q },
+    });
+  const page = await api<{ data: DocumentRow[] }>("/documents", {
+    query: { q, per_page: 10 },
+  });
+  return page.data.map((row) => ({
+    id: row.id,
+    reference: row.reference,
+    title: row.title,
+    confidentiality: row.confidentiality,
+    owner: row.owner?.name ?? null,
+    access_level: null,
+    pending: false,
+  }));
 }
 
 /** Met en gras les lettres tapées dans la référence ou le titre. */

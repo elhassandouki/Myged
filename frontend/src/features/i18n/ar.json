@@ -455,7 +455,7 @@
       "description": "نظرة عامة على الوثائق التي يمكنك الوصول إليها.",
       "welcome": "مرحباً، {name}",
       "documents": "الوثائق المتاحة",
-      "sharedWithMe": "المشاركات المستلمة",
+      "sharedWithMe": "مشاركة معي",
       "pendingRequests": "الطلبات قيد الانتظار",
       "storage": "المساحة المستخدمة",
       "monthlyUploads": "الوثائق المودعة",
@@ -468,7 +468,177 @@
       "recentDocuments": "وثائق حديثة",
       "recentActivity": "النشاط الأخير",
       "seeAll": "عرض الكل",
-      "system": "النظام"
+      "system": "النظام",
+      "subtitle": "{current} ({currentRange}) · مقارنة بـ{previous} ({previousRange})",
+      "periodLabel": "الفترة",
+      "periods": {
+        "day": "اليوم",
+        "week": "هذا الأسبوع",
+        "month": "هذا الشهر",
+        "year": "هذه السنة"
+      },
+      "previousPeriods": {
+        "day": "الأمس",
+        "week": "الأسبوع الماضي",
+        "month": "الشهر الماضي",
+        "year": "السنة الماضية"
+      },
+      "previousNames": {
+        "day": "الأمس",
+        "week": "الأسبوع الماضي",
+        "month": "الشهر الماضي",
+        "year": "السنة الماضية"
+      },
+      "comparePoint": {
+        "day": "أمس في الساعة نفسها",
+        "week": "الأسبوع الماضي في التاريخ نفسه",
+        "month": "الشهر الماضي في التاريخ نفسه",
+        "year": "السنة الماضية في التاريخ نفسه"
+      },
+      "startOf": {
+        "day": "في بداية اليوم",
+        "week": "في بداية الأسبوع",
+        "month": "في بداية الشهر",
+        "year": "في بداية السنة"
+      },
+      "customize": "تخصيص",
+      "export": "تصدير",
+      "exportCsv": "البيانات (CSV)",
+      "exportPdf": "طباعة / PDF",
+      "trash": "سلة المحذوفات",
+      "journal": "السجل",
+      "allDocuments": "كل الوثائق",
+      "document": "الوثيقة",
+      "documentsTotal": "{count, plural, one {وثيقة واحدة} other {# وثيقة}}",
+      "kpi": {
+        "new": "جديد",
+        "startSub": "{value} {when}",
+        "compareSub": "{value} {when}",
+        "received": "{count, plural, =0 {لا طلبات جديدة} other {+ # مستلمة}}",
+        "receivedSub": "{count, plural, =0 {لا طلبات} other {# مستلمة}} {when}"
+      },
+      "uploads": {
+        "subtitle": "الملفات المودعة: وثائق جديدة وإصدارات جديدة",
+        "unit": "{count, plural, one {إيداع} other {إيداعات}}"
+      },
+      "weekday": {
+        "subtitle": "اطلاع وتنزيل وإيداع ومشاركة · آخر {days} يوماً",
+        "aria": "اليوم الأكثر نشاطاً هو {day} بـ{count} عملية",
+        "empty": "لا نشاط خلال الفترة"
+      },
+      "classification": {
+        "subtitle": "بمجلد وفئة ووسم واحد على الأقل",
+        "target": "الهدف: {target}٪",
+        "aria": "{percent}٪ من الوثائق مصنفة جيداً، الهدف {target}٪",
+        "missing": "{count, plural, one {وثيقة واحدة للإكمال} other {# وثيقة للإكمال}}",
+        "reached": "تم بلوغ الهدف"
+      },
+      "top": {
+        "views": "اطلاع",
+        "downloads": "تنزيل",
+        "favorites": "المفضلة",
+        "empty": "لا اطلاع خلال الفترة."
+      },
+      "downloads": {
+        "subtitle": "ملفات نُزّلت على أجهزة المستخدمين",
+        "users": "من طرف {count, plural, one {مستخدم واحد} other {# مستخدمين}} · {average} ملف في المتوسط لكل واحد",
+        "empty": "لا تنزيلات خلال الفترة.",
+        "top": "الأكثر تنزيلاً",
+        "aria": "التنزيلات · {period}"
+      },
+      "csv": {
+        "indicator": "المؤشر",
+        "reference": "المقارنة",
+        "downloadUsers": "مستخدمون قاموا بالتنزيل",
+        "previousDate": "تاريخ المقارنة"
+      },
+      "edit": {
+        "open": "تخصيص لوحة التحكم",
+        "title": "تخصيص لوحة التحكم",
+        "subtitle": "انقل العناصر أو غيّر حجمها أو احذفها أو أضف أخرى ثم احفظ.",
+        "hint": "اسحب العنصر لنقله (بلوحة المفاتيح: المقبض ثم الأسهم)، اختر عرضه، احذفه بعلامة × أو أضف عنصراً في أسفل الصفحة. تبقى الصفوف دائماً مكتملة.",
+        "cancel": "إلغاء",
+        "save": "حفظ",
+        "reset": "إعادة الضبط",
+        "move": "نقل «{name}»",
+        "remove": "حذف «{name}»",
+        "width": "العرض",
+        "widthOf": "عرض «{name}»",
+        "full": "كامل",
+        "add": "إضافة عنصر",
+        "addAvailable": "{count, plural, =0 {كل العناصر معروضة} other {عناصر متاحة (#): {names}}}",
+        "pickerTitle": "إضافة عنصر",
+        "pickerDescription": "تُعرض فقط العناصر غير الموجودة في لوحة التحكم.",
+        "pickerEmpty": "كل العناصر موجودة في لوحة التحكم.",
+        "addSelected": "{count, plural, =0 {إضافة} other {إضافة (#)}}",
+        "defaultWidth": "العرض الافتراضي: {size}",
+        "moved": "«{name}» في الموضع {position} من {total}.",
+        "dropped": "وُضع «{name}» في الموضع {position} من {total}.",
+        "removed": "حُذف «{name}».",
+        "added": "{count, plural, one {تمت إضافة عنصر واحد} other {تمت إضافة # عناصر}}.",
+        "saved": "تم حفظ الترتيب.",
+        "cancelled": "أُلغيت التعديلات.",
+        "resetDone": "استُعيد الترتيب الافتراضي (احفظ للإبقاء عليه).",
+        "emptyDashboard": "لوحة التحكم فارغة."
+      },
+      "widgets": {
+        "kpi-documents": {
+          "title": "الوثائق المتاحة",
+          "description": "عدد الوثائق التي يمكنك الاطلاع عليها وتطوره خلال الفترة."
+        },
+        "kpi-uploads": {
+          "title": "الإيداعات",
+          "description": "الملفات المودعة خلال الفترة مقارنة بالفترة السابقة."
+        },
+        "kpi-storage": {
+          "title": "مساحة التخزين",
+          "description": "المساحة التي تشغلها الملفات وما أضيف خلال الفترة."
+        },
+        "kpi-requests": {
+          "title": "طلبات قيد الانتظار",
+          "description": "طلبات الوصول المطلوب معالجتها والطلبات المستلمة خلال الفترة."
+        },
+        "quick-access": {
+          "title": "وصول سريع",
+          "description": "اختصارات إلى وثائقك ومجلداتك والمفضلة والمشاركات والإشعارات والسلة."
+        },
+        "uploads-chart": {
+          "title": "نشاط الإيداع",
+          "description": "منحنى الإيداعات خلال الفترة مقارنة بالفترة السابقة."
+        },
+        "weekday": {
+          "title": "الأيام الأكثر نشاطاً",
+          "description": "النشاط على الوثائق حسب أيام الأسبوع."
+        },
+        "classification": {
+          "title": "وثائق مصنفة جيداً",
+          "description": "نسبة الوثائق ذات المجلد والفئة والوسم مقارنة بالهدف."
+        },
+        "confidentiality": {
+          "title": "سرية الوثائق",
+          "description": "التوزيع بين عام وداخلي وسري."
+        },
+        "status": {
+          "title": "حالة الوثائق",
+          "description": "التوزيع بين نشطة ومسودات ومؤرشفة."
+        },
+        "top-documents": {
+          "title": "الوثائق الأكثر اطلاعاً",
+          "description": "ترتيب الوثائق الأكثر اطلاعاً وتنزيلاً خلال الفترة."
+        },
+        "recent-activity": {
+          "title": "النشاط الأخير",
+          "description": "آخر عمليات السجل."
+        },
+        "recent-documents": {
+          "title": "وثائق حديثة",
+          "description": "آخر الوثائق المتاحة لك."
+        },
+        "downloads": {
+          "title": "التنزيلات",
+          "description": "الملفات المنزلة خلال الفترة وعدد المستخدمين والأكثر طلباً."
+        }
+      }
     },
     "profile": {
       "title": "ملفي الشخصي",
@@ -536,7 +706,13 @@
       "permission_updated": "تعديل صلاحية",
       "permission_deleted": "حذف صلاحية",
       "profile_updated": "تعديل الملف الشخصي",
-      "profile_password_changed": "تغيير كلمة المرور"
+      "profile_password_changed": "تغيير كلمة المرور",
+      "backup_succeeded": "نسخة احتياطية ناجحة",
+      "backup_failed": "فشل النسخ الاحتياطي",
+      "backup_unhealthy": "نسخة تحتاج إلى مراجعة",
+      "backup_cleanup_failed": "فشل تنظيف النسخ",
+      "backup_requested": "طلب نسخ احتياطي",
+      "backup_downloaded": "تنزيل نسخة احتياطية"
     },
     "actions": "الإجراءات",
     "noExpiry": "غير محدود",
@@ -587,6 +763,98 @@
       "download": "تنزيل",
       "viewOnly": "اطلاع فقط",
       "unavailableTitle": "الوثيقة غير متاحة"
+    },
+    "datePlaceholder": "يوم/شهر/سنة",
+    "clearDate": "مسح التاريخ",
+    "recipients": "المستلمون",
+    "recipientSearch": "ابحث عن شخص أو مصلحة…",
+    "wholeDepartment": "المصلحة بأكملها",
+    "noRecipientMatch": "لا نتائج.",
+    "backups": {
+      "title": "النسخ الاحتياطية",
+      "description": "نسخ احتياطية تلقائية لقاعدة البيانات والملفات على الخادم وعلى Google Drive.",
+      "subtitle": "كل يوم على الساعة {time} · قاعدة البيانات + الملفات · {google, select, yes {نسخة على الخادم وعلى Google Drive} other {نسخة على الخادم (Google Drive غير مربوط بعد)}}",
+      "runNow": "نسخ احتياطي الآن",
+      "inProgress": "النسخ جارٍ…",
+      "seconds": "{count, plural, one {ثانية واحدة} other {# ثانية}}",
+      "minutes": "{count, plural, one {دقيقة واحدة} other {# دقيقة}}",
+      "trigger": {
+        "scheduled": "تلقائي",
+        "manual": "يدوي",
+        "command": "سطر الأوامر"
+      },
+      "banner": {
+        "running": "النسخ جارٍ منذ {time} ({who}). تتحدث الصفحة تلقائياً.",
+        "requested": "طُلب النسخ على الساعة {time} من طرف {who}: سيبدأ خلال دقيقة.",
+        "lateTitle": "لم يبدأ النسخ المطلوب.",
+        "lateText": "لم ينجح البدء الفوري ويبدو أن مُجدول Laravel لا يعمل. على Windows، انقر مرتين مرة واحدة على backend\\scripts\\planificateur-installer.bat؛ على Linux، أضف مهمة cron «php artisan schedule:run»؛ أثناء التطوير، شغّل «php artisan schedule:work».",
+        "never": "لم تُنجز أي نسخة بعد. ستتم الأولى هذا المساء، أو الآن عبر «نسخ احتياطي الآن».",
+        "byUser": "بواسطة {user}",
+        "success": "آخر نسخة ناجحة بتاريخ {when} ({how}، {duration}).",
+        "partial": "نسخة {when} محفوظة جزئياً: فشل على {failed}.",
+        "failed": "فشلت نسخة {when}."
+      },
+      "status": {
+        "ok": "محدّثة",
+        "empty": "لا أرشيف",
+        "too_old": "قديمة جداً",
+        "too_big": "المساحة شبه ممتلئة",
+        "unreachable": "غير متاحة",
+        "not_configured": "غير مربوط"
+      },
+      "statusHelp": {
+        "empty": "لا يوجد أرشيف بعد: ستنشئه النسخة القادمة.",
+        "too_old": "آخر أرشيف عمره أكثر من يوم: تحقق من عمل المُجدول وراجع السجل.",
+        "too_big": "الأرشيفات تتجاوز الحد: ستُحذف الأقدم في التنظيف القادم.",
+        "unreachable": "تعذر الوصول إلى هذه الوجهة. تحقق من الاتصال وبيانات الدخول."
+      },
+      "destination": {
+        "newest": "آخر أرشيف",
+        "count": "الأرشيفات المحفوظة",
+        "used": "المساحة المستعملة"
+      },
+      "google": {
+        "notConfigured": "Google Drive غير مربوط بعد: تُحفظ النسخ على الخادم فقط.",
+        "showHelp": "كيف أربطه؟",
+        "hideHelp": "إخفاء الخطوات",
+        "step1": "في Google Cloud Console، أنشئ مشروعاً وفعّل Google Drive API.",
+        "step2": "اضبط شاشة موافقة OAuth ثم انشرها («In production»): في وضع الاختبار ينتهي الوصول بعد 7 أيام.",
+        "step3": "أنشئ معرّف OAuth من نوع «Web application» مع https://developers.google.com/oauthplayground كعنوان إعادة توجيه.",
+        "step4": "في OAuth Playground، فعّل «Use your own OAuth credentials»، واسمح بـ https://www.googleapis.com/auth/drive ثم انسخ refresh token.",
+        "step5": "في backend/.env، أدخل GOOGLE_DRIVE_CLIENT_ID وGOOGLE_DRIVE_CLIENT_SECRET وGOOGLE_DRIVE_REFRESH_TOKEN.",
+        "step6": "شغّل «php artisan config:clear» ثم «نسخ احتياطي الآن» للتحقق. التفاصيل: docs/SAUVEGARDE.md."
+      },
+      "archives": {
+        "title": "الأرشيفات المتاحة",
+        "date": "التاريخ",
+        "destination": "الوجهة",
+        "size": "الحجم",
+        "download": "تنزيل",
+        "downloadOne": "تنزيل {name} ({where})",
+        "empty": "لا يوجد أرشيف بعد.",
+        "warning": "الأرشيفات غير محمية بكلمة مرور: تحتوي على كل الوثائق بما فيها السرية. احفظها في مكان آمن."
+      },
+      "settings": {
+        "title": "الإعدادات",
+        "schedule": "الجدولة",
+        "daily": "كل يوم على الساعة {time}",
+        "contents": "المحتوى",
+        "contentsValue": "قاعدة البيانات + الملفات المودعة",
+        "destinations": "الوجهات",
+        "bothDestinations": "الخادم + Google Drive",
+        "localOnly": "الخادم فقط",
+        "password": "كلمة المرور",
+        "passwordYes": "نعم",
+        "passwordNo": "لا",
+        "retention": "مدة الحفظ",
+        "retentionValue": "الكل لمدة {all} أيام، ثم واحدة يومياً لمدة {daily} يوماً، وواحدة أسبوعياً لمدة {weekly} أسابيع، وواحدة شهرياً لمدة {monthly} أشهر.",
+        "note": "تُغيَّر هذه الإعدادات في backend/.env وconfig/backup.php (انظر docs/SAUVEGARDE.md)."
+      },
+      "history": {
+        "title": "السجل",
+        "empty": "لا أحداث بعد.",
+        "system": "النظام"
+      }
     }
   },
   "sidebar": {
@@ -606,7 +874,8 @@
       "comments": "التعليقات",
       "notifications": "الإشعارات",
       "roles": "الأدوار",
-      "permissions": "الصلاحيات"
+      "permissions": "الصلاحيات",
+      "backups": "النسخ الاحتياطية"
     },
     "groups": {
       "menu": "القائمة",
@@ -617,9 +886,10 @@
   "userDropdown": {
     "editProfile": "تعديل الملف الشخصي",
     "accountSettings": "إعدادات الحساب",
-    "support": "الدعم",
+    "support": "المساعدة",
     "language": "اللغة",
-    "signOut": "تسجيل الخروج"
+    "signOut": "تسجيل الخروج",
+    "about": "حول المؤسسة"
   },
   "header": {
     "searchPlaceholder": "البحث في الوثائق…",

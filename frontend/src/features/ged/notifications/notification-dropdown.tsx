@@ -67,6 +67,7 @@ export default function GedNotificationDropdown() {
       void navigate(`/documents/${item.data.document_id}`);
     else if (item.data.kind === "access_request")
       void navigate("/access-requests");
+    else if (item.data.kind === "backup") void navigate("/backups");
     else void navigate("/notifications");
   };
 

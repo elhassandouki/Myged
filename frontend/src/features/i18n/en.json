@@ -292,7 +292,7 @@
       "tags": {
         "title": "Tags",
         "singular": "tag",
-        "description": "Manage document tags and their display colors."
+        "description": "Global tags, offered to every user. A tag created from a document form stays personal."
       },
       "shares": {
         "title": "Internal shares",
@@ -451,7 +451,8 @@
       "linkPasswordEdit": "Leave blank to keep the current password.",
       "documentReference": "Example: DOC-2026-000004. The owner of the document will be notified.",
       "accessLevel": "View: see only. Download: see and download. Edit: all of that, plus edit and upload versions.",
-      "shareExpiry": "Optional. Without a date, the share stays active until you remove it."
+      "shareExpiry": "Optional. Without a date, the share stays active until you remove it.",
+      "linkExpiry": "Optional. The link stops working at the end of the chosen day."
     },
     "filters": {
       "any": "All",
@@ -499,7 +500,7 @@
       "description": "Overview of the documents you can access.",
       "welcome": "Welcome, {name}",
       "documents": "Accessible documents",
-      "sharedWithMe": "Shares received",
+      "sharedWithMe": "Shared with me",
       "pendingRequests": "Pending access requests",
       "storage": "Storage used",
       "monthlyUploads": "Documents added",
@@ -512,7 +513,177 @@
       "recentDocuments": "Recent documents",
       "recentActivity": "Recent activity",
       "seeAll": "See all",
-      "system": "System"
+      "system": "System",
+      "subtitle": "{current} ({currentRange}) · compared with {previous} ({previousRange})",
+      "periodLabel": "Period",
+      "periods": {
+        "day": "Today",
+        "week": "This week",
+        "month": "This month",
+        "year": "This year"
+      },
+      "previousPeriods": {
+        "day": "yesterday",
+        "week": "last week",
+        "month": "last month",
+        "year": "last year"
+      },
+      "previousNames": {
+        "day": "Yesterday",
+        "week": "Last week",
+        "month": "Last month",
+        "year": "Last year"
+      },
+      "comparePoint": {
+        "day": "yesterday at the same time",
+        "week": "last week at the same point",
+        "month": "last month at the same point",
+        "year": "last year at the same point"
+      },
+      "startOf": {
+        "day": "at the start of the day",
+        "week": "at the start of the week",
+        "month": "at the start of the month",
+        "year": "at the start of the year"
+      },
+      "customize": "Customize",
+      "export": "Export",
+      "exportCsv": "Data (CSV)",
+      "exportPdf": "Print / PDF",
+      "trash": "Trash",
+      "journal": "Log",
+      "allDocuments": "All documents",
+      "document": "Document",
+      "documentsTotal": "{count, plural, one {# document} other {# documents}}",
+      "kpi": {
+        "new": "New",
+        "startSub": "{value} {when}",
+        "compareSub": "{value} {when}",
+        "received": "{count, plural, =0 {none received} one {+ # received} other {+ # received}}",
+        "receivedSub": "{count, plural, =0 {none received} one {# received} other {# received}} {when}"
+      },
+      "uploads": {
+        "subtitle": "Files added: new documents and new versions",
+        "unit": "{count, plural, one {upload} other {uploads}}"
+      },
+      "weekday": {
+        "subtitle": "Views, downloads, uploads and shares · last {days} days",
+        "aria": "The busiest day is {day} with {count} actions",
+        "empty": "No activity in this period"
+      },
+      "classification": {
+        "subtitle": "With a folder, a category and at least one tag",
+        "target": "Target: {target}%",
+        "aria": "{percent}% of documents are well filed, target {target}%",
+        "missing": "{count, plural, one {# document to complete} other {# documents to complete}}",
+        "reached": "Target reached"
+      },
+      "top": {
+        "views": "Views",
+        "downloads": "Downl.",
+        "favorites": "Favorites",
+        "empty": "No views in this period."
+      },
+      "downloads": {
+        "subtitle": "Files saved to users’ computers",
+        "users": "by {count, plural, one {# user} other {# users}} · {average} file(s) each on average",
+        "empty": "No downloads in this period.",
+        "top": "Most downloaded",
+        "aria": "Downloads · {period}"
+      },
+      "csv": {
+        "indicator": "Indicator",
+        "reference": "Comparison",
+        "downloadUsers": "Users who downloaded",
+        "previousDate": "Comparison date"
+      },
+      "edit": {
+        "open": "Customize the dashboard",
+        "title": "Customize the dashboard",
+        "subtitle": "Move, resize, remove or add widgets, then save.",
+        "hint": "Drag a widget to move it (keyboard: its handle, then the arrow keys), pick its width, remove it with the cross or add one at the bottom. Rows always stay full.",
+        "cancel": "Cancel",
+        "save": "Save",
+        "reset": "Reset",
+        "move": "Move “{name}”",
+        "remove": "Remove “{name}”",
+        "width": "Width",
+        "widthOf": "Width of “{name}”",
+        "full": "Full",
+        "add": "Add a widget",
+        "addAvailable": "{count, plural, =0 {All widgets are already shown} one {# widget available: {names}} other {# widgets available: {names}}}",
+        "pickerTitle": "Add a widget",
+        "pickerDescription": "Only widgets that are not on your dashboard are listed.",
+        "pickerEmpty": "All widgets are already on your dashboard.",
+        "addSelected": "{count, plural, =0 {Add} one {Add # widget} other {Add # widgets}}",
+        "defaultWidth": "Default width: {size}",
+        "moved": "“{name}” in position {position} of {total}.",
+        "dropped": "“{name}” dropped in position {position} of {total}.",
+        "removed": "“{name}” removed.",
+        "added": "{count, plural, one {# widget added} other {# widgets added}}.",
+        "saved": "Layout saved.",
+        "cancelled": "Changes cancelled.",
+        "resetDone": "Default layout restored (save to keep it).",
+        "emptyDashboard": "Your dashboard is empty."
+      },
+      "widgets": {
+        "kpi-documents": {
+          "title": "Accessible documents",
+          "description": "How many documents you can open and how that changed over the period."
+        },
+        "kpi-uploads": {
+          "title": "Uploads",
+          "description": "Files added in the period, compared with the previous one."
+        },
+        "kpi-storage": {
+          "title": "Storage",
+          "description": "Space used by files and how much was added in the period."
+        },
+        "kpi-requests": {
+          "title": "Pending requests",
+          "description": "Access requests to handle and requests received in the period."
+        },
+        "quick-access": {
+          "title": "Quick access",
+          "description": "Shortcuts to your documents, folders, favorites, shares, notifications and trash."
+        },
+        "uploads-chart": {
+          "title": "Upload activity",
+          "description": "Uploads over the period compared with the previous period."
+        },
+        "weekday": {
+          "title": "Busiest days",
+          "description": "Document activity by day of the week."
+        },
+        "classification": {
+          "title": "Well-filed documents",
+          "description": "Share of documents with a folder, category and tag, against the target."
+        },
+        "confidentiality": {
+          "title": "Document confidentiality",
+          "description": "Public, internal and confidential split."
+        },
+        "status": {
+          "title": "Document status",
+          "description": "Active, draft and archived split."
+        },
+        "top-documents": {
+          "title": "Most viewed documents",
+          "description": "Documents viewed and downloaded the most in the period."
+        },
+        "recent-activity": {
+          "title": "Recent activity",
+          "description": "Latest log entries."
+        },
+        "recent-documents": {
+          "title": "Recent documents",
+          "description": "Latest documents you can access."
+        },
+        "downloads": {
+          "title": "Downloads",
+          "description": "Files downloaded in the period, by how many users, and the most requested."
+        }
+      }
     },
     "profile": {
       "title": "My profile",
@@ -581,7 +752,13 @@
       "permission_deleted": "Permission deleted",
       "profile_updated": "Profile updated",
       "profile_password_changed": "Password changed",
-      "comment_replied": "Comment reply"
+      "comment_replied": "Comment reply",
+      "backup_succeeded": "Backup succeeded",
+      "backup_failed": "Backup failed",
+      "backup_unhealthy": "Backup needs attention",
+      "backup_cleanup_failed": "Backup cleanup failed",
+      "backup_requested": "Backup requested",
+      "backup_downloaded": "Backup downloaded"
     },
     "actions": "Actions",
     "noExpiry": "No end date",
@@ -608,7 +785,8 @@
       "owner": "Owner: {name}",
       "pending": "Request pending",
       "hasAccess": "Current access: {level}",
-      "change": "Choose another document"
+      "change": "Choose another document",
+      "hintVisible": "Type a reference or a few letters of the title among the documents you can access."
     },
     "tagPicker": {
       "none": "No tags",
@@ -651,6 +829,102 @@
       "download": "Download",
       "expires": "expires {date}",
       "footer": "Secure share link — ESEFA GED"
+    },
+    "datePlaceholder": "dd/mm/yyyy",
+    "clearDate": "Clear date",
+    "changeAccessLevel": "Change access level for {name}",
+    "accessLevelChanged": "Access level changed: {level}.",
+    "recipients": "Recipients",
+    "recipientSearch": "Search a person or a department…",
+    "wholeDepartment": "Whole department",
+    "departmentShort": "Dept.",
+    "noRecipientMatch": "No result.",
+    "shareWithCount": "Share with {count} recipients",
+    "backups": {
+      "title": "Backups",
+      "description": "Automatic backups of the database and files, on the server and on Google Drive.",
+      "subtitle": "Every day at {time} · database + files · {google, select, yes {copy on the server and on Google Drive} other {copy on the server (Google Drive not connected yet)}}",
+      "runNow": "Back up now",
+      "inProgress": "Backup in progress…",
+      "seconds": "{count, plural, one {# second} other {# seconds}}",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "trigger": {
+        "scheduled": "automatic",
+        "manual": "manual",
+        "command": "command line"
+      },
+      "banner": {
+        "running": "Backup running since {time} ({who}). This page refreshes on its own.",
+        "requested": "Backup requested at {time} by {who}: it starts within a minute.",
+        "lateTitle": "The requested backup has not started.",
+        "lateText": "The immediate start did not work and the Laravel scheduler does not seem to be running. On Windows, double-click backend\\scripts\\planificateur-installer.bat once; on Linux, add the “php artisan schedule:run” cron entry; in development, run “php artisan schedule:work”.",
+        "never": "No backup has been made yet. The first one runs tonight, or now with “Back up now”.",
+        "byUser": "started by {user}",
+        "success": "Last backup succeeded on {when} ({how}, {duration}).",
+        "partial": "Backup of {when} partly saved: failed on {failed}.",
+        "failed": "The backup of {when} failed."
+      },
+      "status": {
+        "ok": "Up to date",
+        "empty": "No archive",
+        "too_old": "Too old",
+        "too_big": "Almost full",
+        "unreachable": "Unreachable",
+        "not_configured": "Not connected"
+      },
+      "statusHelp": {
+        "empty": "No archive yet: the next backup will create one.",
+        "too_old": "The latest archive is more than a day old: check that the scheduler runs and look at the history.",
+        "too_big": "Archives exceed the limit: the oldest will be removed at the next cleanup.",
+        "unreachable": "This destination cannot be reached. Check the connection and credentials."
+      },
+      "destination": {
+        "newest": "Latest archive",
+        "count": "Archives kept",
+        "used": "Space used"
+      },
+      "google": {
+        "notConfigured": "Google Drive is not connected yet: backups are kept on the server only.",
+        "showHelp": "How to connect it?",
+        "hideHelp": "Hide the steps",
+        "step1": "In Google Cloud Console, create a project and enable the Google Drive API.",
+        "step2": "Configure the OAuth consent screen and publish it (“In production”): in Testing mode, access expires after 7 days.",
+        "step3": "Create a “Web application” OAuth client with https://developers.google.com/oauthplayground as redirect URI.",
+        "step4": "In OAuth Playground, tick “Use your own OAuth credentials”, authorize https://www.googleapis.com/auth/drive and copy the refresh token.",
+        "step5": "In backend/.env, set GOOGLE_DRIVE_CLIENT_ID, GOOGLE_DRIVE_CLIENT_SECRET and GOOGLE_DRIVE_REFRESH_TOKEN.",
+        "step6": "Run “php artisan config:clear”, then “Back up now” to check. Details: docs/SAUVEGARDE.md."
+      },
+      "archives": {
+        "title": "Available archives",
+        "date": "Date",
+        "destination": "Destination",
+        "size": "Size",
+        "download": "Download",
+        "downloadOne": "Download {name} ({where})",
+        "empty": "No archive yet.",
+        "warning": "Archives are not password-protected: they contain every document, confidential ones included. Keep them somewhere safe."
+      },
+      "settings": {
+        "title": "Settings",
+        "schedule": "Schedule",
+        "daily": "Every day at {time}",
+        "contents": "Contents",
+        "contentsValue": "Database + uploaded files",
+        "destinations": "Destinations",
+        "bothDestinations": "Server + Google Drive",
+        "localOnly": "Server only",
+        "password": "Password",
+        "passwordYes": "Yes",
+        "passwordNo": "No",
+        "retention": "Retention",
+        "retentionValue": "All for {all} days, then 1 per day for {daily} days, 1 per week for {weekly} weeks and 1 per month for {monthly} months.",
+        "note": "These settings are changed in backend/.env and config/backup.php (see docs/SAUVEGARDE.md)."
+      },
+      "history": {
+        "title": "History",
+        "empty": "No event yet.",
+        "system": "System"
+      }
     }
   },
   "sidebar": {
@@ -670,10 +944,14 @@
       "comments": "Comments",
       "notifications": "Notifications",
       "roles": "Roles",
-      "permissions": "Permissions"
+      "permissions": "Permissions",
+      "backups": "Backups"
     },
     "groups": {
       "others": "Administration"
     }
+  },
+  "userDropdown": {
+    "about": "About"
   }
 }

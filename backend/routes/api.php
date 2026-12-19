@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AccessRequestController;
 use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BackupController;
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\DashboardController;
@@ -100,6 +101,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Journal et notifications
     Route::get('/activity-logs', [ActivityLogController::class, 'index']);
+
+    // Sauvegardes (administrateur) : état, « Sauvegarder maintenant », téléchargement d'une archive
+    Route::get('/backups', [BackupController::class, 'index']);
+    Route::post('/backups/run', [BackupController::class, 'run'])->middleware('throttle:6,1');
+    Route::get('/backups/download', [BackupController::class, 'download']);
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);

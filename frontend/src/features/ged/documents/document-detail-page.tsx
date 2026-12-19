@@ -30,6 +30,7 @@ import {
 } from "@/features/ged/components/ged-ui";
 import ResourceFormDialog from "@/features/ged/components/resource-form-dialog";
 import CommentThread from "@/features/ged/components/comment-thread";
+import DatePicker from "@/features/ged/components/date-picker";
 import ShareDialog from "@/features/ged/components/share-dialog";
 import { TagChip } from "@/features/ged/components/tag-picker";
 import { checkUpload, uploadRules } from "@/features/ged/utils/upload";
@@ -209,6 +210,26 @@ export default function DocumentDetailPage() {
       t("deletedNotice"),
     );
   };
+
+  const changeShareLevel = (
+    share: DocumentDetail["shares"][number],
+    level: string,
+  ) =>
+    void run(
+      () =>
+        api(`/shares/${share.id}`, {
+          method: "PUT",
+          body: JSON.stringify({
+            access_level: level,
+            // Une date déjà dépassée n'est pas renvoyée (le serveur la refuserait)
+            expires_at:
+              share.expires_at && new Date(share.expires_at) > new Date()
+                ? share.expires_at
+                : null,
+          }),
+        }),
+      t("accessLevelChanged", { level: t(`values.access_level.${level}`) }),
+    );
 
   const toggleLink = (link: ShareLink) =>
     void run(
@@ -571,12 +592,31 @@ export default function DocumentDetailPage() {
                             "—"}
                         </p>
                         <p className="text-xs text-gray-500 dark:text-gray-400">
-                          {t(`values.access_level.${share.access_level}`)}
                           {share.expires_at
-                            ? ` · ${t("until")} ${formatDateTime(share.expires_at)}`
-                            : ""}
+                            ? `${t("until")} ${formatDateTime(share.expires_at)}`
+                            : t("noExpiry")}
                         </p>
                       </div>
+                      {/* Niveau modifiable sans retirer puis rajouter la personne */}
+                      <select
+                        aria-label={t("changeAccessLevel", {
+                          name:
+                            share.recipient?.name ??
+                            share.department?.name ??
+                            "",
+                        })}
+                        value={share.access_level}
+                        onChange={(event) =>
+                          changeShareLevel(share, event.target.value)
+                        }
+                        className="h-8 shrink-0 rounded-lg border border-gray-200 bg-transparent px-2 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+                      >
+                        {["view", "download", "edit"].map((level) => (
+                          <option key={level} value={level}>
+                            {t(`values.access_level.${level}`)}
+                          </option>
+                        ))}
+                      </select>
                       <Button
                         size="icon-xs"
                         variant="ghost"
@@ -920,11 +960,7 @@ function PublicLinkDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
               <FieldLabel>{t("fields.expires_at")}</FieldLabel>
-              <Input
-                type="datetime-local"
-                value={expiresAt}
-                onChange={(event) => setExpiresAt(event.target.value)}
-              />
+              <DatePicker value={expiresAt} minToday onChange={setExpiresAt} />
             </Field>
             <Field>
               <FieldLabel>{t("fields.max_downloads")}</FieldLabel>

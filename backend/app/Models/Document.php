@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\FolderStorage;
 use App\Enums\AccessLevel;
 use App\Enums\Confidentiality;
 use App\Enums\DocumentStatus;
@@ -40,6 +41,13 @@ class Document extends Model
 
     protected static function booted(): void
     {
+        // MYGED : document changé de dossier → ses fichiers suivent dans storage
+        static::updated(function (Document $document) {
+            if ($document->wasChanged('folder_id')) {
+                FolderStorage::relocateDocument($document);
+            }
+        });
+
         // Référence lisible et unique : DOC-2026-000123 (basée sur l'id).
         static::creating(function (Document $document) {
             $document->reference ??= 'TMP-'.Str::upper(Str::random(20));

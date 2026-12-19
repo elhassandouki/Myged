@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Support\FolderStorage;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -19,12 +20,37 @@ class Folder extends Model
 
     protected $fillable = ['parent_id', 'user_id', 'department_id', 'name', 'description'];
 
+    /** Répertoire de storage avant un renommage ou un déplacement (non enregistré en base). */
+    public ?string $previousStorageDir = null;
+
     protected static function booted(): void
     {
         // Après insertion : on connaît l'id, on calcule le chemin.
         static::created(function (Folder $folder) {
             $folder->path = ($folder->parent?->path ?? '/').$folder->id.'/';
             $folder->saveQuietly();
+        });
+
+        // MYGED : le dossier existe aussi dans storage/app/private/GED/…
+        static::created(fn (Folder $folder) => FolderStorage::ensure($folder));
+
+        // Renommage ou déplacement : on retient l'ancien répertoire…
+        static::updating(function (Folder $folder) {
+            if ($folder->isDirty('name') || $folder->isDirty('parent_id')) {
+                $folder->previousStorageDir = FolderStorage::dirForAttributes(
+                    $folder->getOriginal('parent_id'),
+                    $folder->getOriginal('name'),
+                    $folder->id,
+                );
+            }
+        });
+
+        // … et on le déplace une fois l'enregistrement fait.
+        static::updated(function (Folder $folder) {
+            if ($folder->previousStorageDir !== null) {
+                FolderStorage::moveDirectory($folder->previousStorageDir, FolderStorage::dirFor($folder));
+                $folder->previousStorageDir = null;
+            }
         });
 
         // Déplacement d'un dossier : on recalcule son chemin et celui de ses descendants.

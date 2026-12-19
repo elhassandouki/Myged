@@ -18,4 +18,33 @@ return [
     // Types affichés dans le navigateur ; tout autre type est téléchargé
     // (évite qu'un fichier HTML ou SVG s'exécute dans l'application).
     'inline_mimes' => ['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'text/plain'],
+
+    // Tableau de bord : objectif (en %) de documents bien classés
+    // (dossier + catégorie + au moins une étiquette).
+    'dashboard_classification_target' => (int) env('MYGED_CLASSIFICATION_TARGET', 80),
+
+    // Sauvegardes (spatie/laravel-backup, voir config/backup.php et docs/SAUVEGARDE.md)
+    'backup' => [
+        // Heure de la sauvegarde automatique quotidienne (HH:MM, fuseau de l'application)
+        'time' => env('MYGED_BACKUP_TIME', '22:00'),
+
+        // Dossier qui contient mysqldump (ex. C:\wamp64\bin\mariadb\mariadb11.4.2\bin).
+        // Vide : mysqldump doit être accessible dans le PATH.
+        'dump_binary_path' => env('DB_DUMP_BINARY_PATH'),
+
+        // « Sauvegarder maintenant » démarre la sauvegarde aussitôt, en arrière-plan.
+        // false : la demande attend le planificateur (dans la minute).
+        'launch_immediately' => (bool) env('MYGED_BACKUP_LAUNCH_NOW', true),
+
+        // php.exe à utiliser pour ce lancement (vide : détecté automatiquement)
+        'php_binary' => env('PHP_CLI_PATH'),
+
+        // Google Drive : identifiants OAuth (application Web) et dossier racine facultatif
+        'google' => [
+            'client_id' => env('GOOGLE_DRIVE_CLIENT_ID'),
+            'client_secret' => env('GOOGLE_DRIVE_CLIENT_SECRET'),
+            'refresh_token' => env('GOOGLE_DRIVE_REFRESH_TOKEN'),
+            'folder' => env('GOOGLE_DRIVE_FOLDER'),
+        ],
+    ],
 ];

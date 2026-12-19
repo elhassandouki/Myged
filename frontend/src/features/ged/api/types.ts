@@ -325,4 +325,104 @@ export interface DashboardData {
   monthly_uploads: { month: string; total: number }[];
   recent_documents: GedDocument[];
   recent_activity: ActivityLog[];
+  /** Période choisie (?period=) et période de comparaison */
+  period: {
+    key: DashboardPeriod;
+    current: { start: string; end: string; now: string };
+    previous: { start: string; end: string; same_point: string };
+  };
+  kpis: {
+    documents: { value: number; start_value: number };
+    uploads: { value: number; previous: number };
+    storage: { value: number; start_value: number };
+    access_requests: {
+      pending: number;
+      received: number;
+      previous_received: number;
+    };
+    downloads: { value: number; previous: number; users: number };
+  };
+  /** Dépôts par heure / jour / mois ; null = moment pas encore arrivé */
+  uploads_series: { current: (number | null)[]; previous: number[] };
+  downloads_series: (number | null)[];
+  top_downloads: DashboardDocumentStat[];
+  top_documents: (DashboardDocumentStat & {
+    confidentiality: Confidentiality;
+    views: number;
+    downloads: number;
+    favorites: number;
+  })[];
+  weekday_activity: { window_days: number; days: number[] };
+  classification: { total: number; classified: number; target: number };
+}
+
+export type DashboardPeriod = "day" | "week" | "month" | "year";
+
+export interface DashboardDocumentStat {
+  id: number;
+  reference: string;
+  title: string;
+  total?: number;
+}
+
+/** GET /api/backups — page Sauvegardes (administrateur) */
+export type BackupDestinationStatus =
+  "ok" | "empty" | "too_old" | "too_big" | "unreachable" | "not_configured";
+
+export interface BackupArchive {
+  path: string;
+  name: string;
+  date: string;
+  size: number;
+}
+
+export interface BackupDestinationInfo {
+  disk: string;
+  label: string;
+  status: BackupDestinationStatus;
+  error: string | null;
+  count: number;
+  newest: { date: string; size: number } | null;
+  used_bytes: number;
+  backups: BackupArchive[];
+}
+
+export interface BackupRunResult {
+  status: "success" | "partial" | "failed";
+  trigger: "scheduled" | "manual" | "command";
+  started_at: string;
+  finished_at: string;
+  succeeded: string[];
+  failed: string[];
+  failed_labels: string[];
+  message: string | null;
+  user: string | null;
+}
+
+export interface BackupOverviewData {
+  settings: {
+    time: string;
+    contents: { databases: string[]; files: string[] };
+    encrypted: boolean;
+    retention: {
+      all_days: number;
+      daily_days: number;
+      weekly_weeks: number;
+      monthly_months: number;
+      yearly_years: number;
+    };
+    max_storage_bytes: number;
+    google_configured: boolean;
+    google_folder: string | null;
+    backup_name: string;
+  };
+  destinations: BackupDestinationInfo[];
+  requested: {
+    at: string;
+    user: string | null;
+    scheduler_late: boolean;
+  } | null;
+  running: { started_at: string; trigger: string; user: string | null } | null;
+  last: BackupRunResult | null;
+  history: ActivityLog[];
 }

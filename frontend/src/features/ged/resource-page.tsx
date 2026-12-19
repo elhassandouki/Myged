@@ -105,7 +105,9 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
     () => searchParams.get("q") ?? "",
   );
   const [filters, setFilters] = useState<Record<string, string>>({});
-  const [showTrash, setShowTrash] = useState(false);
+  const [showTrash, setShowTrash] = useState(
+    () => searchParams.get("trash") === "1",
+  );
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<ResourceRecord | null>(null);
   const [initialValues, setInitialValues] = useState<Record<string, string>>(
@@ -1086,7 +1088,9 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
         initialValues={initialValues}
         onSubmit={saveRecord}
         validate={
-          resource === "shares"
+          // Contrôle « document ou dossier, utilisateur ou service » : à la création
+          // seulement (en modification ces champs sont masqués et vides).
+          resource === "shares" && !editing
             ? (values) => {
                 if (Boolean(values.document_id) === Boolean(values.folder_id))
                   return {

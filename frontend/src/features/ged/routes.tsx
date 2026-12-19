@@ -1,5 +1,6 @@
 import RequirePermission from "@/features/auth/require-permission";
 import type { ReactNode } from "react";
+import BackupsPage from "./backups/backups-page";
 import GedDashboardPage from "./dashboard";
 import DocumentDetailPage from "./documents/document-detail-page";
 import { gedNavPermissions } from "./navigation";
@@ -8,6 +9,8 @@ import UsersPage from "./organization/users";
 import GedProfilePage from "./profile";
 import ResourcePage from "./resource-page";
 import SecurityPage from "./security-page";
+import AboutPage from "@/features/ged/help/about-page";
+import HelpPage from "@/features/ged/help/help-page";
 
 const guard = (key: string, element: ReactNode) => (
   <RequirePermission permission={gedNavPermissions[key]}>
@@ -19,8 +22,12 @@ const guard = (key: string, element: ReactNode) => (
 export const gedRoutes: { path: string; element: ReactNode }[] = [
   { path: "/", element: <GedDashboardPage /> },
   { path: "/profile", element: <GedProfilePage /> },
+  // Menu du profil : assistance et informations sur l'établissement
+  { path: "/help", element: <HelpPage /> },
+  { path: "/about", element: <AboutPage /> },
   { path: "/departments", element: guard("departments", <DepartmentsPage />) },
   { path: "/users", element: guard("users", <UsersPage />) },
+  { path: "/backups", element: guard("backups", <BackupsPage />) },
   {
     path: "/documents",
     element: guard(
@@ -53,8 +60,12 @@ export const gedRoutes: { path: string; element: ReactNode }[] = [
       <ResourcePage key="categories" resource="categories" />,
     ),
   },
-  // MYGED (16/12) : plus d'écran de gestion des étiquettes ; elles se choisissent
-  // ou se créent directement dans le formulaire d'un document.
+  // Étiquettes globales (proposées à tous), gérées ici par l'administration.
+  // Une étiquette créée depuis le formulaire d'un document reste personnelle.
+  {
+    path: "/tags",
+    element: guard("tags", <ResourcePage key="tags" resource="tags" />),
+  },
   {
     path: "/shares",
     element: guard(

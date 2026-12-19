@@ -23,13 +23,10 @@ import {
 import DocumentPicker from "@/features/ged/components/document-picker";
 import TagPicker from "@/features/ged/components/tag-picker";
 import { useLookups } from "@/features/ged/hooks/use-lookups";
-import { relationOptions } from "@/features/ged/utils/relations";
+import { relationLabel, relationOptions } from "@/features/ged/utils/relations";
+import DatePicker from "@/features/ged/components/date-picker";
 import { checkUpload, uploadRules } from "@/features/ged/utils/upload";
-import {
-  formatBytes,
-  toDateInput,
-  toDateTimeLocal,
-} from "@/features/ged/utils/format";
+import { formatBytes, toDateInput } from "@/features/ged/utils/format";
 import { useTranslations } from "@/i18n";
 import { ApiError, errorMessage } from "@/services/api-client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -57,7 +54,7 @@ function toFormValues(
       if (field.kind === "tags")
         return [field.key, Array.isArray(value) ? value.join(",") : ""];
       if (field.kind === "datetime-local")
-        return [field.key, toDateTimeLocal(value)];
+        return [field.key, toDateInput(value)];
       if (field.kind === "date") return [field.key, toDateInput(value)];
       if (field.kind === "password" || field.kind === "file")
         return [field.key, ""];
@@ -316,6 +313,12 @@ export default function ResourceFormDialog({
                 ) : field.kind === "documentSearch" ? (
                   <DocumentPicker
                     value={watch(field.key) ?? ""}
+                    source={field.source ?? "request"}
+                    initialLabel={
+                      watch(field.key)
+                        ? relationLabel(lookups, "documents", watch(field.key))
+                        : undefined
+                    }
                     invalid={Boolean(error)}
                     onChange={(id) =>
                       setValue(field.key, id, {
@@ -359,6 +362,18 @@ export default function ResourceFormDialog({
                       })}
                     </p>
                   </>
+                ) : field.kind === "date" || field.kind === "datetime-local" ? (
+                  <DatePicker
+                    value={(watch(field.key) ?? "").slice(0, 10)}
+                    minToday={field.future}
+                    invalid={Boolean(error)}
+                    onChange={(date) =>
+                      setValue(field.key, date, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      })
+                    }
+                  />
                 ) : field.kind === "number" ? (
                   <Input
                     type="number"

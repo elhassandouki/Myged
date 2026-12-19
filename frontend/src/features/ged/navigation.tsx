@@ -4,6 +4,7 @@ import {
   ClockIcon,
   DatabaseIcon,
   FileIcon,
+  FloppyDiscIcon,
   FolderIcon,
   GroupIcon,
   InboxIcon,
@@ -11,6 +12,7 @@ import {
   LinkIcon,
   ShareIcon,
   StarIcon,
+  TagIcon,
   UserCircleIcon,
 } from "@/icons";
 import type { NavItem } from "@/components/layout/app-layout/sidebar/types";
@@ -70,6 +72,7 @@ export const gedAdminItems: NavItem[] = [
     key: "categories",
     path: "/categories",
   },
+  { icon: <TagIcon className="size-6" />, key: "tags", path: "/tags" },
   {
     icon: <GroupIcon className="size-6" />,
     key: "departments",
@@ -81,6 +84,11 @@ export const gedAdminItems: NavItem[] = [
     icon: <KeyIcon className="size-6" />,
     key: "permissions",
     path: "/permissions",
+  },
+  {
+    icon: <FloppyDiscIcon className="size-6" />,
+    key: "backups",
+    path: "/backups",
   },
 ];
 
@@ -101,6 +109,8 @@ export const gedNavPermissions: Record<string, string | string[]> = {
   users: "users.manage",
   roles: "roles.manage",
   permissions: "roles.manage",
+  // Aucune permission en base : seul l'administrateur (tous les droits) y accède
+  backups: "backups.manage",
 };
 
 /** Filtre une liste d'entrées de menu selon les permissions de l'utilisateur connecté. */

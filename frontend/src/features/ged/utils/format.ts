@@ -61,15 +61,22 @@ export function toDateTimeLocal(value: unknown): string {
 
 /** ISO → valeur d'un <input type="date"> (les dates du modèle sont stockées sans heure). */
 export function toDateInput(value: unknown): string {
-  return typeof value === "string" && value.length >= 10
-    ? value.slice(0, 10)
-    : "";
+  if (typeof value !== "string" || value.length < 10) return "";
+  if (value.length === 10) return value;
+  // Date-heure ISO (ex. expiration) : jour dans le fuseau de l'utilisateur
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value.slice(0, 10);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 /** Valeur d'un <input type="datetime-local"> (heure locale) → ISO pour l'API. */
 export function fromDateTimeLocal(value: string): string | null {
   if (!value) return null;
-  const date = new Date(value);
+  // Date seule (calendrier) : valable jusqu'à la fin de ce jour, heure locale
+  const date = new Date(
+    /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T23:59:59` : value,
+  );
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 

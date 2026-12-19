@@ -1,0 +1,196 @@
+<?php
+
+/*
+ * MYGED — configuration de spatie/laravel-backup.
+ *
+ * Chaque sauvegarde est une archive zip qui contient :
+ *   - la base de données (export mysqldump, ou sqlite3 en développement) ;
+ *   - les fichiers déposés (storage/app/private, dont GED/) et les avatars (storage/app/public).
+ * Elle est copiée sur le disque « backups » (storage/app/backups) et, si les
+ * identifiants Google sont renseignés dans .env, sur Google Drive (disque « google »).
+ * Les deux disques sont déclarés dans App\Providers\GedBackupServiceProvider.
+ *
+ * Planification (routes/console.php) : tous les jours à MYGED_BACKUP_TIME (22:00).
+ * Guide complet : docs/SAUVEGARDE.md
+ */
+
+use Spatie\Backup\Notifications\Notifiable;
+use Spatie\Backup\Notifications\Notifications\BackupHasFailedNotification;
+use Spatie\Backup\Notifications\Notifications\BackupWasSuccessfulNotification;
+use Spatie\Backup\Notifications\Notifications\CleanupHasFailedNotification;
+use Spatie\Backup\Notifications\Notifications\CleanupWasSuccessfulNotification;
+use Spatie\Backup\Notifications\Notifications\HealthyBackupWasFoundNotification;
+use Spatie\Backup\Notifications\Notifications\UnhealthyBackupWasFoundNotification;
+use Spatie\Backup\Tasks\Cleanup\Strategies\DefaultStrategy;
+use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumAgeInDays;
+use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes;
+
+// Google Drive n'est utilisé que lorsque ses trois identifiants sont présents.
+$googleConfigured = filled(env('GOOGLE_DRIVE_CLIENT_ID'))
+    && filled(env('GOOGLE_DRIVE_CLIENT_SECRET'))
+    && filled(env('GOOGLE_DRIVE_REFRESH_TOKEN'));
+
+$disks = $googleConfigured ? ['backups', 'google'] : ['backups'];
+$backupName = env('BACKUP_NAME', 'ESEFA GED - Sauvegardes');
+
+return [
+
+    'backup' => [
+        /*
+         * Nom de la sauvegarde : c'est aussi le nom du dossier qui reçoit les
+         * archives sur chaque disque (ex. Google Drive › « ESEFA GED - Sauvegardes »).
+         */
+        'name' => $backupName,
+
+        'source' => [
+            'files' => [
+                'include' => [
+                    storage_path('app/private'),
+                    storage_path('app/public'),
+                ],
+
+                'exclude' => [
+                    storage_path('app/backups'),
+                    storage_path('app/backup-temp'),
+                ],
+
+                'follow_links' => false,
+
+                'ignore_unreadable_directories' => true,
+
+                // Chemins de l'archive relatifs à storage/app : « private/GED/… », « public/avatars/… »
+                'relative_path' => storage_path('app'),
+            ],
+
+            /*
+             * Connexions à exporter. Sous Windows, indiquez le dossier de mysqldump
+             * dans DB_DUMP_BINARY_PATH (voir docs/SAUVEGARDE.md).
+             */
+            'databases' => [
+                env('DB_CONNECTION', 'mysql'),
+            ],
+        ],
+
+        'database_dump_compressor' => null,
+
+        'database_dump_file_timestamp_format' => null,
+
+        'database_dump_filename_base' => 'database',
+
+        'database_dump_file_extension' => '',
+
+        'destination' => [
+            // -1 = ZipArchive::CM_DEFAULT (écrit ainsi pour ne pas planter si l'extension zip manque)
+            'compression_method' => class_exists(ZipArchive::class) ? ZipArchive::CM_DEFAULT : -1,
+
+            'compression_level' => 9,
+
+            // Laisser vide : la date de chaque archive est lue dans son nom (2026-12-19-22-00-00.zip)
+            'filename_prefix' => '',
+
+            'disks' => $disks,
+
+            // Si Google Drive est injoignable, la copie locale est quand même conservée
+            'continue_on_failure' => true,
+        ],
+
+        'temporary_directory' => storage_path('app/backup-temp'),
+
+        // Choix du projet : archives sans mot de passe
+        'password' => env('BACKUP_ARCHIVE_PASSWORD'),
+
+        'encryption' => 'default',
+
+        // Vérifie que l'archive s'ouvre et contient des fichiers avant de l'envoyer
+        'verify_backup' => true,
+
+        'tries' => 2,
+
+        'retry_delay' => 30,
+    ],
+
+    /*
+     * Les notifications intégrées (e-mail, Slack…) sont désactivées : la
+     * plateforme enregistre chaque événement dans le journal d'activité et
+     * prévient les administrateurs par une notification interne
+     * (App\Providers\GedBackupServiceProvider).
+     */
+    'notifications' => [
+        'notifications' => [
+            BackupHasFailedNotification::class => [],
+            UnhealthyBackupWasFoundNotification::class => [],
+            CleanupHasFailedNotification::class => [],
+            BackupWasSuccessfulNotification::class => [],
+            HealthyBackupWasFoundNotification::class => [],
+            CleanupWasSuccessfulNotification::class => [],
+        ],
+
+        'notifiable' => Notifiable::class,
+
+        'mail' => [
+            'to' => env('BACKUP_MAIL_TO', 'admin@example.com'),
+
+            'from' => [
+                'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+                'name' => env('MAIL_FROM_NAME', 'ESEFA GED'),
+            ],
+        ],
+
+        'slack' => [
+            'webhook_url' => '',
+            'channel' => null,
+            'username' => null,
+            'icon' => null,
+        ],
+
+        'discord' => [
+            'webhook_url' => '',
+            'username' => '',
+            'avatar_url' => '',
+        ],
+
+        'webhook' => [
+            'url' => '',
+        ],
+    ],
+
+    'log_channel' => null,
+
+    /*
+     * Surveillance : une sauvegarde est « à vérifier » si la plus récente a
+     * plus d'un jour ou si les archives dépassent 5 Go sur un disque.
+     */
+    'monitor_backups' => [
+        [
+            'name' => $backupName,
+            'disks' => $disks,
+            'health_checks' => [
+                MaximumAgeInDays::class => 1,
+                MaximumStorageInMegabytes::class => (int) env('BACKUP_MAX_STORAGE_MB', 5000),
+            ],
+        ],
+    ],
+
+    /*
+     * Conservation : tout garder 7 jours, puis une archive par jour pendant
+     * 16 jours, une par semaine pendant 8 semaines, une par mois pendant
+     * 4 mois et une par an pendant 2 ans. La plus récente n'est jamais supprimée.
+     */
+    'cleanup' => [
+        'strategy' => DefaultStrategy::class,
+
+        'default_strategy' => [
+            'keep_all_backups_for_days' => 7,
+            'keep_daily_backups_for_days' => 16,
+            'keep_weekly_backups_for_weeks' => 8,
+            'keep_monthly_backups_for_months' => 4,
+            'keep_yearly_backups_for_years' => 2,
+            'delete_oldest_backups_when_using_more_megabytes_than' => (int) env('BACKUP_MAX_STORAGE_MB', 5000),
+        ],
+
+        'tries' => 1,
+
+        'retry_delay' => 0,
+    ],
+
+];

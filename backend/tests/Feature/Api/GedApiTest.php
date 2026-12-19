@@ -11,6 +11,7 @@ use App\Models\Folder;
 use App\Models\Share;
 use App\Models\Tag;
 use App\Models\User;
+use App\Support\BackupState;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -497,5 +498,175 @@ class GedApiTest extends TestCase
 
         $this->actingAs($this->employee)->getJson('/api/lookups')
             ->assertJsonStructure(['upload' => ['max_bytes', 'allowed_extensions']]);
+    }
+
+    public function test_folders_exist_in_storage_and_files_follow_them(): void
+    {
+        $folder = $this->actingAs($this->employee)->postJson('/api/folders', ['name' => 'Examens: S1'])->assertCreated()->json();
+        Storage::disk('local')->assertExists('GED/Examens- S1');
+
+        $document = $this->uploadDocument($this->employee, ['folder_id' => $folder['id']]);
+        $path = $document->latestVersion->file_path;
+        $this->assertSame('GED/Examens- S1/'.$document->reference.' - v1 - reglement.pdf', $path);
+        Storage::disk('local')->assertExists($path);
+
+        // Renommer le dossier déplace le répertoire et met à jour les chemins
+        $this->actingAs($this->employee)->putJson("/api/folders/{$folder['id']}", ['name' => 'Examens S1 (session 1)'])->assertOk();
+        $newPath = $document->latestVersion()->first()->file_path;
+        $this->assertSame('GED/Examens S1 (session 1)/'.$document->reference.' - v1 - reglement.pdf', $newPath);
+        Storage::disk('local')->assertExists($newPath);
+        Storage::disk('local')->assertMissing($path);
+
+        // Changer le document de dossier déplace ses fichiers
+        $this->actingAs($this->employee)->putJson("/api/documents/{$document->id}", ['folder_id' => null])->assertOk();
+        $moved = $document->latestVersion()->first()->file_path;
+        $this->assertStringStartsWith('GED/_Sans dossier/', $moved);
+        Storage::disk('local')->assertExists($moved);
+        $this->actingAs($this->employee)->get("/api/documents/{$document->id}/download")->assertOk();
+
+        // Changer le niveau d'un partage sans le recréer
+        $share = $this->actingAs($this->employee)->postJson("/api/documents/{$document->id}/shares", [
+            'user_id' => $this->reader->id, 'access_level' => 'view',
+        ])->assertCreated()->json();
+        $this->actingAs($this->employee)->putJson("/api/shares/{$share['id']}", ['access_level' => 'edit', 'expires_at' => null])
+            ->assertOk()->assertJsonPath('access_level', 'edit');
+    }
+
+    public function test_dashboard_compares_the_selected_period(): void
+    {
+        // Semaine dernière (mercredi 9 décembre)
+        $this->travelTo(now()->setDate(2026, 12, 9)->setTime(10, 0));
+        $old = $this->uploadDocument($this->employee, ['confidentiality' => 'public']);
+
+        // Cette semaine (mercredi 16 décembre) : 2 dépôts, dont un bien classé
+        $this->travelTo(now()->setDate(2026, 12, 16)->setTime(9, 0));
+        $folder = Folder::create(['name' => 'Scolarité', 'user_id' => $this->employee->id]);
+        $category = Category::create(['code' => 'NOT', 'name' => 'Notes']);
+        $tag = Tag::create(['name' => 'Examens']);
+        $classified = $this->uploadDocument($this->employee, [
+            'confidentiality' => 'public', 'folder_id' => $folder->id, 'category_id' => $category->id, 'tags' => [$tag->id],
+        ]);
+        $this->uploadDocument($this->employee, ['confidentiality' => 'internal']);
+        $this->actingAs($this->reader)->get("/api/documents/{$classified->id}/download")->assertOk();
+        $this->actingAs($this->reader)->getJson("/api/documents/{$classified->id}")->assertOk();
+        $this->actingAs($this->employee)->get("/api/documents/{$classified->id}/download")->assertOk();
+
+        $this->travelTo(now()->setTime(15, 0));
+        $week = $this->actingAs($this->employee)->getJson('/api/dashboard?period=week')->assertOk();
+        $week->assertJsonPath('period.key', 'week')
+            ->assertJsonPath('kpis.documents.value', 3)
+            ->assertJsonPath('kpis.documents.start_value', 1)
+            ->assertJsonPath('kpis.uploads.value', 2)
+            ->assertJsonPath('kpis.uploads.previous', 1)
+            ->assertJsonPath('kpis.downloads.value', 2)
+            ->assertJsonPath('kpis.downloads.users', 2)
+            ->assertJsonPath('top_downloads.0.id', $classified->id)
+            ->assertJsonPath('top_documents.0.id', $classified->id)
+            ->assertJsonPath('top_documents.0.views', 1)
+            ->assertJsonPath('top_documents.0.downloads', 2)
+            ->assertJsonPath('classification.total', 3)
+            ->assertJsonPath('classification.classified', 1)
+            ->assertJsonPath('classification.target', 80)
+            ->assertJsonCount(7, 'uploads_series.current')
+            ->assertJsonPath('uploads_series.current.2', 2)      // mercredi
+            ->assertJsonPath('uploads_series.current.3', null)   // jeudi : pas encore arrivé
+            ->assertJsonPath('uploads_series.previous.2', 1);
+        $this->assertGreaterThan(0, $week->json('kpis.storage.value'));
+        $this->assertSame(array_sum($week->json('weekday_activity.days')), $week->json('weekday_activity.days.2'));
+
+        $this->actingAs($this->employee)->getJson('/api/dashboard?period=day')->assertOk()
+            ->assertJsonCount(24, 'uploads_series.current')
+            ->assertJsonPath('kpis.uploads.value', 2)
+            ->assertJsonPath('kpis.uploads.previous', 0);
+        $this->actingAs($this->employee)->getJson('/api/dashboard?period=year')->assertOk()
+            ->assertJsonCount(12, 'uploads_series.previous')
+            ->assertJsonPath('uploads_series.current.11', 3);
+
+        // Le lecteur (autre département) ne voit que les documents publics
+        $this->actingAs($this->reader)->getJson('/api/dashboard?period=month')->assertOk()
+            ->assertJsonPath('kpis.documents.value', 2)
+            ->assertJsonCount(31, 'uploads_series.current');
+    }
+
+    public function test_backups_run_on_request_and_can_be_downloaded(): void
+    {
+        $source = sys_get_temp_dir().'/myged-backup-src-'.uniqid();
+        mkdir($source.'/private/GED/Scolarité', 0777, true);
+        file_put_contents($source.'/private/GED/Scolarité/DOC-2026-000001 - v1 - calendrier.pdf', '%PDF-1.4 test');
+        Storage::fake('backups');
+        Storage::fake('google');
+        $this->app->instance(BackupState::class, new BackupState($source.'/state.json'));
+        config([
+            'myged.backup.google' => ['client_id' => 'id', 'client_secret' => 'secret', 'refresh_token' => 'token', 'folder' => null],
+            'backup.backup.destination.disks' => ['backups', 'google'],
+            'backup.monitor_backups.0.disks' => ['backups', 'google'],
+            'backup.backup.source.databases' => [],
+            'backup.backup.source.files.include' => [$source.'/private'],
+            'backup.backup.source.files.relative_path' => $source,
+            'backup.backup.temporary_directory' => $source.'/tmp',
+        ]);
+        // Les commandes spatie lisent la configuration à leur création : on les recrée
+        $this->app->forgetInstance(\Spatie\Backup\Config\Config::class);
+        $this->app[\Illuminate\Contracts\Console\Kernel::class]->setArtisan(null);
+
+        $this->actingAs($this->reader)->getJson('/api/backups')->assertForbidden();
+        $this->actingAs($this->reader)->postJson('/api/backups/run')->assertForbidden();
+
+        $this->actingAs($this->admin)->getJson('/api/backups')->assertOk()
+            ->assertJsonPath('settings.time', '22:00')
+            ->assertJsonPath('settings.encrypted', false)
+            ->assertJsonPath('settings.google_configured', true)
+            ->assertJsonPath('destinations.0.disk', 'backups')
+            ->assertJsonPath('destinations.0.status', 'empty')
+            ->assertJsonPath('destinations.1.disk', 'google')
+            ->assertJsonPath('requested', null);
+
+        // « Sauvegarder maintenant » : la demande attend le planificateur
+        $this->actingAs($this->admin)->postJson('/api/backups/run')->assertStatus(202)
+            ->assertJsonPath('requested.user', $this->admin->name);
+        $this->assertDatabaseHas('activity_logs', ['action' => 'backup.requested', 'user_id' => $this->admin->id]);
+
+        $this->artisan('myged:backup --pending')->assertSuccessful();
+        $this->assertCount(1, Storage::disk('backups')->allFiles());
+        $this->assertCount(1, Storage::disk('google')->allFiles());
+
+        $overview = $this->actingAs($this->admin)->getJson('/api/backups')->assertOk()
+            ->assertJsonPath('requested', null)
+            ->assertJsonPath('running', null)
+            ->assertJsonPath('last.status', 'success')
+            ->assertJsonPath('last.trigger', 'manual')
+            ->assertJsonPath('last.user', $this->admin->name)
+            ->assertJsonPath('destinations.0.status', 'ok')
+            ->assertJsonPath('destinations.0.count', 1)
+            ->assertJsonPath('destinations.1.status', 'ok');
+        $this->assertSame(2, collect($overview->json('history'))->where('action', 'backup.succeeded')->count());
+
+        // Sans demande, la tâche de chaque minute ne fait rien
+        $this->artisan('myged:backup --pending')->assertSuccessful();
+        $this->assertCount(1, Storage::disk('backups')->allFiles());
+
+        // Téléchargement : uniquement une archive listée
+        $path = $overview->json('destinations.0.backups.0.path');
+        $download = $this->actingAs($this->admin)->get('/api/backups/download?disk=backups&path='.urlencode($path));
+        $download->assertOk()->assertHeader('Content-Type', 'application/zip');
+        $this->assertStringStartsWith('PK', $download->streamedContent());
+        $this->actingAs($this->admin)->getJson('/api/backups/download?disk=backups&path='.urlencode('../../.env'))->assertNotFound();
+        $this->actingAs($this->admin)->getJson('/api/backups/download?disk=local&path='.urlencode($path))->assertNotFound();
+        $this->actingAs($this->reader)->getJson('/api/backups/download?disk=backups&path='.urlencode($path))->assertForbidden();
+
+        // Google Drive injoignable : la copie locale est gardée, l'administrateur est prévenu
+        config(['filesystems.disks.google' => ['driver' => 'inexistant']]);
+        Storage::forgetDisk('google');
+        $this->travel(2)->seconds();
+        $this->artisan('myged:backup')->assertSuccessful();
+        $this->assertCount(2, Storage::disk('backups')->allFiles());
+        $this->actingAs($this->admin)->getJson('/api/backups')->assertOk()
+            ->assertJsonPath('last.status', 'partial')
+            ->assertJsonPath('last.failed', ['google'])
+            ->assertJsonPath('destinations.1.status', 'unreachable');
+        $failure = \App\Models\ActivityLog::where('action', 'backup.failed')->latest('id')->first();
+        $this->assertStringNotContainsString('.php:', $failure->description);
+        $this->assertSame('backup', $this->admin->fresh()->notifications()->first()?->data['kind']);
+        $this->assertSame(0, $this->employee->fresh()->notifications()->count());
     }
 }

@@ -15,7 +15,7 @@ import { getLanguage, languages } from "@/i18n/languages";
 import type { Locale } from "@/i18n/routing";
 import {
   ChevronDownIcon,
-  GearIcon,
+  InfoIcon as AboutIcon,
   GlobeIcon,
   InfoCircleIcon,
   LogOutIcon,
@@ -87,14 +87,15 @@ export default function UserDropdown() {
           {t("editProfile")}
         </DropdownMenuItem>
 
-        <DropdownMenuItem render={<Link to="/profile" />}>
-          <GearIcon className="size-6" />
-          {t("accountSettings")}
-        </DropdownMenuItem>
-
-        <DropdownMenuItem render={<Link to="/profile" />}>
+        {/* MYGED : « Paramètres du compte » retiré (doublon de « Modifier le profil ») */}
+        <DropdownMenuItem render={<Link to="/help" />}>
           <InfoCircleIcon className="size-6" />
           {t("support")}
+        </DropdownMenuItem>
+
+        <DropdownMenuItem render={<Link to="/about" />}>
+          <AboutIcon className="size-6" />
+          {t("about")}
         </DropdownMenuItem>
 
         <DropdownMenuSub>
