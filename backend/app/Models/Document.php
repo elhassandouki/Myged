@@ -250,7 +250,8 @@ class Document extends Model
             if ($fullText) {
                 $q->orWhereFullText(['documents.title', 'documents.description', 'documents.content_text'], $terms);
             } else {
-                $q->orWhere('documents.description', 'like', $like);
+                $q->orWhere('documents.description', 'like', $like)
+                    ->orWhere('documents.content_text', 'like', $like);
             }
         });
     }

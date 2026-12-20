@@ -31,6 +31,33 @@ MySQL      base GED (MLD docs/mld_ged.png)
 
 ## 2. Démarrage
 
+### OCR des images
+
+Lors de l'ajout d'une image ou d'un PDF comme document ou nouvelle version, le backend
+enregistre le texte extrait dans `documents.content_text`. Pour un PDF, Poppler extrait
+d'abord le texte déjà présent; si le PDF est un scan, Poppler rend jusqu'à 10 pages en images
+et Tesseract fait l'OCR. La recherche habituelle des documents inclut déjà ce champ.
+L'extraction ne bloque pas l'enregistrement si un outil ou une langue manque; l'erreur est
+inscrite dans les logs Laravel. Les autres formats ne sont pas passés à l'OCR.
+
+Sous Windows, installer Tesseract 5 et Poppler, puis ajouter les modèles `fra.traineddata`
+et `ara.traineddata` au dossier `tessdata`. L'anglais (`eng`) est fourni avec Tesseract.
+Valeurs par défaut du projet :
+
+```dotenv
+OCR_TESSERACT_BINARY='C:/Program Files/Tesseract-OCR/tesseract.exe'
+OCR_TESSERACT_DATA_PATH='C:/Users/<user>/AppData/Local/Tesseract-OCR/tessdata'
+OCR_PDFTOTEXT_BINARY='C:/path/to/poppler/Library/bin/pdftotext.exe'
+OCR_PDFTOPPM_BINARY='C:/path/to/poppler/Library/bin/pdftoppm.exe'
+OCR_TESSERACT_LANGUAGE=eng+fra+ara
+OCR_TESSERACT_TIMEOUT=90
+OCR_MAX_PDF_PAGES=10
+```
+
+Sur Linux, installer `tesseract-ocr`, `poppler-utils` et les paquets de langues voulus; les
+binaires doivent être dans le `PATH`. Le chemin des modèles est facultatif si Tesseract les
+trouve déjà.
+
 ### Backend
 
 ```bash

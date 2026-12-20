@@ -19,6 +19,21 @@ return [
     // (évite qu'un fichier HTML ou SVG s'exécute dans l'application).
     'inline_mimes' => ['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'text/plain'],
 
+    // OCR for uploaded image documents (requires the Tesseract executable).
+    'ocr' => [
+        'binary' => env('OCR_TESSERACT_BINARY', PHP_OS_FAMILY === 'Windows'
+            ? 'C:/Program Files/Tesseract-OCR/tesseract.exe'
+            : 'tesseract'),
+        'data_path' => env('OCR_TESSERACT_DATA_PATH', getenv('LOCALAPPDATA')
+            ? str_replace('\\', '/', getenv('LOCALAPPDATA')).'/Tesseract-OCR/tessdata'
+            : null),
+        'pdftotext_binary' => env('OCR_PDFTOTEXT_BINARY', 'pdftotext'),
+        'pdftoppm_binary' => env('OCR_PDFTOPPM_BINARY', 'pdftoppm'),
+        'language' => env('OCR_TESSERACT_LANGUAGE', 'eng+fra+ara'),
+        'timeout' => (int) env('OCR_TESSERACT_TIMEOUT', 90),
+        'max_pdf_pages' => (int) env('OCR_MAX_PDF_PAGES', 10),
+    ],
+
     // Tableau de bord : objectif (en %) de documents bien classés
     // (dossier + catégorie + au moins une étiquette).
     'dashboard_classification_target' => (int) env('MYGED_CLASSIFICATION_TARGET', 80),

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Document;
 use App\Support\FolderStorage;
+use App\Support\ImageTextExtractor;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -72,8 +73,12 @@ class DocumentController extends Controller
         ], $this->uploadMessages());
 
         $user = $request->user();
+        $contentText = app(ImageTextExtractor::class)->extract(
+            $request->file('file')->getRealPath(),
+            $request->file('file')->getMimeType(),
+        );
 
-        $document = DB::transaction(function () use ($data, $user, $request) {
+        $document = DB::transaction(function () use ($data, $user, $request, $contentText) {
             $document = Document::create([
                 ...collect($data)->except(['file', 'tags'])->all(),
                 'user_id' => $user->id,
@@ -81,7 +86,7 @@ class DocumentController extends Controller
                 'status' => $data['status'] ?? DocumentStatus::Active->value,
             ]);
 
-            $this->storeVersion($document, $request->file('file'), $user->id, 1, 'Version initiale');
+            $this->storeVersion($document, $request->file('file'), $user->id, 1, 'Version initiale', $contentText);
             $document->tags()->sync($data['tags'] ?? []);
 
             return $document;
@@ -200,10 +205,15 @@ class DocumentController extends Controller
             'change_note' => ['nullable', 'string', 'max:500'],
         ], $this->uploadMessages());
 
-        $version = DB::transaction(function () use ($document, $request, $data) {
+        $contentText = app(ImageTextExtractor::class)->extract(
+            $request->file('file')->getRealPath(),
+            $request->file('file')->getMimeType(),
+        );
+
+        $version = DB::transaction(function () use ($document, $request, $data, $contentText) {
             $next = (int) $document->versions()->lockForUpdate()->max('version_number') + 1;
 
-            return $this->storeVersion($document, $request->file('file'), $request->user()->id, $next, $data['change_note'] ?? null);
+            return $this->storeVersion($document, $request->file('file'), $request->user()->id, $next, $data['change_note'] ?? null, $contentText);
         });
 
         ActivityLog::record('document.version_uploaded', $document, null, ['version' => $version->version_number]);
@@ -336,7 +346,7 @@ class DocumentController extends Controller
         return fn ($q) => $q->visibleTo($user)->select(['tags.id', 'tags.name', 'tags.color', 'tags.user_id']);
     }
 
-    private function storeVersion(Document $document, UploadedFile $file, int $userId, int $number, ?string $note)
+    private function storeVersion(Document $document, UploadedFile $file, int $userId, int $number, ?string $note, ?string $contentText = null)
     {
         $extension = strtolower($file->getClientOriginalExtension());
 
@@ -350,7 +360,7 @@ class DocumentController extends Controller
             'local'
         );
 
-        return $document->versions()->create([
+        $version = $document->versions()->create([
             'user_id' => $userId,
             'version_number' => $number,
             'original_name' => $file->getClientOriginalName(),
@@ -361,5 +371,11 @@ class DocumentController extends Controller
             'checksum' => hash_file('sha256', $file->getRealPath()),
             'change_note' => $note,
         ]);
+
+        if ($contentText !== null) {
+            $document->forceFill(['content_text' => $contentText])->save();
+        }
+
+        return $version;
     }
 }

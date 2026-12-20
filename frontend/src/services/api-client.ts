@@ -89,14 +89,30 @@ async function refreshCsrfCookie(): Promise<void> {
 }
 
 async function toApiError(response: Response): Promise<ApiError> {
-  const body = (await response.json().catch(() => null)) as {
-    message?: string;
-    errors?: Record<string, string[]>;
-  } | null;
+  const raw = await response.text().catch(() => "");
+  type ErrorBody = { message?: string; errors?: Record<string, string[]> };
+  let body: ErrorBody | null = null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed === "object" && parsed !== null) body = parsed as ErrorBody;
+  } catch {
+    // PHP startup errors and fatal errors can return HTML even for API requests.
+  }
   const errors = body?.errors ?? {};
   const firstError = Object.values(errors)[0]?.[0];
+  const readableBody = raw
+    .replace(/<br\s*\/?\s*>/gi, " ")
+    .replace(/<\/(?:p|div|b|h[1-6])\s*>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0*39;|&#x0*27;/gi, "'")
+    .replace(/&amp;/gi, "&")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 500);
   return new ApiError(
-    firstError ?? body?.message ?? `Request failed (${response.status}).`,
+    firstError ?? body?.message ?? readableBody ?? `Request failed (${response.status}).`,
     response.status,
     errors,
   );
@@ -150,7 +166,12 @@ export async function api<T>(
   const response = await send(path, options);
   if (!response.ok) throw await toApiError(response);
   if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  const fallbackResponse = response.clone();
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw await toApiError(fallbackResponse);
+  }
 }
 
 /** Sérialise un objet en FormData (tableaux → `cle[]`, booléens → 1/0, null ignoré). */
