@@ -1,16 +1,24 @@
 import RequirePermission from "@/features/auth/require-permission";
+import { lazyWithReload } from "@/utils/lazy-with-reload";
 import type { ReactNode } from "react";
-import BackupsPage from "./backups/backups-page";
-import GedDashboardPage from "./dashboard";
-import DocumentDetailPage from "./documents/document-detail-page";
 import { gedNavPermissions } from "./navigation";
-import DepartmentsPage from "./organization/departments";
-import UsersPage from "./organization/users";
-import GedProfilePage from "./profile";
-import ResourcePage from "./resource-page";
-import SecurityPage from "./security-page";
-import AboutPage from "@/features/ged/help/about-page";
-import HelpPage from "@/features/ged/help/help-page";
+
+// MYGED : chaque page est téléchargée à sa première ouverture (React.lazy).
+// Le <Suspense> qui affiche « Chargement… » est posé dans App.tsx, sous le menu.
+const GedDashboardPage = lazyWithReload(() => import("./dashboard"));
+const GedProfilePage = lazyWithReload(() => import("./profile"));
+const HelpPage = lazyWithReload(() => import("./help/help-page"));
+const AboutPage = lazyWithReload(() => import("./help/about-page"));
+const DepartmentsPage = lazyWithReload(
+  () => import("./organization/departments"),
+);
+const UsersPage = lazyWithReload(() => import("./organization/users"));
+const BackupsPage = lazyWithReload(() => import("./backups/backups-page"));
+const ResourcePage = lazyWithReload(() => import("./resource-page"));
+const DocumentDetailPage = lazyWithReload(
+  () => import("./documents/document-detail-page"),
+);
+const SecurityPage = lazyWithReload(() => import("./security-page"));
 
 const guard = (key: string, element: ReactNode) => (
   <RequirePermission permission={gedNavPermissions[key]}>

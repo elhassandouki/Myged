@@ -82,6 +82,7 @@ export function exportDashboardCsv(
     data.period.current.start,
     data.uploads_series.previous.length,
     locale,
+    data.period.unit,
   );
   rows.push([
     t("widgets.uploads-chart.title"),
@@ -95,7 +96,13 @@ export function exportDashboardCsv(
       label,
       data.uploads_series.current[index] ?? "",
       data.uploads_series.previous[index] ?? 0,
-      previousBucketLabel(key, data.period.previous.start, index, locale),
+      previousBucketLabel(
+        key,
+        data.period.previous.start,
+        index,
+        locale,
+        data.period.unit,
+      ),
       data.downloads_series[index] ?? "",
     ]);
   });
@@ -146,7 +153,10 @@ export function exportDashboardCsv(
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `tableau-de-bord-${key}-${data.period.current.now.slice(0, 10)}.csv`;
+  link.download =
+    key === "custom"
+      ? `tableau-de-bord-${data.period.current.start.slice(0, 10)}-au-${data.period.current.end.slice(0, 10)}.csv`
+      : `tableau-de-bord-${key}-${data.period.current.now.slice(0, 10)}.csv`;
   document.body.appendChild(link);
   link.click();
   link.remove();

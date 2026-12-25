@@ -96,7 +96,7 @@ class LoadDemoData extends Command
             ['youssef@ged.test', 'password', 'Employé (Finance)'],
             ['karim@ged.test', 'password', 'Lecteur'],
         ]);
-        $this->info('Données de démonstration prêtes. Code de réinitialisation du mot de passe en démonstration : 0000.');
+        $this->info('Données de démonstration prêtes.');
 
         return self::SUCCESS;
     }

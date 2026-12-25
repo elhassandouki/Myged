@@ -22,14 +22,18 @@ use Throwable;
  *  2. POST /api/password/verify  { email, code }         → code vérifié
  *  3. POST /api/password/reset   { email, code, password, password_confirmation }
  *
- * Le code (haché) est gardé dans la table Laravel « password_reset_tokens » ;
- * il expire après myged.password_reset.expires_minutes. En démonstration
- * (PASSWORD_RESET_DEMO_CODE, « 0000 » hors production), le code est toujours
- * celui-ci. La réponse de l'étape 1 ne dit jamais si l'adresse existe.
+ * Le code est tiré au hasard à chaque demande : 5 chiffres (00000 à 99999),
+ * envoyé par e-mail, gardé haché dans la table Laravel « password_reset_tokens »,
+ * valable myged.password_reset.expires_minutes et 5 essais au plus. Une nouvelle
+ * demande remplace l'ancien code. La réponse de l'étape 1 ne dit jamais si
+ * l'adresse existe.
  */
 class PasswordResetController extends Controller
 {
     private const MAX_ATTEMPTS = 5;
+
+    /** Nombre de chiffres du code envoyé par e-mail. */
+    private const CODE_LENGTH = 5;
 
     public function forgot(Request $request): JsonResponse
     {
@@ -38,8 +42,8 @@ class PasswordResetController extends Controller
 
         $user = User::where('email', $email)->first();
         if ($user && $user->is_active) {
-            $demoCode = $this->demoCode();
-            $code = $demoCode ?? str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            // random_int : générateur cryptographiquement sûr
+            $code = str_pad((string) random_int(0, 10 ** self::CODE_LENGTH - 1), self::CODE_LENGTH, '0', STR_PAD_LEFT);
 
             DB::table('password_reset_tokens')->updateOrInsert(
                 ['email' => $user->email],
@@ -50,7 +54,7 @@ class PasswordResetController extends Controller
             try {
                 $user->notify(new PasswordResetCode($code, $this->expiresMinutes()));
             } catch (Throwable $exception) {
-                // L'envoi de l'e-mail ne doit pas bloquer la démonstration (MAIL_MAILER mal réglé…)
+                // Un e-mail non parti (MAIL_* mal réglé…) ne doit pas révéler si l'adresse existe
                 Log::warning('Code de réinitialisation non envoyé par e-mail.', ['error' => mb_substr($exception->getMessage(), 0, 300)]);
             }
 
@@ -60,8 +64,7 @@ class PasswordResetController extends Controller
         return response()->json([
             'message' => 'Si cette adresse correspond à un compte actif, un code de réinitialisation vient d\'être envoyé.',
             'expires_minutes' => $this->expiresMinutes(),
-            'demo' => $this->demoCode() !== null,
-            'demo_code' => $this->demoCode(),
+            'code_length' => self::CODE_LENGTH,
         ]);
     }
 
@@ -69,8 +72,8 @@ class PasswordResetController extends Controller
     {
         $data = $request->validate([
             'email' => ['required', 'email', 'max:191'],
-            'code' => ['required', 'string', 'max:10'],
-        ]);
+            'code' => ['required', 'string', 'regex:/^\s*\d{'.self::CODE_LENGTH.'}\s*$/'],
+        ], ['code.regex' => $this->codeFormatMessage()]);
         $this->checkCode($data['email'], $data['code']);
 
         return response()->json(['valid' => true]);
@@ -80,9 +83,10 @@ class PasswordResetController extends Controller
     {
         $data = $request->validate([
             'email' => ['required', 'email', 'max:191'],
-            'code' => ['required', 'string', 'max:10'],
+            'code' => ['required', 'string', 'regex:/^\s*\d{'.self::CODE_LENGTH.'}\s*$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
+            'code.regex' => $this->codeFormatMessage(),
             'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
             'password.confirmed' => 'Les deux mots de passe ne sont pas identiques.',
         ]);
@@ -123,11 +127,9 @@ class PasswordResetController extends Controller
         return $user;
     }
 
-    private function demoCode(): ?string
+    private function codeFormatMessage(): string
     {
-        $code = config('myged.password_reset.demo_code');
-
-        return filled($code) ? (string) $code : null;
+        return 'Le code contient '.self::CODE_LENGTH.' chiffres.';
     }
 
     private function expiresMinutes(): int

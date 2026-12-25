@@ -21,9 +21,8 @@ return [
 
     // OCR for uploaded image documents (requires the Tesseract executable).
     // MYGED : mot de passe oublié. Code de démonstration (toujours le même, affiché sur la page) :
-    // « 0000 » par défaut hors production ; PASSWORD_RESET_DEMO_CODE= (vide) pour un vrai code à 6 chiffres.
+    // Mot de passe oublié : code aléatoire à 5 chiffres envoyé par e-mail.
     'password_reset' => [
-        'demo_code' => env('PASSWORD_RESET_DEMO_CODE', env('APP_ENV', 'production') === 'production' ? null : '0000'),
         'expires_minutes' => (int) env('PASSWORD_RESET_EXPIRES_MINUTES', 15),
     ],
 

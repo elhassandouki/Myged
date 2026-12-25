@@ -1,9 +1,16 @@
 /**
  * Périodes du tableau de bord : libellés des dates, des axes et des évolutions.
  */
-import type { DashboardPeriod } from "@/features/ged/api/types";
+import type { DashboardPeriod, DashboardUnit } from "@/features/ged/api/types";
 
+/** Périodes proposées en onglets ; « custom » (du … au …) s'y ajoute. */
 export const PERIODS: DashboardPeriod[] = ["day", "week", "month", "year"];
+
+const addDays = (value: Date, days: number) => {
+  const day = new Date(value);
+  day.setDate(value.getDate() + days);
+  return day;
+};
 
 const date = (value: string) => new Date(value);
 
@@ -23,6 +30,25 @@ export function rangeLabel(
   locale: string,
 ): string {
   switch (key) {
+    case "custom": {
+      const from = date(start);
+      const to = date(end);
+      const full: Intl.DateTimeFormatOptions = {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      };
+      if (from.toDateString() === to.toDateString()) {
+        return format(start, locale, { weekday: "short", ...full });
+      }
+      const sameYear = from.getFullYear() === to.getFullYear();
+      const first = format(
+        start,
+        locale,
+        sameYear ? { day: "numeric", month: "short" } : full,
+      );
+      return `${first} – ${format(end, locale, full)}`;
+    }
     case "day":
       return format(start, locale, {
         weekday: "short",
@@ -58,10 +84,25 @@ export function axisLabels(
   start: string,
   count: number,
   locale: string,
+  unit?: DashboardUnit,
 ): string[] {
   const origin = date(start);
   return Array.from({ length: count }, (_, index) => {
     switch (key) {
+      case "custom":
+        if (unit === "hour") return `${String(index).padStart(2, "0")}h`;
+        if (unit === "month") {
+          return new Intl.DateTimeFormat(locale, {
+            month: "short",
+            year: "2-digit",
+          }).format(
+            new Date(origin.getFullYear(), origin.getMonth() + index, 1),
+          );
+        }
+        return new Intl.DateTimeFormat(locale, {
+          day: "numeric",
+          month: "short",
+        }).format(addDays(origin, index));
       case "day":
         return `${String(index).padStart(2, "0")}h`;
       case "week": {
@@ -88,9 +129,23 @@ export function previousBucketLabel(
   previousStart: string,
   index: number,
   locale: string,
+  unit?: DashboardUnit,
 ): string {
   const origin = date(previousStart);
   switch (key) {
+    case "custom":
+      if (unit === "hour") return `${String(index).padStart(2, "0")}h`;
+      if (unit === "month") {
+        return new Intl.DateTimeFormat(locale, {
+          month: "long",
+          year: "numeric",
+        }).format(new Date(origin.getFullYear(), origin.getMonth() + index, 1));
+      }
+      return new Intl.DateTimeFormat(locale, {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      }).format(addDays(origin, index));
     case "day":
       return `${String(index).padStart(2, "0")}h`;
     case "week":

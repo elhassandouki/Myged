@@ -356,3 +356,44 @@ Tests : `php artisan test --filter=GedApiTest` → 26 tests (tri et filtres des 
 
 Tests : `php artisan test --filter=GedApiTest` → 28 tests (filtres de la page Documents, e-mail de réinitialisation, e-mails de sauvegarde).
 
+## Mise à jour du 25 décembre 2026 — nettoyage du kit Laravel et des pages de démonstration
+
+| Élément | Ce qui change |
+| --- | --- |
+| Kit Laravel (backend) | Retirés : application Inertia (`resources/js`, `resources/css`, `app.blade.php`), routes web et réglages (`routes/settings.php`, contrôleurs et requêtes `Settings`), Fortify (inscription `/register`, connexion web `/login`, double authentification, passkeys, `FortifyServiceProvider`, `app/Actions/Fortify`), middlewares Inertia, commande `install:features`, Docker et Sail, outils JavaScript du kit (`package.json`, `vite.config.ts`…), tests hérités du kit. La connexion passe uniquement par `POST /api/login`. |
+| Routes web | `routes/web.php` ne contient plus que `/`, qui renvoie vers le frontend (la route publique `/test-mail` est supprimée). Un visiteur non connecté est envoyé vers `/signin` du frontend ; l'API répond 401 en JSON. Tant que le paquet Fortify est installé, `AppServiceProvider` empêche le chargement de ses routes. |
+| Paquets Composer | `inertiajs/inertia-laravel`, `laravel/fortify`, `laravel/wayfinder`, `laravel/chisel` et `laravel/sail` sont retirés par le script `nettoyage-kit-et-demo.bat`. Les migrations (passkeys, double authentification) restent : structure de la base inchangée. |
+| Pages de démonstration (frontend) | Les 14 pages TailAdmin (`/ecommerce`, `/calendar`, `/buttons`…) et leurs fichiers sont retirés ; ces adresses affichent la page 404. Images et carte de ces pages retirées de `public/`. Seule la page 404 est conservée, traduite et au nom d'E-docyra. Application compilée : 2,1 Mo au lieu de 3,0 Mo (610 Ko compressé au lieu de 886 Ko). |
+| Langues | Fichiers allemand et espagnol supprimés (`src/messages`, `src/features/i18n`, drapeaux). Traductions complétées : 64 textes ajoutés en arabe (droits des comptes, partages, liens publics, page 404), 13 en anglais (menus, en-tête, page 404). |
+
+Tests : `php artisan test` → 30 tests, tous liés à l'API de la GED (les tests du kit sont retirés).
+
+## Mise à jour du 25 décembre 2026 — chargement des pages à la demande (React.lazy)
+
+| Élément | Ce qui change |
+| --- | --- |
+| Pages | Chaque page est un fichier JavaScript séparé, téléchargé à sa première ouverture (`React.lazy`) : routes de la GED (`features/ged/routes.tsx`), connexion, mot de passe oublié, lien public, page 404 et mise en page (menu, en-tête) dans `App.tsx`. Pendant le téléchargement, « Chargement… » s'affiche à la place du contenu ; le menu et l'en-tête restent visibles (`components/shared/page-loader.tsx`). |
+| Graphiques | La courbe des dépôts (ApexCharts, la moitié du poids de l'application) est dans `features/ged/dashboard/uploads-chart.tsx`, chargée à part : les chiffres du tableau de bord s'affichent sans l'attendre. |
+| Mise à jour du site | Après un nouveau `npm run build`, les anciens fichiers n'existent plus : si un téléchargement échoue, la page se recharge une fois d'elle-même (`utils/lazy-with-reload.ts`). |
+| Poids mesuré (build de production) | Page de connexion : 603 Ko (191 Ko compressé) au lieu de 2,1 Mo (610 Ko compressé). Après connexion, le tableau de bord ajoute 1,3 Mo dont 986 Ko de graphiques ; une page comme Documents ajoute 94 Ko. |
+| Traductions | « Dashboard » dans le menu et « Home » dans le fil d'Ariane apparaissaient en anglais en français et en arabe : « Tableau de bord » / « لوحة القيادة », « Accueil » / « الرئيسية ». |
+
+## Mise à jour du 25 décembre 2026 — tableau de bord : période personnalisée et PDF E-docyra
+
+| Élément | Ce qui change |
+| --- | --- |
+| Période personnalisée | Nouvel onglet « Personnalisée » à côté de Aujourd'hui / Semaine / Mois / Année : deux calendriers « Du » et « Au » (pré-remplis avec la période affichée, mémorisés sur le navigateur). Comparaison avec la période de même durée juste avant. Graphique par heure (un seul jour), par jour (jusqu'à 92 jours) ou par mois au-delà. API : `GET /api/dashboard?period=custom&date_from=AAAA-MM-JJ&date_to=AAAA-MM-JJ` (dates inversées remises dans l'ordre, date future ramenée à aujourd'hui, 10 ans au plus ; dates invalides → semaine en cours). La réponse indique `period.unit` (`hour`, `day`, `month`) et `period.days`. L'export CSV suit la période choisie. |
+| PDF (« Exporter › PDF ») | Même dessin que les e-mails : en haut le logo E-docyra, « Agadir, le … » et le court trait bleu ; « Objet : rapport du tableau de bord — période (dates) » puis la période comparée ; en bas « E-docyra », le site et la bande dégradée. En-tête et pied de page se répètent sur chaque page ; rapport centré sur une page A4 portrait, widgets sur deux colonnes, sans coupure au milieu d'un widget, imprimé en clair même en mode sombre (`features/ged/dashboard/report-frame.tsx`, `dashboard.css`). Ville, site et date viennent de l'API (`report.city`, `report.website`, `report.date` : réglages `MYGED_MAIL_CITY` et `MYGED_MAIL_WEBSITE`). |
+| Arabe | « لوحة التحكم » remplace « لوحة القيادة » (menu et page 404). |
+
+Tests : `php artisan test` → 31 tests (période personnalisée : bornes, comparaison, regroupement par jour, par mois et par heure, dates invalides).
+
+## Mise à jour du 25 décembre 2026 — code de réinitialisation aléatoire
+
+| Élément | Ce qui change |
+| --- | --- |
+| Mot de passe oublié | Le code fixe « 0000 » est supprimé. Chaque demande tire au hasard un code de 5 chiffres (`random_int`, de 00000 à 99999), envoyé par e-mail et gardé haché ; une nouvelle demande remplace l'ancien code. Toujours valable 15 minutes (`PASSWORD_RESET_EXPIRES_MINUTES`) et 5 essais au plus. Un code qui n'a pas 5 chiffres est refusé avec « Le code contient 5 chiffres. » sans compter d'essai. |
+| Réglages | `PASSWORD_RESET_DEMO_CODE` n'existe plus et n'a plus d'effet (la ligne peut être retirée de `.env`). Sans serveur d'e-mail (`MAIL_MAILER=log`), l'e-mail et son code sont écrits dans `storage/logs/laravel.log`. |
+| Page et aide | Page « Mot de passe oublié » : champ à 5 chiffres, plus de message « Mode démonstration ». Réponse de la FAQ mise à jour. |
+
+Tests : `php artisan test` → 31 tests (code à 5 chiffres, codes différents d'une demande à l'autre, seul le dernier valable, format refusé, limite d'essais).

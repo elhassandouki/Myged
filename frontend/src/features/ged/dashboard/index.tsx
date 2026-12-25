@@ -1,7 +1,12 @@
 /**
  * Tableau de bord GED (remplace le tableau de bord e-commerce du template sur « / »).
- * Données : GET /api/dashboard?period=day|week|month|year (statistiques filtrées
- * selon les droits de l'utilisateur, comparées à la période précédente).
+ * Données : GET /api/dashboard?period=day|week|month|year, ou
+ * period=custom&date_from=…&date_to=… (période personnalisée « du … au … ») ;
+ * statistiques filtrées selon les droits de l'utilisateur, comparées à la
+ * période précédente de même durée.
+ *
+ * Export PDF : impression du tableau de bord dans la mise en page E-docyra
+ * (report-frame.tsx : en-tête, « Objet », pied de page, rapport centré).
  *
  * Personnalisation : bouton « Personnaliser » → on déplace les widgets par
  * glisser-déposer, on change leur largeur, on les retire (croix) ou on en
@@ -27,6 +32,7 @@ import {
 } from "@/components/ui/dropdown";
 import { useAuth } from "@/features/auth/use-auth";
 import type { DashboardData, DashboardPeriod } from "@/features/ged/api/types";
+import DatePicker from "@/features/ged/components/date-picker";
 import { AlertMessage, EmptyState } from "@/features/ged/components/ged-ui";
 import { useLocale, useTranslations } from "@/i18n";
 import { api, errorMessage } from "@/services/api-client";
@@ -46,6 +52,7 @@ import {
   type WidgetPlacement,
 } from "./layout";
 import { PERIODS, rangeLabel } from "./period";
+import { ReportFrame } from "./report-frame";
 import {
   WIDGET_ICONS,
   renderWidgetContent,
@@ -53,17 +60,70 @@ import {
 } from "./widgets";
 
 const PERIOD_KEY = "myged.dashboard.period";
+const RANGE_KEY = "myged.dashboard.range";
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+type DateRange = { from: string; to: string };
 
 function initialPeriod(): DashboardPeriod {
   try {
     const value = window.localStorage.getItem(PERIOD_KEY);
-    if (value && (PERIODS as string[]).includes(value)) {
+    if (
+      value &&
+      (value === "custom" || (PERIODS as string[]).includes(value))
+    ) {
       return value as DashboardPeriod;
     }
   } catch {
     // stockage indisponible
   }
   return "week";
+}
+
+/** Dernière période personnalisée choisie (« du … au … »). */
+function initialRange(): DateRange {
+  try {
+    const saved = JSON.parse(
+      window.localStorage.getItem(RANGE_KEY) ?? "null",
+    ) as Partial<DateRange> | null;
+    if (
+      saved &&
+      ISO_DAY.test(saved.from ?? "") &&
+      ISO_DAY.test(saved.to ?? "")
+    ) {
+      return { from: saved.from!, to: saved.to! };
+    }
+  } catch {
+    // stockage indisponible ou valeur illisible
+  }
+  return { from: "", to: "" };
+}
+
+/** Paramètres de GET /api/dashboard ; null tant que les deux dates manquent. */
+function dashboardQuery(
+  period: DashboardPeriod,
+  range: DateRange,
+): string | null {
+  if (period !== "custom") return `period=${period}`;
+  if (!ISO_DAY.test(range.from) || !ISO_DAY.test(range.to)) return null;
+  const [from, to] =
+    range.from <= range.to ? [range.from, range.to] : [range.to, range.from];
+  return `period=custom&date_from=${from}&date_to=${to}`;
+}
+
+/** Impression en clair même si l'interface est en mode sombre. */
+function printReport() {
+  const root = document.documentElement;
+  const dark = root.classList.contains("dark");
+  if (dark) root.classList.remove("dark");
+  const restore = () => {
+    if (dark) root.classList.add("dark");
+    window.removeEventListener("afterprint", restore);
+  };
+  window.addEventListener("afterprint", restore);
+  window.print();
+  // Certains navigateurs n'envoient pas « afterprint » : on rétablit quand même.
+  window.setTimeout(restore, 1000);
 }
 
 export default function GedDashboardPage() {
@@ -73,10 +133,10 @@ export default function GedDashboardPage() {
   const { user } = useAuth();
 
   const [period, setPeriod] = useState<DashboardPeriod>(initialPeriod);
+  const [range, setRange] = useState<DateRange>(initialRange);
   const [data, setData] = useState<DashboardData | null>(null);
-  const [loadedPeriod, setLoadedPeriod] = useState<DashboardPeriod | null>(
-    null,
-  );
+  const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
+  const query = dashboardQuery(period, range);
   const [error, setError] = useState("");
 
   const [layout, setLayout] = useState<WidgetPlacement[]>(() =>
@@ -92,12 +152,14 @@ export default function GedDashboardPage() {
   const addButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    // Période personnalisée incomplète : on garde l'affichage précédent
+    if (!query) return;
     let active = true;
-    api<DashboardData>(`/dashboard?period=${period}`)
+    api<DashboardData>(`/dashboard?${query}`)
       .then((result) => {
         if (!active) return;
         setData(result);
-        setLoadedPeriod(period);
+        setLoadedQuery(query);
         setError("");
       })
       .catch((err: unknown) => {
@@ -106,10 +168,26 @@ export default function GedDashboardPage() {
     return () => {
       active = false;
     };
-  }, [period]);
+  }, [query]);
+
+  const changeRange = (next: DateRange) => {
+    setRange(next);
+    try {
+      window.localStorage.setItem(RANGE_KEY, JSON.stringify(next));
+    } catch {
+      // stockage indisponible
+    }
+  };
 
   const changePeriod = (next: DashboardPeriod) => {
     setPeriod(next);
+    // Première période personnalisée : on part des dates affichées
+    if (next === "custom" && !range.from && !range.to && data) {
+      changeRange({
+        from: data.period.current.start.slice(0, 10),
+        to: data.period.current.now.slice(0, 10),
+      });
+    }
     try {
       window.localStorage.setItem(PERIOD_KEY, next);
     } catch {
@@ -200,9 +278,9 @@ export default function GedDashboardPage() {
 
   // ------------------------------------------------------------ rendu
   const ctx: WidgetContext | null = data
-    ? { data, period: loadedPeriod ?? period, locale, t, tGed }
+    ? { data, period: data.period.key, locale, t, tGed }
     : null;
-  const refreshing = data !== null && loadedPeriod !== period;
+  const refreshing = data !== null && query !== null && loadedQuery !== query;
   const subtitle = data
     ? t("subtitle", {
         current: t(`periods.${data.period.key}`),
@@ -333,162 +411,225 @@ export default function GedDashboardPage() {
   return (
     <>
       <PageMeta title={t("title")} description={t("description")} />
-      <div className="ged-dashboard-print flex flex-col gap-5">
-        <header className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-bold tracking-tight text-gray-800 dark:text-white/90">
-              {editing ? t("edit.title") : t("title")}
-            </h1>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              {editing ? t("edit.subtitle") : subtitle}
-            </p>
-            {!editing && (
-              <div
-                role="group"
-                aria-label={t("periodLabel")}
-                className="ged-no-print mt-3 grid w-full grid-cols-4 gap-0.5 rounded-xl bg-gray-100 p-1 sm:inline-flex sm:w-auto dark:bg-white/5"
-              >
-                {PERIODS.map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={period === key}
-                    onClick={() => changePeriod(key)}
-                    className={segmentClass(period === key)}
-                  >
-                    {t(`periods.${key}`)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {editing ? (
-            <div className="ged-no-print flex shrink-0 flex-wrap items-center gap-2">
-              <Button variant="ghost" type="button" onClick={resetDraft}>
-                {t("edit.reset")}
-              </Button>
-              <Button variant="outline" type="button" onClick={cancelEditing}>
-                {t("edit.cancel")}
-              </Button>
-              <Button type="button" onClick={saveEditing}>
-                <span className="[&_svg]:size-4">{WIDGET_ICONS.check}</span>
-                {t("edit.save")}
-              </Button>
-            </div>
-          ) : (
-            <div className="ged-no-print flex shrink-0 flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                type="button"
-                onClick={startEditing}
-                disabled={!data}
-              >
-                <span className="[&_svg]:size-4">{WIDGET_ICONS.pen}</span>
-                {t("customize")}
-              </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button type="button" disabled={!data}>
-                      <span className="[&_svg]:size-4">
-                        {WIDGET_ICONS.download}
-                      </span>
-                      {t("export")}
-                    </Button>
-                  }
-                />
-                <DropdownMenuContent align="end" className="min-w-56">
-                  <DropdownMenuItem
-                    onClick={() =>
-                      data &&
-                      exportDashboardCsv(data, shownLayout, { t, tGed, locale })
-                    }
-                  >
-                    {WIDGET_ICONS.table}
-                    {t("exportCsv")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => window.print()}>
-                    {WIDGET_ICONS.printer}
-                    {t("exportPdf")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          )}
-        </header>
-
-        {editing && (
-          <div className="ged-no-print flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
-            <span className="mt-0.5 shrink-0 [&_svg]:size-4">
-              {WIDGET_ICONS.pen}
-            </span>
-            <p id="ged-dashboard-drag-help">{t("edit.hint")}</p>
-          </div>
-        )}
-
-        <AlertMessage>{error}</AlertMessage>
-
-        {!data && !error ? (
-          <EmptyState>{tGed("loading")}</EmptyState>
-        ) : data ? (
-          <div
-            className={cn(
-              "transition-opacity duration-300",
-              refreshing && "opacity-70",
-            )}
-            aria-busy={refreshing}
-          >
-            {shownLayout.length === 0 && !editing ? (
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-gray-300 p-10 text-center dark:border-gray-700">
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {t("edit.emptyDashboard")}
+      <div className="ged-dashboard-print">
+        <ReportFrame data={data} locale={locale} t={t}>
+          <div className="flex flex-col gap-5">
+            <header className="ged-no-print flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-2xl font-bold tracking-tight text-gray-800 dark:text-white/90">
+                  {editing ? t("edit.title") : t("title")}
+                </h1>
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                  {editing ? t("edit.subtitle") : subtitle}
                 </p>
-                <Button type="button" onClick={startEditing}>
-                  {t("customize")}
-                </Button>
+                {!editing && (
+                  <div
+                    role="group"
+                    aria-label={t("periodLabel")}
+                    className="ged-no-print mt-3 flex w-full flex-wrap gap-0.5 rounded-xl bg-gray-100 p-1 sm:inline-flex sm:w-auto dark:bg-white/5"
+                  >
+                    {PERIODS.map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={period === key}
+                        onClick={() => changePeriod(key)}
+                        className={cn(
+                          segmentClass(period === key),
+                          "flex-1 sm:flex-none",
+                        )}
+                      >
+                        {t(`periods.${key}`)}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      aria-pressed={period === "custom"}
+                      onClick={() => changePeriod("custom")}
+                      className={cn(
+                        segmentClass(period === "custom"),
+                        "flex-1 sm:flex-none",
+                      )}
+                    >
+                      {t("customTab")}
+                    </button>
+                  </div>
+                )}
+                {!editing && period === "custom" && (
+                  <div className="ged-no-print mt-3 flex flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="w-full sm:w-44">
+                        <DatePicker
+                          value={range.from}
+                          onChange={(value) =>
+                            changeRange({ ...range, from: value })
+                          }
+                          placeholder={tGed("filters.dateFrom")}
+                          ariaLabel={tGed("filters.dateFrom")}
+                        />
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="hidden text-gray-400 sm:inline rtl:rotate-180"
+                      >
+                        →
+                      </span>
+                      <div className="w-full sm:w-44">
+                        <DatePicker
+                          value={range.to}
+                          onChange={(value) =>
+                            changeRange({ ...range, to: value })
+                          }
+                          placeholder={tGed("filters.dateTo")}
+                          ariaLabel={tGed("filters.dateTo")}
+                        />
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {t("customHint")}
+                    </p>
+                  </div>
+                )}
               </div>
-            ) : (
-              <DashboardGrid
-                layout={shownLayout}
-                editing={editing}
-                onReorder={setDraft}
-                renderWidget={renderWidget}
-                enteringIds={entering}
-                leavingId={leaving}
-                announce={announce}
-              />
-            )}
+
+              {editing ? (
+                <div className="ged-no-print flex shrink-0 flex-wrap items-center gap-2">
+                  <Button variant="ghost" type="button" onClick={resetDraft}>
+                    {t("edit.reset")}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={cancelEditing}
+                  >
+                    {t("edit.cancel")}
+                  </Button>
+                  <Button type="button" onClick={saveEditing}>
+                    <span className="[&_svg]:size-4">{WIDGET_ICONS.check}</span>
+                    {t("edit.save")}
+                  </Button>
+                </div>
+              ) : (
+                <div className="ged-no-print flex shrink-0 flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={startEditing}
+                    disabled={!data}
+                  >
+                    <span className="[&_svg]:size-4">{WIDGET_ICONS.pen}</span>
+                    {t("customize")}
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button type="button" disabled={!data}>
+                          <span className="[&_svg]:size-4">
+                            {WIDGET_ICONS.download}
+                          </span>
+                          {t("export")}
+                        </Button>
+                      }
+                    />
+                    <DropdownMenuContent align="end" className="min-w-56">
+                      <DropdownMenuItem
+                        onClick={() =>
+                          data &&
+                          exportDashboardCsv(data, shownLayout, {
+                            t,
+                            tGed,
+                            locale,
+                          })
+                        }
+                      >
+                        {WIDGET_ICONS.table}
+                        {t("exportCsv")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={printReport}>
+                        {WIDGET_ICONS.printer}
+                        {t("exportPdf")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              )}
+            </header>
 
             {editing && (
-              <button
-                ref={addButtonRef}
-                type="button"
-                onClick={() => {
-                  setPicked(new Set());
-                  setPickerOpen(true);
-                }}
-                disabled={available.length === 0}
-                className="mt-5 flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gray-300 bg-white px-4 py-8 text-gray-600 transition hover:border-brand-400 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-white/[0.02] dark:text-gray-300"
-              >
-                <span className="flex size-10 items-center justify-center rounded-full bg-brand-50 text-brand-500 dark:bg-brand-500/10 [&_svg]:size-5">
-                  {WIDGET_ICONS.plus}
+              <div className="ged-no-print flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
+                <span className="mt-0.5 shrink-0 [&_svg]:size-4">
+                  {WIDGET_ICONS.pen}
                 </span>
-                <span className="text-base font-semibold">{t("edit.add")}</span>
-                <span className="text-xs text-gray-500 dark:text-gray-400">
-                  {t("edit.addAvailable", {
-                    count: available.length,
-                    names: available.map(widgetName).join(", "),
-                  })}
-                </span>
-              </button>
+                <p id="ged-dashboard-drag-help">{t("edit.hint")}</p>
+              </div>
             )}
-          </div>
-        ) : null}
 
-        <p aria-live="polite" className="sr-only">
-          {live}
-        </p>
+            <AlertMessage>{error}</AlertMessage>
+
+            {!data && !error ? (
+              <EmptyState>{tGed("loading")}</EmptyState>
+            ) : data ? (
+              <div
+                className={cn(
+                  "transition-opacity duration-300",
+                  refreshing && "opacity-70",
+                )}
+                aria-busy={refreshing}
+              >
+                {shownLayout.length === 0 && !editing ? (
+                  <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-gray-300 p-10 text-center dark:border-gray-700">
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      {t("edit.emptyDashboard")}
+                    </p>
+                    <Button type="button" onClick={startEditing}>
+                      {t("customize")}
+                    </Button>
+                  </div>
+                ) : (
+                  <DashboardGrid
+                    layout={shownLayout}
+                    editing={editing}
+                    onReorder={setDraft}
+                    renderWidget={renderWidget}
+                    enteringIds={entering}
+                    leavingId={leaving}
+                    announce={announce}
+                  />
+                )}
+
+                {editing && (
+                  <button
+                    ref={addButtonRef}
+                    type="button"
+                    onClick={() => {
+                      setPicked(new Set());
+                      setPickerOpen(true);
+                    }}
+                    disabled={available.length === 0}
+                    className="mt-5 flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gray-300 bg-white px-4 py-8 text-gray-600 transition hover:border-brand-400 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-white/[0.02] dark:text-gray-300"
+                  >
+                    <span className="flex size-10 items-center justify-center rounded-full bg-brand-50 text-brand-500 dark:bg-brand-500/10 [&_svg]:size-5">
+                      {WIDGET_ICONS.plus}
+                    </span>
+                    <span className="text-base font-semibold">
+                      {t("edit.add")}
+                    </span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                      {t("edit.addAvailable", {
+                        count: available.length,
+                        names: available.map(widgetName).join(", "),
+                      })}
+                    </span>
+                  </button>
+                )}
+              </div>
+            ) : null}
+
+            <p aria-live="polite" className="sr-only">
+              {live}
+            </p>
+          </div>
+        </ReportFrame>
       </div>
 
       <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>

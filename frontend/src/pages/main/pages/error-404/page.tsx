@@ -1,14 +1,19 @@
 import { PageMeta } from "@/components/shared/page-meta";
+import { useTranslations } from "@/i18n";
 import Error404 from "./index";
 
+/** MYGED : page 404 traduite (fr / en / ar) au nom d'E-docyra. */
 export default function Error404Page() {
+  const t = useTranslations("notFound");
+
   return (
     <div>
-      <PageMeta
-        title="React.js 404 Page | TailAdmin - React.js Admin Dashboard Template"
-        description="This is React.js 404  page for TailAdmin - React.js Tailwind CSS Admin Dashboard Template"
+      <PageMeta title={t("metaTitle")} description={t("message")} />
+      <Error404
+        title={t("error")}
+        description={t("message")}
+        homeLinkText={t("backHome")}
       />
-      <Error404 />
     </div>
   );
 }

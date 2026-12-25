@@ -588,6 +588,57 @@ class GedApiTest extends TestCase
             ->assertJsonCount(31, 'uploads_series.current');
     }
 
+    public function test_dashboard_custom_period_between_two_dates(): void
+    {
+        // 9 et 16 décembre : un dépôt chacun ; 2 novembre : un dépôt dans la période précédente
+        $this->travelTo(now()->setDate(2026, 11, 2)->setTime(11, 0));
+        $this->uploadDocument($this->employee, ['confidentiality' => 'public']);
+        $this->travelTo(now()->setDate(2026, 12, 9)->setTime(10, 0));
+        $this->uploadDocument($this->employee, ['confidentiality' => 'public']);
+        $this->travelTo(now()->setDate(2026, 12, 16)->setTime(9, 0));
+        $this->uploadDocument($this->employee, ['confidentiality' => 'public']);
+        $this->travelTo(now()->setDate(2026, 12, 18)->setTime(15, 0));
+
+        // Du 1er au 16 décembre : 16 jours, comparés au 15 → 30 novembre
+        $this->actingAs($this->employee)->getJson('/api/dashboard?period=custom&date_from=2026-12-01&date_to=2026-12-16')->assertOk()
+            ->assertJsonPath('period.key', 'custom')
+            ->assertJsonPath('period.unit', 'day')
+            ->assertJsonPath('period.days', 16)
+            ->assertJsonPath('period.previous.start', now()->setDate(2026, 11, 15)->startOfDay()->toIso8601String())
+            ->assertJsonPath('kpis.uploads.value', 2)
+            ->assertJsonPath('kpis.uploads.previous', 0)
+            ->assertJsonCount(16, 'uploads_series.current')
+            ->assertJsonPath('uploads_series.current.8', 1)     // 9 décembre
+            ->assertJsonPath('uploads_series.current.15', 1)    // 16 décembre
+            ->assertJsonPath('report.city', 'Agadir')
+            ->assertJsonPath('report.date', '2026-12-18');
+
+        // Dates inversées, fin dans le futur : remises dans l'ordre et ramenées à aujourd'hui
+        $this->actingAs($this->employee)->getJson('/api/dashboard?period=custom&date_from=2027-01-31&date_to=2026-12-15')->assertOk()
+            ->assertJsonPath('period.days', 4)
+            ->assertJsonPath('kpis.uploads.value', 1)
+            ->assertJsonCount(4, 'uploads_series.current');
+
+        // Plus de 92 jours : un point par mois ; la période précédente contient le dépôt du 2 novembre
+        $long = $this->actingAs($this->employee)->getJson('/api/dashboard?period=custom&date_from=2026-11-20&date_to=2026-12-18')->assertOk();
+        $long->assertJsonPath('period.unit', 'day')->assertJsonPath('kpis.uploads.previous', 1);
+        $this->actingAs($this->employee)->getJson('/api/dashboard?period=custom&date_from=2026-06-01&date_to=2026-12-18')->assertOk()
+            ->assertJsonPath('period.unit', 'month')
+            ->assertJsonCount(7, 'uploads_series.current')
+            ->assertJsonPath('uploads_series.current.6', 2)     // décembre
+            ->assertJsonPath('uploads_series.current.5', 1);    // novembre
+
+        // Une seule journée : par heure
+        $this->actingAs($this->employee)->getJson('/api/dashboard?period=custom&date_from=2026-12-16&date_to=2026-12-16')->assertOk()
+            ->assertJsonPath('period.unit', 'hour')
+            ->assertJsonCount(24, 'uploads_series.current')
+            ->assertJsonPath('uploads_series.current.9', 1);
+
+        // Dates manquantes ou invalides : semaine en cours
+        $this->actingAs($this->employee)->getJson('/api/dashboard?period=custom&date_from=2026-02-30&date_to=x')->assertOk()
+            ->assertJsonPath('period.key', 'week');
+    }
+
     public function test_backups_run_on_request_and_can_be_downloaded(): void
     {
         $source = sys_get_temp_dir().'/myged-backup-src-'.uniqid();
@@ -743,46 +794,74 @@ class GedApiTest extends TestCase
         $this->assertSame('Budget 2026 Maintenance réseau 8900', $document->fresh()->content_text);
     }
 
-    public function test_forgot_password_with_demo_code(): void
+    public function test_forgot_password_sends_a_random_five_digit_code(): void
     {
-        config(['myged.password_reset.demo_code' => '0000']);
         \Illuminate\Support\Facades\Notification::fake();
+        $sentCode = function (User $user): string {
+            $code = '';
+            \Illuminate\Support\Facades\Notification::assertSentTo($user, \App\Notifications\PasswordResetCode::class,
+                function ($n) use (&$code) { $code = $n->code; return true; });
+
+            return $code;
+        };
 
         // Adresse inconnue : même réponse, aucun code
-        $this->postJson('/api/password/forgot', ['email' => 'inconnu@ged.test'])->assertOk()->assertJsonPath('demo', true);
+        $this->postJson('/api/password/forgot', ['email' => 'inconnu@ged.test'])->assertOk()
+            ->assertJsonPath('code_length', 5)
+            ->assertJsonMissingPath('demo_code');
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'inconnu@ged.test']);
 
         $this->postJson('/api/password/forgot', ['email' => 'salma@ged.test'])->assertOk();
-        \Illuminate\Support\Facades\Notification::assertSentTo($this->employee, \App\Notifications\PasswordResetCode::class,
-            fn ($n) => $n->code === '0000');
+        $code = $sentCode($this->employee);
+        $this->assertMatchesRegularExpression('/^\d{5}$/', $code);
 
-        $this->postJson('/api/password/verify', ['email' => 'salma@ged.test', 'code' => '1234'])->assertStatus(422)->assertJsonValidationErrors('code');
-        $this->postJson('/api/password/verify', ['email' => 'salma@ged.test', 'code' => '0000'])->assertOk()->assertJsonPath('valid', true);
-        $this->postJson('/api/password/reset', ['email' => 'salma@ged.test', 'code' => '0000', 'password' => 'Nouveau2027', 'password_confirmation' => 'autre'])
+        // Mauvais format : message clair, sans compter un essai
+        $this->postJson('/api/password/verify', ['email' => 'salma@ged.test', 'code' => '1234'])->assertStatus(422)
+            ->assertJsonPath('errors.code.0', 'Le code contient 5 chiffres.');
+        $wrong = $code === '00000' ? '11111' : '00000';
+        $this->postJson('/api/password/verify', ['email' => 'salma@ged.test', 'code' => $wrong])->assertStatus(422)
+            ->assertJsonPath('errors.code.0', 'Code incorrect.');
+        $this->postJson('/api/password/verify', ['email' => 'salma@ged.test', 'code' => " {$code} "])->assertOk()->assertJsonPath('valid', true);
+        $this->postJson('/api/password/reset', ['email' => 'salma@ged.test', 'code' => $code, 'password' => 'Nouveau2027', 'password_confirmation' => 'autre'])
             ->assertStatus(422)->assertJsonValidationErrors('password');
-        $this->postJson('/api/password/reset', ['email' => 'salma@ged.test', 'code' => '0000', 'password' => 'Nouveau2027', 'password_confirmation' => 'Nouveau2027'])
+        $this->postJson('/api/password/reset', ['email' => 'salma@ged.test', 'code' => $code, 'password' => 'Nouveau2027', 'password_confirmation' => 'Nouveau2027'])
             ->assertOk();
 
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Nouveau2027', $this->employee->fresh()->password));
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'salma@ged.test']);
         $this->assertDatabaseHas('activity_logs', ['action' => 'auth.password_reset', 'user_id' => $this->employee->id]);
         // Le code ne sert qu'une fois
-        $this->postJson('/api/password/verify', ['email' => 'salma@ged.test', 'code' => '0000'])->assertStatus(422);
+        $this->postJson('/api/password/verify', ['email' => 'salma@ged.test', 'code' => $code])->assertStatus(422);
+
+        // Chaque demande tire un nouveau code ; seul le dernier reste valable
+        // (limite de 10 requêtes par minute levée pour cette série)
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $codes = [];
+        for ($i = 0; $i < 20; $i++) {
+            \Illuminate\Support\Facades\Notification::fake();
+            $this->postJson('/api/password/forgot', ['email' => 'karim@ged.test'])->assertOk();
+            $codes[] = $sentCode($this->reader);
+        }
+        $this->assertGreaterThan(1, count(array_unique($codes)));
+        $last = end($codes);
+        $older = collect($codes)->first(fn ($c) => $c !== $last);
+        $this->postJson('/api/password/verify', ['email' => 'karim@ged.test', 'code' => $older])->assertStatus(422);
+        $this->postJson('/api/password/verify', ['email' => 'karim@ged.test', 'code' => $last])->assertOk();
     }
 
     public function test_forgot_password_with_real_code_and_attempt_limit(): void
     {
-        config(['myged.password_reset.demo_code' => null]);
         \Illuminate\Support\Facades\Notification::fake();
 
-        $this->postJson('/api/password/forgot', ['email' => 'karim@ged.test'])->assertOk()->assertJsonPath('demo', false)->assertJsonPath('demo_code', null);
+        $this->postJson('/api/password/forgot', ['email' => 'karim@ged.test'])->assertOk();
         $code = null;
         \Illuminate\Support\Facades\Notification::assertSentTo($this->reader, \App\Notifications\PasswordResetCode::class,
             function ($n) use (&$code) { $code = $n->code; return true; });
-        $this->assertMatchesRegularExpression('/^\d{6}$/', $code);
+        $this->assertMatchesRegularExpression('/^\d{5}$/', $code);
 
+        $wrong = $code === '00000' ? '11111' : '00000';
         for ($i = 0; $i < 5; $i++) {
-            $this->postJson('/api/password/verify', ['email' => 'karim@ged.test', 'code' => '000000'])->assertStatus(422);
+            $this->postJson('/api/password/verify', ['email' => 'karim@ged.test', 'code' => $wrong])->assertStatus(422);
         }
         // Après 5 essais, même le bon code est refusé : il faut en demander un nouveau
         $this->postJson('/api/password/verify', ['email' => 'karim@ged.test', 'code' => $code])->assertStatus(422);
@@ -930,7 +1009,7 @@ class GedApiTest extends TestCase
 
     public function test_reset_code_email_uses_the_edocyra_design(): void
     {
-        config(['myged.password_reset.demo_code' => null, 'myged.mail.city' => 'Agadir']);
+        config(['myged.mail.city' => 'Agadir']);
         $this->employee->forceFill(['email' => 'salma@ecole.ma'])->save();
 
         $this->postJson('/api/password/forgot', ['email' => 'salma@ecole.ma'])->assertOk();
@@ -941,7 +1020,7 @@ class GedApiTest extends TestCase
         $this->assertStringContainsString('Objet : réinitialisation du mot de passe', $html);
         $this->assertStringContainsString('Agadir, le ', $html);
         $this->assertStringContainsString('www.e-docyra.com', $html);
-        $this->assertMatchesRegularExpression('/letter-spacing:10px[^>]*>\d{6}</', $html);
+        $this->assertMatchesRegularExpression('/letter-spacing:10px[^>]*>\d{5}</', $html);
     }
 
     public function test_google_drive_check_finds_env_mistakes_without_showing_secrets(): void

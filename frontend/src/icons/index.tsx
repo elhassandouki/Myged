@@ -65,8 +65,6 @@ export { FilePdfIcon } from "./file-pdf";
 export { FileVideoIcon } from "./file-video";
 export { FilterIcon } from "./filter";
 export { FlagIcon } from "./flag";
-export { default as DeFlagIcon } from "./flag-de.svg?react";
-export { default as EsFlagIcon } from "./flag-es.svg?react";
 export { default as SaFlagIcon } from "./flag-sa.svg?react";
 export { default as UsFlagIcon } from "./flag-us.svg?react";
 export { FloppyDiscIcon } from "./floppy-disk";

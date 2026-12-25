@@ -110,25 +110,214 @@
   }
 }
 
-/* Export PDF : on n'imprime que le tableau de bord */
+/* ------------------------------------------------------------------ export PDF
+   « Exporter › PDF » imprime le tableau de bord dans la mise en page E-docyra
+   (report-frame.tsx) : en-tête et pied de page sur chaque page, rapport centré
+   sur une page A4, widgets sur deux colonnes. À l'écran, ce cadre est invisible. */
+.ged-print-only {
+  display: none;
+}
+
+.ged-print-frame {
+  display: block;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ged-print-frame > thead,
+.ged-print-frame > tfoot {
+  display: none;
+}
+
+.ged-print-frame > tbody,
+.ged-print-frame > tbody > tr,
+.ged-print-frame > tbody > tr > td {
+  display: block;
+  padding: 0;
+}
+
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
   body * {
     visibility: hidden;
   }
+
   .ged-dashboard-print,
   .ged-dashboard-print * {
     visibility: visible;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
+
+  /* Rapport centré : mêmes marges à gauche et à droite */
   .ged-dashboard-print {
     position: absolute;
     inset: 0 0 auto 0;
-    padding: 0 8mm;
+    padding: 0 16mm;
   }
+
   .ged-dashboard-print .ged-no-print {
     display: none !important;
   }
+
+  .ged-print-only {
+    display: block;
+  }
+
+  .ged-print-frame {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .ged-print-frame > thead {
+    display: table-header-group;
+  }
+
+  .ged-print-frame > tfoot {
+    display: table-footer-group;
+  }
+
+  .ged-print-frame > tbody {
+    display: table-row-group;
+  }
+
+  .ged-print-frame > tbody > tr,
+  .ged-print-frame > thead > tr,
+  .ged-print-frame > tfoot > tr {
+    display: table-row;
+  }
+
+  .ged-print-frame > tbody > tr > td,
+  .ged-print-frame > thead > tr > td,
+  .ged-print-frame > tfoot > tr > td {
+    display: table-cell;
+    padding: 0;
+  }
+
+  /* Place réservée à l'en-tête et au pied de page sur chaque page */
+  .ged-print-space-top {
+    height: 32mm;
+  }
+
+  .ged-print-space-bottom {
+    height: 22mm;
+  }
+
+  /* En-tête : logo, « Ville, le … », court trait bleu */
+  .ged-print-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 12mm 16mm 0;
+  }
+
+  .ged-print-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .ged-print-logo {
+    height: 26px;
+    width: auto;
+  }
+
+  .ged-print-date {
+    font-size: 12px;
+    color: #667085;
+  }
+
+  .ged-print-accent {
+    width: 48px;
+    height: 4px;
+    margin-top: 14px;
+    border-radius: 2px;
+    background: #465fff;
+  }
+
+  /* Rapport légèrement réduit : les widgets gardent leur mise en page et
+     tiennent à plusieurs par page (texte autour de 10-11 px) */
+  .ged-print-content {
+    zoom: 0.8;
+  }
+
+  /* Objet et période comparée, en tête du rapport */
+  .ged-print-subject {
+    margin-bottom: 18px;
+  }
+
+  .ged-print-subject h1 {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.35;
+    font-weight: 600;
+    color: #101828;
+  }
+
+  .ged-print-subject p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #667085;
+  }
+
+  /* Pied de page : « E-docyra », le site, puis la bande dégradée */
+  .ged-print-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .ged-print-footer-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 16mm;
+    padding: 10px 0 12px;
+    border-top: 1px solid #eaecf0;
+    font-size: 11px;
+    color: #667085;
+  }
+
+  .ged-print-band {
+    height: 6px;
+    background: #465fff;
+    background-image: linear-gradient(
+      90deg,
+      #9cb9ff 0%,
+      #465fff 45%,
+      #2a31d8 100%
+    );
+  }
+
+  [dir="rtl"] .ged-print-band {
+    background-image: linear-gradient(
+      270deg,
+      #9cb9ff 0%,
+      #465fff 45%,
+      #2a31d8 100%
+    );
+  }
+
+  /* Widgets sur deux colonnes (largeurs « tablette »), sans coupure au milieu */
+  .ged-dashboard-grid {
+    grid-auto-flow: row dense;
+    gap: 12px;
+  }
+
   .ged-widget-cell {
     break-inside: avoid;
-    grid-column: span var(--span-xl, 12) / span var(--span-xl, 12);
+    grid-column: span var(--span-md, 12) / span var(--span-md, 12);
   }
 }

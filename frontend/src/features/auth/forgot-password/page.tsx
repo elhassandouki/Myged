@@ -1,7 +1,7 @@
 /**
  * MYGED : mot de passe oublié, même charte que la page de connexion.
  * 1. adresse e-mail → un code est envoyé ;
- * 2. saisie du code (en démonstration : 0000, affiché sur la page) ;
+ * 2. saisie du code à 5 chiffres reçu par e-mail (tiré au hasard à chaque demande) ;
  * 3. nouveau mot de passe, puis retour à la connexion avec l'adresse remplie.
  */
 import AuthLayout from "@/features/auth/auth-layout";
@@ -16,9 +16,11 @@ type Step = "email" | "code" | "password";
 
 interface ForgotResponse {
   expires_minutes: number;
-  demo: boolean;
-  demo_code: string | null;
+  code_length?: number;
 }
+
+/** Nombre de chiffres du code envoyé par e-mail. */
+const CODE_LENGTH = 5;
 
 const inputClass =
   "h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:shadow-[0_0_0_4px_rgba(70,95,255,0.15)] focus:outline-hidden aria-invalid:border-red-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-500";
@@ -88,7 +90,7 @@ export default function ForgotPasswordPage() {
 
   const verifyCode = async (event: FormEvent) => {
     event.preventDefault();
-    if (!/^\d{4,6}$/.test(code.trim())) {
+    if (!new RegExp(`^\\d{${CODE_LENGTH}}$`).test(code.trim())) {
       setError(t("codeInvalid"));
       return;
     }
@@ -218,11 +220,6 @@ export default function ForgotPasswordPage() {
           className="flex flex-col gap-4"
           noValidate
         >
-          {info?.demo && info.demo_code && (
-            <p className="rounded-xl border border-brand-100 bg-brand-50 px-3.5 py-2.5 text-[13px] text-brand-700 dark:border-brand-500/20 dark:bg-brand-500/10 dark:text-brand-300">
-              {t("demoHint", { code: info.demo_code })}
-            </p>
-          )}
           {notice && (
             <p
               role="status"
@@ -241,10 +238,10 @@ export default function ForgotPasswordPage() {
               inputMode="numeric"
               autoComplete="one-time-code"
               autoFocus
-              maxLength={6}
+              maxLength={CODE_LENGTH}
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-              placeholder="••••"
+              placeholder={"•".repeat(CODE_LENGTH)}
               aria-invalid={error ? "true" : undefined}
               className={cn(
                 inputClass,

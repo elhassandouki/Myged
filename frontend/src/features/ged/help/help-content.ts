@@ -188,7 +188,7 @@ const fr: HelpContent = {
     },
     {
       q: "J'ai oublié mon mot de passe",
-      a: "Sur la page de connexion, cliquez sur « Mot de passe oublié ? », saisissez votre e-mail puis le code de réinitialisation reçu (0000 en démonstration) et choisissez un nouveau mot de passe. Vous pouvez aussi demander à l'administrateur, qui peut définir un nouveau mot de passe depuis la page Utilisateurs.",
+      a: "Sur la page de connexion, cliquez sur « Mot de passe oublié ? », saisissez votre e-mail puis le code à 5 chiffres reçu par e-mail (valable 15 minutes) et choisissez un nouveau mot de passe. Vous pouvez aussi demander à l'administrateur, qui peut définir un nouveau mot de passe depuis la page Utilisateurs.",
     },
     {
       q: "Comment changer la langue ou passer en thème sombre ?",

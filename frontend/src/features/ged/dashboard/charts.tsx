@@ -2,12 +2,10 @@
  * Graphiques du tableau de bord. Les valeurs changent en douceur quand on
  * change de période : transitions CSS (barres, jauge), animation d'ApexCharts
  * (courbe) et chiffres qui défilent jusqu'à leur nouvelle valeur.
+ * La courbe des dépôts (ApexCharts) est dans uploads-chart.tsx, chargée à part.
  */
-import { useTheme } from "@/contexts";
 import { cn } from "@/utils";
-import type { ApexOptions } from "apexcharts";
 import { useEffect, useRef, useState } from "react";
-import ReactApexChart from "react-apexcharts";
 
 const reducedMotion = () =>
   typeof window !== "undefined" &&
@@ -48,110 +46,6 @@ export function AnimatedNumber({
 }) {
   const shown = useAnimatedNumber(value);
   return <>{format(Math.round(shown))}</>;
-}
-
-/** Courbe des dépôts : période en cours (aire) et période de comparaison (pointillés). */
-export function UploadsChart({
-  labels,
-  current,
-  previous,
-  currentName,
-  previousName,
-  previousLabels,
-  height = 260,
-}: {
-  labels: string[];
-  current: (number | null)[];
-  previous: number[];
-  currentName: string;
-  previousName: string;
-  previousLabels: string[];
-  height?: number;
-}) {
-  const { theme } = useTheme();
-  const dark = theme === "dark";
-  const axis = dark ? "#98A2B3" : "#667085";
-  const options: ApexOptions = {
-    chart: {
-      type: "line",
-      fontFamily: "inherit",
-      toolbar: { show: false },
-      zoom: { enabled: false },
-      animations: {
-        enabled: !reducedMotion(),
-        speed: 550,
-        animateGradually: { enabled: false },
-        dynamicAnimation: { enabled: true, speed: 550 },
-      },
-    },
-    colors: ["#465FFF", dark ? "#667085" : "#98A2B3"],
-    stroke: { curve: "smooth", width: [2.6, 2], dashArray: [0, 6] },
-    fill: {
-      type: ["gradient", "solid"],
-      gradient: {
-        shadeIntensity: 0,
-        opacityFrom: 0.28,
-        opacityTo: 0,
-        stops: [0, 95],
-      },
-      opacity: [1, 1],
-    },
-    markers: { size: 0, hover: { size: 5 } },
-    dataLabels: { enabled: false },
-    legend: { show: false },
-    grid: {
-      borderColor: dark ? "#1D2939" : "#F2F4F7",
-      strokeDashArray: 0,
-      xaxis: { lines: { show: false } },
-    },
-    xaxis: {
-      categories: labels,
-      axisBorder: { show: false },
-      axisTicks: { show: false },
-      tooltip: { enabled: false },
-      labels: {
-        style: { colors: axis, fontSize: "12px" },
-        hideOverlappingLabels: true,
-        rotate: 0,
-      },
-    },
-    yaxis: {
-      min: 0,
-      forceNiceScale: true,
-      labels: {
-        style: { colors: [axis], fontSize: "12px" },
-        formatter: (value: number) => String(Math.round(value)),
-      },
-    },
-    tooltip: {
-      shared: true,
-      theme: dark ? "dark" : "light",
-      x: { show: false },
-      y: {
-        formatter: (value, opts) => {
-          if (value === null || value === undefined) return "—";
-          const index = opts?.dataPointIndex ?? 0;
-          const where =
-            (opts?.seriesIndex ?? 0) === 0
-              ? labels[index]
-              : previousLabels[index];
-          return `${value}  ·  ${where ?? ""}`;
-        },
-      },
-    },
-  };
-
-  return (
-    <ReactApexChart
-      type="line"
-      height={height}
-      options={options}
-      series={[
-        { name: currentName, type: "area", data: current },
-        { name: previousName, type: "line", data: previous },
-      ]}
-    />
-  );
 }
 
 /** Barres par jour de la semaine ; le jour le plus actif est mis en avant. */

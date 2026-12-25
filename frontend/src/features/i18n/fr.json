@@ -65,10 +65,9 @@
       "codeHeading": "Saisissez le code",
       "codeIntro": "Si {email} correspond à un compte, un code vient d’y être envoyé. Il est valable {minutes} minutes.",
       "code": "Code de réinitialisation",
-      "codeInvalid": "Le code contient 4 à 6 chiffres.",
+      "codeInvalid": "Le code contient 5 chiffres.",
       "verify": "Vérifier le code",
       "checking": "Vérification…",
-      "demoHint": "Mode démonstration : le code est {code}.",
       "resend": "Renvoyer le code",
       "codeResent": "Un nouveau code a été envoyé.",
       "changeEmail": "Modifier l’adresse",
@@ -616,31 +615,36 @@
         "day": "Aujourd’hui",
         "week": "Cette semaine",
         "month": "Ce mois-ci",
-        "year": "Cette année"
+        "year": "Cette année",
+        "custom": "Période personnalisée"
       },
       "previousPeriods": {
         "day": "hier",
         "week": "la semaine dernière",
         "month": "le mois dernier",
-        "year": "l’année dernière"
+        "year": "l’année dernière",
+        "custom": "la période précédente"
       },
       "previousNames": {
         "day": "Hier",
         "week": "Semaine dernière",
         "month": "Mois dernier",
-        "year": "Année dernière"
+        "year": "Année dernière",
+        "custom": "Période précédente"
       },
       "comparePoint": {
         "day": "hier à la même heure",
         "week": "la semaine dernière à la même date",
         "month": "le mois dernier à la même date",
-        "year": "l’année dernière à la même date"
+        "year": "l’année dernière à la même date",
+        "custom": "sur la période précédente, à durée égale"
       },
       "startOf": {
         "day": "au début de la journée",
         "week": "au début de la semaine",
         "month": "au début du mois",
-        "year": "au début de l’année"
+        "year": "au début de l’année",
+        "custom": "au début de la période"
       },
       "customize": "Personnaliser",
       "export": "Exporter",
@@ -779,6 +783,13 @@
           "title": "Téléchargements",
           "description": "Fichiers téléchargés sur la période, par combien d’utilisateurs, et les plus demandés."
         }
+      },
+      "customTab": "Personnalisée",
+      "customHint": "Choisissez les deux dates : la période est comparée à celle de même durée qui la précède.",
+      "report": {
+        "dateLine": "{city}, le {date}",
+        "subject": "Objet : rapport du tableau de bord — {period} ({range})",
+        "comparison": "Comparé à {previous} ({previousRange})"
       }
     },
     "profile": {
@@ -1067,7 +1078,8 @@
       "notifications": "Notifications",
       "roles": "Rôles",
       "permissions": "Autorisations",
-      "backups": "Sauvegardes"
+      "backups": "Sauvegardes",
+      "dashboard": "Tableau de bord"
     },
     "groups": {
       "menu": "Menu",
@@ -1086,5 +1098,14 @@
   "header": {
     "searchPlaceholder": "Rechercher des documents…",
     "toggleSidebar": "Afficher ou masquer le menu"
+  },
+  "notFound": {
+    "metaTitle": "Page introuvable — E-docyra",
+    "error": "ERREUR",
+    "message": "La page que vous cherchez n’existe pas ou a été déplacée.",
+    "backHome": "Retour au tableau de bord"
+  },
+  "common": {
+    "home": "Accueil"
   }
 }

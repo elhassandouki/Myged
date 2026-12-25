@@ -321,8 +321,14 @@ export interface DashboardData {
   recent_documents: GedDocument[];
   recent_activity: ActivityLog[];
   /** Période choisie (?period=) et période de comparaison */
+  /** En-tête et pied de page du rapport PDF (ville et site des e-mails). */
+  report?: { city: string; website: string; date: string };
   period: {
     key: DashboardPeriod;
+    /** Regroupement du graphique : par heure, par jour ou par mois. */
+    unit?: DashboardUnit;
+    /** Nombre de jours de la période. */
+    days?: number;
     current: { start: string; end: string; now: string };
     previous: { start: string; end: string; same_point: string };
   };
@@ -351,7 +357,9 @@ export interface DashboardData {
   classification: { total: number; classified: number; target: number };
 }
 
-export type DashboardPeriod = "day" | "week" | "month" | "year";
+export type DashboardPeriod = "day" | "week" | "month" | "year" | "custom";
+
+export type DashboardUnit = "hour" | "day" | "month";
 
 export interface DashboardDocumentStat {
   id: number;

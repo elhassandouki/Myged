@@ -1,24 +1,21 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/react-starter-kit",
+    "name": "esta/e-docyra",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "E-docyra : API de la plateforme de gestion documentaire de l’ESTA (Laravel).",
     "keywords": [
         "laravel",
-        "framework"
+        "ged",
+        "e-docyra"
     ],
     "license": "MIT",
     "require": {
         "php": "^8.3",
         "google/apiclient": "^2.20",
-        "inertiajs/inertia-laravel": "^3.0",
         "jeffersongoncalves/flysystem-google-drive": "^1.0",
-        "laravel/chisel": "^0.1.0",
-        "laravel/fortify": "^1.37.2",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
-        "laravel/wayfinder": "^0.1.14",
         "spatie/laravel-backup": "^10.5",
         "spatie/laravel-permission": "^8.5"
     },
@@ -28,7 +25,6 @@
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
-        "laravel/sail": "^1.53",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.9.3",
         "phpunit/phpunit": "^12.5.23"
@@ -50,9 +46,7 @@
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
-            "@php artisan migrate --force",
-            "npm install",
-            "npm run build"
+            "@php artisan migrate --force"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
@@ -66,8 +60,6 @@
         ],
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",
-            "npm run check",
-            "npm run types:check",
             "@test"
         ],
         "types:check": [
@@ -105,8 +97,7 @@
         "laravel": {
             "dont-discover": [],
             "installer": {
-                "post-create-project": [
-                ]
+                "post-create-project": []
             }
         },
         "google/apiclient-services": [

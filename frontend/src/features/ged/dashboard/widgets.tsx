@@ -6,14 +6,15 @@ import type { DashboardData, DashboardPeriod } from "@/features/ged/api/types";
 import { EmptyState, ValueBadge } from "@/features/ged/components/ged-ui";
 import { formatBytes, formatDateTime } from "@/features/ged/utils/format";
 import { cn } from "@/utils";
-import type { ReactNode, SVGProps } from "react";
+import { PageLoader } from "@/components/shared/page-loader";
+import { lazyWithReload } from "@/utils/lazy-with-reload";
+import { Suspense, type ReactNode, type SVGProps } from "react";
 import { Link } from "react-router";
 import {
   AnimatedNumber,
   Gauge,
   MiniBars,
   SegmentBar,
-  UploadsChart,
   WeekdayBars,
 } from "./charts";
 import type { WidgetId } from "./layout";
@@ -25,6 +26,9 @@ import {
   rangeLabel,
   type Trend,
 } from "./period";
+
+// MYGED : ApexCharts n'est téléchargé que lorsque la courbe des dépôts s'affiche.
+const UploadsChart = lazyWithReload(() => import("./uploads-chart"));
 
 type Translate = (
   key: string,
@@ -531,9 +535,16 @@ function UploadsWidget({ ctx }: { ctx: WidgetContext }) {
     data.period.current.start,
     series.previous.length,
     locale,
+    data.period.unit,
   );
   const previousLabels = series.previous.map((_, index) =>
-    previousBucketLabel(period, data.period.previous.start, index, locale),
+    previousBucketLabel(
+      period,
+      data.period.previous.start,
+      index,
+      locale,
+      data.period.unit,
+    ),
   );
   const currentRange = rangeLabel(
     period,
@@ -591,14 +602,16 @@ function UploadsWidget({ ctx }: { ctx: WidgetContext }) {
         </ul>
       </div>
       <div className="-mx-2 -mb-2 min-h-[260px]">
-        <UploadsChart
-          labels={labels}
-          previousLabels={previousLabels}
-          current={series.current}
-          previous={series.previous}
-          currentName={t(`periods.${period}`)}
-          previousName={t(`previousNames.${period}`)}
-        />
+        <Suspense fallback={<PageLoader className="min-h-[260px]" />}>
+          <UploadsChart
+            labels={labels}
+            previousLabels={previousLabels}
+            current={series.current}
+            previous={series.previous}
+            currentName={t(`periods.${period}`)}
+            previousName={t(`previousNames.${period}`)}
+          />
+        </Suspense>
       </div>
     </WidgetCard>
   );
@@ -1022,6 +1035,7 @@ function DownloadsWidget({ ctx }: { ctx: WidgetContext }) {
     data.period.current.start,
     data.downloads_series.length,
     locale,
+    data.period.unit,
   );
   const average = users ? value / users : 0;
   return (

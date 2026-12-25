@@ -65,10 +65,9 @@
       "codeHeading": "Enter the code",
       "codeIntro": "If {email} matches an account, a code has just been sent to it. It is valid for {minutes} minutes.",
       "code": "Reset code",
-      "codeInvalid": "The code has 4 to 6 digits.",
+      "codeInvalid": "The code has 5 digits.",
       "verify": "Check the code",
       "checking": "Checking…",
-      "demoHint": "Demo mode: the code is {code}.",
       "resend": "Resend the code",
       "codeResent": "A new code has been sent.",
       "changeEmail": "Change the address",
@@ -616,31 +615,36 @@
         "day": "Today",
         "week": "This week",
         "month": "This month",
-        "year": "This year"
+        "year": "This year",
+        "custom": "Custom range"
       },
       "previousPeriods": {
         "day": "yesterday",
         "week": "last week",
         "month": "last month",
-        "year": "last year"
+        "year": "last year",
+        "custom": "the previous period"
       },
       "previousNames": {
         "day": "Yesterday",
         "week": "Last week",
         "month": "Last month",
-        "year": "Last year"
+        "year": "Last year",
+        "custom": "Previous period"
       },
       "comparePoint": {
         "day": "yesterday at the same time",
         "week": "last week at the same point",
         "month": "last month at the same point",
-        "year": "last year at the same point"
+        "year": "last year at the same point",
+        "custom": "in the previous period of the same length"
       },
       "startOf": {
         "day": "at the start of the day",
         "week": "at the start of the week",
         "month": "at the start of the month",
-        "year": "at the start of the year"
+        "year": "at the start of the year",
+        "custom": "at the start of the period"
       },
       "customize": "Customize",
       "export": "Export",
@@ -779,6 +783,13 @@
           "title": "Downloads",
           "description": "Files downloaded in the period, by how many users, and the most requested."
         }
+      },
+      "customTab": "Custom",
+      "customHint": "Choose both dates: the range is compared with the period of the same length just before it.",
+      "report": {
+        "dateLine": "{city}, {date}",
+        "subject": "Subject: dashboard report — {period} ({range})",
+        "comparison": "Compared with {previous} ({previousRange})"
       }
     },
     "profile": {
@@ -1067,13 +1078,34 @@
       "notifications": "Notifications",
       "roles": "Roles",
       "permissions": "Permissions",
-      "backups": "Backups"
+      "backups": "Backups",
+      "dashboard": "Dashboard"
     },
     "groups": {
-      "others": "Administration"
+      "others": "Administration",
+      "menu": "Menu",
+      "support": "Support"
     }
   },
   "userDropdown": {
-    "about": "About"
+    "about": "About",
+    "editProfile": "Edit profile",
+    "accountSettings": "Account settings",
+    "support": "Support",
+    "language": "Language",
+    "signOut": "Sign out"
+  },
+  "header": {
+    "searchPlaceholder": "Search documents…",
+    "toggleSidebar": "Show or hide the menu"
+  },
+  "notFound": {
+    "metaTitle": "Page not found — E-docyra",
+    "error": "ERROR",
+    "message": "The page you are looking for does not exist or has been moved.",
+    "backHome": "Back to the dashboard"
+  },
+  "common": {
+    "home": "Home"
   }
 }
