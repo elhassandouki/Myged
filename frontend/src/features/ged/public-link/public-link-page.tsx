@@ -6,6 +6,7 @@
  *     (PDF, image, texte) ou téléchargé selon le niveau du lien.
  */
 import { PageMeta } from "@/components/shared/page-meta";
+import { EdocyraLogo } from "@/features/brand/edocyra-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PublicLinkInfo } from "@/features/ged/api/types";
@@ -115,14 +116,18 @@ export default function PublicLinkPage() {
   return (
     <>
       <PageMeta
-        title={`ESEFA GED — ${info?.title ?? t("title")}`}
+        title={`E-docyra — ${info?.title ?? t("title")}`}
         description={t("subtitle")}
       />
       <main className="flex min-h-svh flex-col items-center bg-gray-50 px-4 py-10 dark:bg-gray-950">
         <div className={`w-full ${file ? "max-w-5xl" : "max-w-md"}`}>
-          <p className="mb-3 text-center text-sm font-semibold tracking-wide text-brand-500">
-            ESEFA GED
-          </p>
+          <div className="mb-4 flex justify-center">
+            <EdocyraLogo className="text-xl dark:hidden" />
+            <EdocyraLogo
+              variant="dark"
+              className="hidden text-xl dark:inline-flex"
+            />
+          </div>
           <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-theme-sm sm:p-8 dark:border-gray-800 dark:bg-gray-900">
             {loadError && (
               <Message title={t("unavailableTitle")} text={loadError} />

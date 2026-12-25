@@ -1,0 +1,7 @@
+NOTE D’INCIDENT — PANNE RÉSEAU
+Date : 14 novembre 2026, de 10 h 05 à 11 h 40.
+Cause : défaillance du commutateur principal du bâtiment B.
+Impact : accès à E-docyra et à Internet impossible pendant 1 h 35.
+Mesures : commutateur remplacé, configuration de secours enregistrée.
+
+Document fictif, établi pour la démonstration de la plateforme E-docyra

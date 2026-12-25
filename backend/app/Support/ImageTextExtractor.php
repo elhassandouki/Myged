@@ -6,9 +6,21 @@ use Illuminate\Support\Facades\Log;
 use Symfony\Component\Process\Process;
 use Throwable;
 
+/**
+ * Texte des fichiers déposés, pour la recherche plein texte (documents.content_text) :
+ *  - images : OCR Tesseract ;
+ *  - PDF : couche texte (pdftotext), sinon OCR des pages ;
+ *  - MYGED : Word, Excel, PowerPoint, OpenDocument (récents et 97-2003), texte brut :
+ *    lecture directe en PHP (OfficeTextExtractor). Si un document bureautique ne
+ *    contient presque pas de texte (ex. scan collé dans Word), ses images sont
+ *    passées à l'OCR.
+ */
 class ImageTextExtractor
 {
-    public function extract(?string $path, ?string $mimeType): ?string
+    /** En dessous de ce nombre de caractères, les images intégrées sont lues par OCR */
+    private const OFFICE_OCR_THRESHOLD = 200;
+
+    public function extract(?string $path, ?string $mimeType, ?string $extension = null): ?string
     {
         if (! $path) {
             return null;
@@ -24,6 +36,11 @@ class ImageTextExtractor
             if ($mimeType === 'application/pdf') {
                 return $this->extractPdf($path);
             }
+
+            $office = app(OfficeTextExtractor::class);
+            if ($office->supports($path, $mimeType, $extension)) {
+                return $this->extractOffice($office, $path, $mimeType, $extension);
+            }
         } catch (Throwable $exception) {
             Log::warning('OCR extraction failed.', [
                 'mime_type' => $mimeType,
@@ -32,6 +49,42 @@ class ImageTextExtractor
         }
 
         return null;
+    }
+
+    private function extractOffice(OfficeTextExtractor $office, string $path, string $mimeType, ?string $extension): ?string
+    {
+        $maxImages = max(0, (int) config('myged.ocr.max_office_images', 10));
+        $result = $office->extract($path, $mimeType, $extension, $maxImages);
+        if ($result === null) {
+            return null;
+        }
+
+        $text = $result['text'];
+        if (mb_strlen((string) $text) >= self::OFFICE_OCR_THRESHOLD || $result['images'] === []) {
+            return $text;
+        }
+
+        // Peu ou pas de texte : on lit les images intégrées (scans, captures)
+        $recognized = $text !== null ? [$text] : [];
+        foreach ($result['images'] as $image) {
+            $temporary = tempnam(sys_get_temp_dir(), 'myged-ocr-');
+            if ($temporary === false) {
+                break;
+            }
+            $imagePath = $temporary.'.'.strtolower(pathinfo($image['name'], PATHINFO_EXTENSION));
+            try {
+                file_put_contents($imagePath, $image['data']);
+                $imageText = $this->recognizeImage($imagePath);
+                if ($imageText !== null) {
+                    $recognized[] = $imageText;
+                }
+            } finally {
+                @unlink($imagePath);
+                @unlink($temporary);
+            }
+        }
+
+        return $recognized === [] ? null : mb_substr(implode("\n\n", $recognized), 0, 2_000_000);
     }
 
     private function extractPdf(string $path): ?string

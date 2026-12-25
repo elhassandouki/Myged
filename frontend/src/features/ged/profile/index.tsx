@@ -17,6 +17,7 @@ import { formatDateTime } from "@/features/ged/utils/format";
 import { useTranslations } from "@/i18n";
 import { api, ApiError, errorMessage, toFormData } from "@/services/api-client";
 import { useState, type FormEvent } from "react";
+import UploadField from "@/features/ged/components/upload-field";
 
 export default function GedProfilePage() {
   const t = useTranslations("ged.profile");
@@ -203,10 +204,12 @@ export default function GedProfilePage() {
             </Field>
             <Field data-invalid={Boolean(profileErrors.avatar)}>
               <FieldLabel>{t("avatar")}</FieldLabel>
-              <Input
-                type="file"
+              <UploadField
+                file={avatar}
                 accept="image/*"
-                onChange={(event) => setAvatar(event.target.files?.[0] ?? null)}
+                invalid={Boolean(profileErrors.avatar)}
+                hint="PNG, JPG"
+                onSelect={(picked) => setAvatar(picked)}
               />
               <FieldError
                 errors={[

@@ -8,7 +8,7 @@
     "email": "البريد الإلكتروني",
     "password": "كلمة المرور",
     "language": "اللغة",
-    "passwordPlaceholder": "أدخل كلمة المرور",
+    "passwordPlaceholder": "كلمة المرور",
     "keepLoggedIn": "إبقائي مسجلاً للدخول",
     "showPassword": "إظهار كلمة المرور",
     "hidePassword": "إخفاء كلمة المرور",
@@ -16,12 +16,81 @@
     "emailInvalid": "أدخل بريداً إلكترونياً صالحاً.",
     "passwordRequired": "كلمة المرور مطلوبة.",
     "submitting": "جارٍ تسجيل الدخول…",
-    "submit": "تسجيل الدخول"
+    "submit": "تسجيل الدخول",
+    "metaTitle": "تسجيل الدخول — E-docyra",
+    "heading": "تسجيل الدخول",
+    "intro": "اطّلع على وثائقك ومجلداتك ومشاركاتك من أي حاسوب داخل المؤسسة.",
+    "heroEyebrow": "وثائقك في مكان واحد",
+    "heroTitle": "صنّف كل وثائق المؤسسة واعثر عليها وشاركها بأمان.",
+    "tagVersions": "الإصدارات",
+    "tagShares": "مشاركة مضبوطة",
+    "tagBackups": "نسخ احتياطي يومي",
+    "emailPlaceholder": "prenom.nom@exemple.ma",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "demoGroup": "حسابات تجريبية",
+    "demoRoles": {
+      "admin": {
+        "label": "مسؤول",
+        "hint": "كل الصلاحيات"
+      },
+      "archiviste": {
+        "label": "أرشيفي",
+        "hint": "التصنيف والأرشفة"
+      },
+      "employe": {
+        "label": "موظف",
+        "hint": "الإيداع والمشاركة"
+      },
+      "lecteur": {
+        "label": "قارئ",
+        "hint": "اطلاع فقط"
+      }
+    },
+    "passwordResetDone": "تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.",
+    "forgot": {
+      "metaTitle": "نسيت كلمة المرور — E-docyra",
+      "progress": "المراحل",
+      "steps": {
+        "email": "البريد الإلكتروني",
+        "code": "الرمز",
+        "password": "كلمة المرور الجديدة"
+      },
+      "emailHeading": "نسيت كلمة المرور؟",
+      "emailIntro": "أدخل البريد الإلكتروني لحسابك وسنرسل إليك رمز إعادة التعيين.",
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "prenom.nom@exemple.ma",
+      "emailInvalid": "أدخل بريداً إلكترونياً صالحاً.",
+      "sendCode": "استلام الرمز",
+      "sending": "جارٍ الإرسال…",
+      "codeHeading": "أدخل الرمز",
+      "codeIntro": "إذا كان {email} مرتبطاً بحساب، فقد أُرسل إليه رمز صالح لمدة {minutes} دقيقة.",
+      "code": "رمز إعادة التعيين",
+      "codeInvalid": "يتكون الرمز من 4 إلى 6 أرقام.",
+      "verify": "التحقق من الرمز",
+      "checking": "جارٍ التحقق…",
+      "demoHint": "وضع العرض التجريبي: الرمز هو {code}.",
+      "resend": "إعادة إرسال الرمز",
+      "codeResent": "تم إرسال رمز جديد.",
+      "changeEmail": "تغيير البريد",
+      "passwordHeading": "كلمة مرور جديدة",
+      "passwordIntro": "اختر كلمة المرور الجديدة ثم سجّل الدخول.",
+      "newPassword": "كلمة المرور الجديدة",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "passwordRule": "8 أحرف على الأقل.",
+      "passwordTooShort": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+      "showPassword": "إظهار كلمة المرور",
+      "hidePassword": "إخفاء كلمة المرور",
+      "save": "حفظ كلمة المرور",
+      "saving": "جارٍ الحفظ…",
+      "backToSignIn": "العودة إلى تسجيل الدخول",
+      "error": "حدث خطأ. حاول مرة أخرى."
+    }
   },
   "organization": {
     "departments": {
       "title": "المصالح والأقسام",
-      "description": "إدارة مصالح ESEFA وتنظيم الوثائق حسب المصلحة.",
+      "description": "إدارة مصالح ESTA وتنظيم الوثائق حسب المصلحة.",
       "add": "إضافة مصلحة",
       "search": "البحث عن مصلحة…",
       "code": "الرمز",
@@ -138,7 +207,6 @@
       "code": "الرمز",
       "name": "الاسم",
       "description": "الوصف",
-      "retention_months": "مدة الحفظ (بالأشهر)",
       "user_id": "المستخدم",
       "department_id": "المصلحة",
       "path": "مسار المجلد",
@@ -151,7 +219,6 @@
       "confidentiality": "السرية",
       "document_date": "تاريخ الوثيقة",
       "archived_at": "تاريخ الأرشفة",
-      "retention_until": "الحفظ حتى",
       "tag_ids": "الوسوم",
       "content_text": "النص المستخرج",
       "document_id": "الوثيقة",
@@ -199,7 +266,10 @@
       "scope": "النطاق",
       "unread": "حالة القراءة",
       "tags": "الوسوم",
-      "tag_id": "وسم"
+      "tag_id": "وسم",
+      "sort": "الترتيب",
+      "period": "الفترة",
+      "file_type": "نوع الملف"
     },
     "values": {
       "status": {
@@ -230,7 +300,7 @@
       "documents": {
         "title": "الوثائق",
         "singular": "وثيقة",
-        "description": "إيداع وثائق ESEFA وتصنيفها والبحث عنها ومشاركتها."
+        "description": "إيداع وثائق ESTA وتصنيفها والبحث عنها ومشاركتها."
       },
       "documentVersions": {
         "title": "إصدارات الوثائق",
@@ -402,7 +472,6 @@
     "activate": "تفعيل",
     "deactivate": "تعطيل",
     "hints": {
-      "retentionMonths": "اتركه فارغاً إذا لم تحدد مدة للحفظ.",
       "documentFile": "مطلوب. PDF أو Office أو ملف نصي أو CSV أو صورة — 20 ميغابايت كحد أقصى.",
       "documentFileEdit": "اختياري: سيُضاف الملف المختار كإصدار جديد.",
       "linkPassword": "اختياري، 6 أحرف على الأقل.",
@@ -421,7 +490,12 @@
         "action": "كل الإجراءات",
         "user_id": "كل المستخدمين",
         "unread": "كل الإشعارات",
-        "tag_id": "كل الوسوم"
+        "tag_id": "كل الوسوم",
+        "sort": "الترتيب: الأحدث أولاً",
+        "period": "كل التواريخ",
+        "file_type": "كل الأنواع",
+        "tag_ids": "كل الوسوم",
+        "depositPeriod": "كل تواريخ الإيداع"
       },
       "scope": {
         "given": "شاركتها أنا",
@@ -443,7 +517,29 @@
       },
       "unread": {
         "1": "غير المقروء فقط"
-      }
+      },
+      "sort": {
+        "oldest": "الترتيب: الأقدم أولاً",
+        "az": "الترتيب: من أ إلى ي (العنوان)",
+        "za": "الترتيب: من ي إلى أ (العنوان)"
+      },
+      "period": {
+        "today": "اليوم",
+        "week": "آخر 7 أيام",
+        "month": "آخر 30 يوماً",
+        "year": "آخر 12 شهراً",
+        "custom": "فترة مخصصة…"
+      },
+      "fileType": {
+        "pdf": "PDF",
+        "word": "Word",
+        "excel": "Excel / CSV",
+        "powerpoint": "PowerPoint",
+        "image": "صورة",
+        "text": "نص"
+      },
+      "dateFrom": "من",
+      "dateTo": "إلى"
     },
     "forbidden": {
       "title": "الوصول مرفوض",
@@ -712,7 +808,9 @@
       "backup_unhealthy": "نسخة تحتاج إلى مراجعة",
       "backup_cleanup_failed": "فشل تنظيف النسخ",
       "backup_requested": "طلب نسخ احتياطي",
-      "backup_downloaded": "تنزيل نسخة احتياطية"
+      "backup_downloaded": "تنزيل نسخة احتياطية",
+      "auth_password_reset_requested": "طلب رمز إعادة التعيين",
+      "auth_password_reset": "إعادة تعيين كلمة المرور"
     },
     "actions": "الإجراءات",
     "noExpiry": "غير محدود",
@@ -766,6 +864,16 @@
     },
     "datePlaceholder": "يوم/شهر/سنة",
     "clearDate": "مسح التاريخ",
+    "datePicker": {
+      "open": "فتح التقويم",
+      "dialog": "اختيار تاريخ",
+      "previousMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي",
+      "month": "الشهر",
+      "year": "السنة",
+      "today": "اليوم",
+      "clear": "مسح"
+    },
     "recipients": "المستلمون",
     "recipientSearch": "ابحث عن شخص أو مصلحة…",
     "wholeDepartment": "المصلحة بأكملها",
@@ -847,14 +955,28 @@
         "passwordYes": "نعم",
         "passwordNo": "لا",
         "retention": "مدة الحفظ",
-        "retentionValue": "الكل لمدة {all} أيام، ثم واحدة يومياً لمدة {daily} يوماً، وواحدة أسبوعياً لمدة {weekly} أسابيع، وواحدة شهرياً لمدة {monthly} أشهر.",
-        "note": "تُغيَّر هذه الإعدادات في backend/.env وconfig/backup.php (انظر docs/SAUVEGARDE.md)."
+        "retentionValue": "الكل لمدة {all} أيام، ثم واحدة يومياً لمدة {daily} يوماً، وواحدة أسبوعياً لمدة {weekly} أسابيع، وواحدة شهرياً لمدة {monthly} أشهر."
       },
       "history": {
         "title": "السجل",
         "empty": "لا أحداث بعد.",
         "system": "النظام"
       }
+    },
+    "uploadField": {
+      "choose": "انقر لاختيار ملف",
+      "orDrop": "أو اسحبه إلى هنا",
+      "change": "تغيير",
+      "remove": "إزالة الملف"
+    },
+    "multiFilter": {
+      "count": "{count, plural, one {وسم واحد} two {وسمان} few {# وسوم} many {# وسماً} other {# وسم}}",
+      "search": "ابحث عن وسم…",
+      "none": "لا يوجد وسم",
+      "matchLabel": "يجب أن تكون للوثيقة",
+      "all": "كل هذه الوسوم",
+      "any": "وسم واحد على الأقل",
+      "clear": "إلغاء التحديد"
     }
   },
   "sidebar": {

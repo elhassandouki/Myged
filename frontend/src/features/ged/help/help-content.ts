@@ -33,7 +33,7 @@ export interface HelpContent {
 const fr: HelpContent = {
   title: "Assistance",
   subtitle:
-    "Guides pas à pas et réponses aux questions fréquentes sur ESEFA GED.",
+    "Guides pas à pas et réponses aux questions fréquentes sur E-docyra.",
   searchPlaceholder: "Rechercher : partager, mot de passe, étiquette…",
   guidesTitle: "Guides rapides",
   faqTitle: "Questions fréquentes",
@@ -188,7 +188,7 @@ const fr: HelpContent = {
     },
     {
       q: "J'ai oublié mon mot de passe",
-      a: "Contactez l'administrateur de la plateforme : il peut définir un nouveau mot de passe depuis la page Utilisateurs.",
+      a: "Sur la page de connexion, cliquez sur « Mot de passe oublié ? », saisissez votre e-mail puis le code de réinitialisation reçu (0000 en démonstration) et choisissez un nouveau mot de passe. Vous pouvez aussi demander à l'administrateur, qui peut définir un nouveau mot de passe depuis la page Utilisateurs.",
     },
     {
       q: "Comment changer la langue ou passer en thème sombre ?",
@@ -231,7 +231,7 @@ const en: HelpContent = {
   ...fr,
   title: "Help",
   subtitle:
-    "Step-by-step guides and answers to common questions about ESEFA GED.",
+    "Step-by-step guides and answers to common questions about E-docyra.",
   searchPlaceholder: "Search: share, password, tag…",
   guidesTitle: "Quick guides",
   faqTitle: "Frequently asked questions",
@@ -250,6 +250,9 @@ export interface AboutContent {
   title: string;
   subtitle: string;
   orgName: string;
+  /** Logo de l'établissement (dossier public/), affiché à côté du nom. */
+  orgLogo?: string;
+  orgLogoAlt?: string;
   orgTagline: string;
   mission: string;
   contactTitle: string;
@@ -260,90 +263,73 @@ export interface AboutContent {
     icon: "map" | "call" | "mail" | "clock" | "globe";
   }[];
   servicesTitle: string;
-  services: { name: string; phone: string; email: string }[];
+  services: { name: string; detail?: string; phone?: string; email?: string }[];
   platformTitle: string;
   platform: { label: string; value: string }[];
   figuresTitle: string;
   figures: { value: string; label: string }[];
-  note: string;
+  /** Petite note sous la page (facultative). */
+  note?: string;
 }
 
 const aboutFr: AboutContent = {
   title: "À propos",
   subtitle:
     "L'établissement et la plateforme de gestion électronique des documents.",
-  orgName: "ESEFA",
-  orgTagline: "École supérieure — Économie, Finance et Administration",
+  orgName: "ESTA",
+  orgLogo: "/images/esta/logo-esta.jpg",
+  orgLogoAlt: "Logo de l'École supérieure de technologie d'Agadir",
+  orgTagline: "École supérieure de technologie d'Agadir — Université Ibn Zohr",
   mission:
-    "ESEFA forme chaque année plus de 1 200 étudiants aux métiers de la gestion, de la finance et de l'administration. La plateforme ESEFA GED centralise les documents de l'établissement : règlements, procès-verbaux, factures, calendriers et dossiers étudiants, avec un accès maîtrisé selon le rôle de chacun.",
+    "L'École supérieure de technologie d'Agadir (EST Agadir) est un établissement public d'enseignement supérieur à finalité professionnelle. Elle prépare au DUT et au Bachelor en technologie dans cinq départements. La plateforme E-docyra centralise les documents de l'école : procès-verbaux, notes de service, factures, calendriers et dossiers étudiants, avec un accès maîtrisé selon le rôle de chacun. Les personnes et les documents présents dans la plateforme sont fictifs (données de démonstration).",
   contactTitle: "Coordonnées",
   contacts: [
     {
       label: "Adresse",
-      value: "Avenue Mohammed VI, Quartier universitaire, 80000 Agadir, Maroc",
+      value:
+        "École supérieure de technologie d'Agadir, B.P. 33/S, Agadir, Maroc",
       icon: "map",
     },
     {
-      label: "Standard",
-      value: "+212 5 28 22 40 00",
-      href: "tel:+212528224000",
+      label: "Téléphone",
+      value: "+212 5 28 23 25 83",
+      href: "tel:+212528232583",
       icon: "call",
     },
     {
-      label: "E-mail général",
-      value: "contact@esefa.ma",
-      href: "mailto:contact@esefa.ma",
-      icon: "mail",
-    },
-    {
-      label: "Support ESEFA GED",
-      value: "support-ged@esefa.ma",
-      href: "mailto:support-ged@esefa.ma",
-      icon: "mail",
-    },
-    {
-      label: "Horaires",
-      value: "Lundi – vendredi, 8 h 30 – 16 h 30",
-      icon: "clock",
-    },
-    {
       label: "Site web",
-      value: "www.esefa.ma",
-      href: "https://www.esefa.ma",
+      value: "www.esta.ac.ma",
+      href: "https://www.esta.ac.ma",
       icon: "globe",
     },
   ],
-  servicesTitle: "Contacter un service",
+  servicesTitle: "Départements pédagogiques",
   services: [
     {
-      name: "Direction",
-      phone: "+212 5 28 22 40 01",
-      email: "direction@esefa.ma",
+      name: "Génie bio-industriel (GBI)",
+      detail: "DUT Génie bio-industriel",
     },
     {
-      name: "Affaires estudiantines (scolarité)",
-      phone: "+212 5 28 22 40 10",
-      email: "scolarite@esefa.ma",
+      name: "Génie électrique (GE)",
+      detail:
+        "DUT Génie électrique et maintenance, Génie électrique et systèmes automatisés, Systèmes réseaux et télécommunications",
     },
     {
-      name: "Affaires administratives et ressources humaines",
-      phone: "+212 5 28 22 40 20",
-      email: "rh@esefa.ma",
+      name: "Génie informatique (GI)",
+      detail: "DUT Génie informatique",
     },
     {
-      name: "Finance et comptabilité",
-      phone: "+212 5 28 22 40 30",
-      email: "finance@esefa.ma",
+      name: "Techniques de communication et de commercialisation (TCC)",
+      detail: "DUT Techniques de communication et de commercialisation",
     },
     {
-      name: "Informatique — support de la plateforme",
-      phone: "+212 5 28 22 40 40",
-      email: "support-ged@esefa.ma",
+      name: "Techniques de management (TM)",
+      detail: "DUT Techniques de management",
     },
   ],
   platformTitle: "La plateforme",
   platform: [
-    { label: "Nom", value: "ESEFA GED (projet MYGED)" },
+    { label: "Nom", value: "E-docyra" },
     { label: "Version", value: "1.2 — décembre 2026" },
     {
       label: "Fonctions",
@@ -351,16 +337,14 @@ const aboutFr: AboutContent = {
         "Dépôt et versions, dossiers, étiquettes, partages, liens publics protégés, demandes d'accès, commentaires, notifications, journal d'activité",
     },
     { label: "Technologies", value: "Laravel (API), React (interface), MySQL" },
-    { label: "Hébergement", value: "Serveur interne de l'établissement" },
   ],
   figuresTitle: "En chiffres",
   figures: [
-    { value: "1 200+", label: "étudiants" },
-    { value: "85", label: "enseignants et personnels" },
-    { value: "6", label: "services connectés" },
-    { value: "24 h/24", label: "accès aux documents" },
+    { value: "5", label: "départements" },
+    { value: "7", label: "filières DUT" },
+    { value: "8", label: "filières Bachelor" },
+    { value: "12", label: "services sur E-docyra (démo)" },
   ],
-  note: "Informations de démonstration : à remplacer par les coordonnées officielles de l'établissement.",
 };
 
 const aboutEn: AboutContent = {
@@ -368,10 +352,24 @@ const aboutEn: AboutContent = {
   title: "About",
   subtitle: "The school and its electronic document management platform.",
   contactTitle: "Contact details",
-  servicesTitle: "Contact a department",
   platformTitle: "The platform",
   figuresTitle: "Key figures",
-  note: "Demo information: replace with the school's official contact details.",
+  orgTagline: "Higher School of Technology of Agadir — Ibn Zohr University",
+  orgLogoAlt: "Logo of the Higher School of Technology of Agadir",
+  contacts: [
+    { ...aboutFr.contacts[0], label: "Address" },
+    { ...aboutFr.contacts[1], label: "Phone" },
+    { ...aboutFr.contacts[2], label: "Website" },
+  ],
+  mission:
+    "The Higher School of Technology of Agadir (EST Agadir) is a public, career-oriented higher education school. It prepares students for the DUT and the Bachelor of Technology in five departments. The E-docyra platform brings together the school's documents (minutes, internal notices, invoices, calendars and student files) with access controlled by each person's role. The people and documents in the platform are fictitious (demo data).",
+  servicesTitle: "Academic departments",
+  figures: [
+    { value: "5", label: "departments" },
+    { value: "7", label: "DUT programmes" },
+    { value: "8", label: "Bachelor programmes" },
+    { value: "12", label: "services on E-docyra (demo)" },
+  ],
 };
 
 export const helpContent = (locale: string): HelpContent =>

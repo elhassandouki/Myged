@@ -25,6 +25,7 @@ import TagPicker from "@/features/ged/components/tag-picker";
 import { useLookups } from "@/features/ged/hooks/use-lookups";
 import { relationLabel, relationOptions } from "@/features/ged/utils/relations";
 import DatePicker from "@/features/ged/components/date-picker";
+import UploadField from "@/features/ged/components/upload-field";
 import { checkUpload, uploadRules } from "@/features/ged/utils/upload";
 import { formatBytes, toDateInput } from "@/features/ged/utils/format";
 import { useTranslations } from "@/i18n";
@@ -328,40 +329,32 @@ export default function ResourceFormDialog({
                     }
                   />
                 ) : field.kind === "file" ? (
-                  <>
-                    <Input
-                      type="file"
-                      accept={uploadRules(lookups).accept}
-                      aria-invalid={Boolean(error)}
-                      onChange={(event) => {
-                        const file = event.target.files?.[0] ?? null;
-                        const problem = file
-                          ? checkUpload(file, lookups)
-                          : null;
-                        if (problem) {
-                          event.target.value = "";
-                          setSelectedFile(null);
-                          setValue(field.key, "");
-                          setError(field.key, {
-                            message:
-                              problem.kind === "size"
-                                ? t("uploadCheck.tooLarge", problem)
-                                : t("uploadCheck.badType", problem),
-                          });
-                          return;
-                        }
-                        setSelectedFile(file);
-                        setValue(field.key, file?.name ?? "", {
-                          shouldValidate: true,
+                  <UploadField
+                    file={selectedFile}
+                    accept={uploadRules(lookups).accept}
+                    invalid={Boolean(error)}
+                    hint={t("uploadCheck.limits", {
+                      max: formatBytes(uploadRules(lookups).maxBytes),
+                    })}
+                    onSelect={(file) => {
+                      const problem = file ? checkUpload(file, lookups) : null;
+                      if (problem) {
+                        setSelectedFile(null);
+                        setValue(field.key, "");
+                        setError(field.key, {
+                          message:
+                            problem.kind === "size"
+                              ? t("uploadCheck.tooLarge", problem)
+                              : t("uploadCheck.badType", problem),
                         });
-                      }}
-                    />
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      {t("uploadCheck.limits", {
-                        max: formatBytes(uploadRules(lookups).maxBytes),
-                      })}
-                    </p>
-                  </>
+                        return false;
+                      }
+                      setSelectedFile(file);
+                      setValue(field.key, file?.name ?? "", {
+                        shouldValidate: true,
+                      });
+                    }}
+                  />
                 ) : field.kind === "date" || field.kind === "datetime-local" ? (
                   <DatePicker
                     value={(watch(field.key) ?? "").slice(0, 10)}

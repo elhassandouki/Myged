@@ -7,6 +7,7 @@ use App\Enums\DocumentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Document;
+use App\Support\ListFilters;
 use App\Support\FolderStorage;
 use App\Support\ImageTextExtractor;
 use Illuminate\Http\Request;
@@ -34,6 +35,24 @@ class DocumentController extends Controller
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
             ->when($request->filled('tag_id'), fn ($q) => $q->whereHas('tags', fn ($t) => $t->whereKey($request->integer('tag_id'))->visibleTo($user)))
             ->when($request->filled('tag'), fn ($q) => $q->whereHas('tags', fn ($t) => $t->where('name', $request->string('tag')->toString())->visibleTo($user)))
+            // Plusieurs étiquettes : tag_ids=3,7 ; tag_match=any (au moins une) ou all (toutes, par défaut)
+            ->when($request->filled('tag_ids'), function ($q) use ($request, $user) {
+                $ids = collect(explode(',', (string) $request->query('tag_ids')))
+                    ->map(fn ($id) => (int) $id)->filter()->unique()->values();
+                if ($ids->isEmpty()) {
+                    return;
+                }
+                if ($request->query('tag_match') === 'any') {
+                    $q->whereHas('tags', fn ($t) => $t->whereIn('tags.id', $ids)->visibleTo($user));
+                } else {
+                    foreach ($ids as $id) {
+                        $q->whereHas('tags', fn ($t) => $t->whereKey($id)->visibleTo($user));
+                    }
+                }
+            })
+            // Type de fichier (version courante) et période de dépôt : voir App\Support\ListFilters
+            ->when(ListFilters::extensions($request), fn ($q, $extensions) => $q->whereHas('latestVersion', fn ($v) => $v->whereIn('extension', $extensions)))
+            ->tap(fn ($q) => ListFilters::applyPeriod($q, $request, 'documents.created_at'))
             ->with(['owner:id,name', 'category:id,name', 'folder:id,name', 'tags' => $this->visibleTags($user), 'latestVersion'])
             ->latest()
             ->paginate(min(max($request->integer('per_page', 20), 1), 100));
@@ -76,6 +95,7 @@ class DocumentController extends Controller
         $contentText = app(ImageTextExtractor::class)->extract(
             $request->file('file')->getRealPath(),
             $request->file('file')->getMimeType(),
+            $request->file('file')->getClientOriginalExtension(),
         );
 
         $document = DB::transaction(function () use ($data, $user, $request, $contentText) {
@@ -208,6 +228,7 @@ class DocumentController extends Controller
         $contentText = app(ImageTextExtractor::class)->extract(
             $request->file('file')->getRealPath(),
             $request->file('file')->getMimeType(),
+            $request->file('file')->getClientOriginalExtension(),
         );
 
         $version = DB::transaction(function () use ($document, $request, $data, $contentText) {
@@ -372,9 +393,9 @@ class DocumentController extends Controller
             'change_note' => $note,
         ]);
 
-        if ($contentText !== null) {
-            $document->forceFill(['content_text' => $contentText])->save();
-        }
+        // MYGED : le texte indexé est toujours celui de la version courante
+        // (une nouvelle version sans texte lisible efface l'ancien texte).
+        $document->forceFill(['content_text' => $contentText])->save();
 
         return $version;
     }

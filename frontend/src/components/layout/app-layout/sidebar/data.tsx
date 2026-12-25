@@ -1,4 +1,4 @@
-import { LayoutGridIcon, UserCircleIcon } from "@/icons";
+import { LayoutGridIcon } from "@/icons";
 import { gedAdminItems, gedNavItems } from "@/features/ged/navigation";
 import type { NavItem } from "./types";
 
@@ -10,11 +10,7 @@ export const navItems: NavItem[] = [
     path: "/",
   },
   ...gedNavItems,
-  {
-    icon: <UserCircleIcon className="size-6" />,
-    key: "userProfile",
-    path: "/profile",
-  },
+  // MYGED : « User Profile » retiré du menu ; le profil reste dans le menu de l'avatar (en-tête).
 ];
 
 // MYGED : section « Administration » (libellé sidebar.groups.others surchargé)

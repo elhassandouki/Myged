@@ -297,11 +297,7 @@ export default function BackupsPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-              <Card
-                title={t("archives.title")}
-                className="xl:col-span-2"
-                flush
-              >
+              <Card title={t("archives.title")} className="xl:col-span-2" flush>
                 {archives.length ? (
                   <div className="relative overflow-x-auto">
                     <table className="w-full min-w-[520px]">
@@ -416,9 +412,6 @@ export default function BackupsPage() {
                     </span>
                   </Row>
                 </dl>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  {t("settings.note")}
-                </p>
               </Card>
             </div>
 

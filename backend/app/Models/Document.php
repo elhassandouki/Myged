@@ -22,11 +22,13 @@ class Document extends Model
 
     protected $fillable = [
         'title', 'description', 'folder_id', 'category_id', 'user_id', 'department_id',
-        'status', 'confidentiality', 'document_date', 'archived_at', 'retention_until', 'content_text',
+        'status', 'confidentiality', 'document_date', 'archived_at', 'content_text',
     ];
 
     // Le texte extrait peut être très long : on ne l'envoie pas au front.
-    protected $hidden = ['content_text'];
+    // MYGED : la durée de conservation n'est plus utilisée ; la colonne retention_until
+    // reste dans la base (structure inchangée) mais n'est ni remplie ni envoyée.
+    protected $hidden = ['content_text', 'retention_until'];
 
     protected function casts(): array
     {
@@ -35,7 +37,6 @@ class Document extends Model
             'confidentiality' => Confidentiality::class,
             'document_date' => 'date',
             'archived_at' => 'datetime',
-            'retention_until' => 'date',
         ];
     }
 
@@ -256,15 +257,12 @@ class Document extends Model
         });
     }
 
-    /** Archive le document et calcule la fin de conservation (RG13) */
+    /** Archive le document (aucune durée de conservation n'est calculée). */
     public function archive(): void
     {
-        $months = $this->category?->retention_months;
-
         $this->forceFill([
             'status' => DocumentStatus::Archived,
             'archived_at' => now(),
-            'retention_until' => $months ? now()->addMonths($months)->toDateString() : null,
         ])->save();
     }
 }

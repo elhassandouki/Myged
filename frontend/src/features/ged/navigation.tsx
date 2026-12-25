@@ -8,7 +8,6 @@ import {
   FolderIcon,
   GroupIcon,
   InboxIcon,
-  KeyIcon,
   LinkIcon,
   ShareIcon,
   StarIcon,
@@ -81,11 +80,6 @@ export const gedAdminItems: NavItem[] = [
   { icon: <UserCircleIcon className="size-6" />, key: "users", path: "/users" },
   { icon: <GroupIcon className="size-6" />, key: "roles", path: "/roles" },
   {
-    icon: <KeyIcon className="size-6" />,
-    key: "permissions",
-    path: "/permissions",
-  },
-  {
     icon: <FloppyDiscIcon className="size-6" />,
     key: "backups",
     path: "/backups",
@@ -108,7 +102,6 @@ export const gedNavPermissions: Record<string, string | string[]> = {
   departments: ["users.manage", "departments.manage"],
   users: "users.manage",
   roles: "roles.manage",
-  permissions: "roles.manage",
   // Aucune permission en base : seul l'administrateur (tous les droits) y accède
   backups: "backups.manage",
 };

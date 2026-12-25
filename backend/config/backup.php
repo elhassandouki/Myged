@@ -31,27 +31,35 @@ $googleConfigured = filled(env('GOOGLE_DRIVE_CLIENT_ID'))
     && filled(env('GOOGLE_DRIVE_REFRESH_TOKEN'));
 
 $disks = $googleConfigured ? ['backups', 'google'] : ['backups'];
-$backupName = env('BACKUP_NAME', 'ESEFA GED - Sauvegardes');
+
+// Chemins construits avec le séparateur du système. Sous Windows, storage_path('app/private')
+// donne « …\storage\app/private » : spatie ne reconnaît alors plus le début du chemin et range les
+// fichiers dans l'archive sous leur chemin complet « C:\… », que l'Explorateur Windows n'affiche pas
+// (on ne voyait que la base de données). Avec DIRECTORY_SEPARATOR, l'archive contient
+// « private\GED\<dossier>\… » et « public\avatars\… ».
+$storageApp = storage_path('app');
+$inStorageApp = fn (string $folder): string => $storageApp.DIRECTORY_SEPARATOR.$folder;
+$backupName = env('BACKUP_NAME', 'E-docyra - Sauvegardes');
 
 return [
 
     'backup' => [
         /*
          * Nom de la sauvegarde : c'est aussi le nom du dossier qui reçoit les
-         * archives sur chaque disque (ex. Google Drive › « ESEFA GED - Sauvegardes »).
+         * archives sur chaque disque (ex. Google Drive › « E-docyra - Sauvegardes »).
          */
         'name' => $backupName,
 
         'source' => [
             'files' => [
                 'include' => [
-                    storage_path('app/private'),
-                    storage_path('app/public'),
+                    $inStorageApp('private'),
+                    $inStorageApp('public'),
                 ],
 
                 'exclude' => [
-                    storage_path('app/backups'),
-                    storage_path('app/backup-temp'),
+                    $inStorageApp('backups'),
+                    $inStorageApp('backup-temp'),
                 ],
 
                 'follow_links' => false,
@@ -59,7 +67,7 @@ return [
                 'ignore_unreadable_directories' => true,
 
                 // Chemins de l'archive relatifs à storage/app : « private/GED/… », « public/avatars/… »
-                'relative_path' => storage_path('app'),
+                'relative_path' => $storageApp,
             ],
 
             /*
@@ -132,7 +140,7 @@ return [
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-                'name' => env('MAIL_FROM_NAME', 'ESEFA GED'),
+                'name' => env('MAIL_FROM_NAME', 'E-docyra'),
             ],
         ],
 
@@ -158,7 +166,8 @@ return [
 
     /*
      * Surveillance : une sauvegarde est « à vérifier » si la plus récente a
-     * plus d'un jour ou si les archives dépassent 5 Go sur un disque.
+     * plus d'un jour ou si les archives dépassent 5 Go (5 120 Mo) sur un disque.
+     * BACKUP_MAX_STORAGE_MB est en Mo de 1 024 Ko : 5120 = 5 Go, 10240 = 10 Go.
      */
     'monitor_backups' => [
         [
@@ -166,7 +175,7 @@ return [
             'disks' => $disks,
             'health_checks' => [
                 MaximumAgeInDays::class => 1,
-                MaximumStorageInMegabytes::class => (int) env('BACKUP_MAX_STORAGE_MB', 5000),
+                MaximumStorageInMegabytes::class => (int) env('BACKUP_MAX_STORAGE_MB', 5120),
             ],
         ],
     ],
@@ -185,7 +194,7 @@ return [
             'keep_weekly_backups_for_weeks' => 8,
             'keep_monthly_backups_for_months' => 4,
             'keep_yearly_backups_for_years' => 2,
-            'delete_oldest_backups_when_using_more_megabytes_than' => (int) env('BACKUP_MAX_STORAGE_MB', 5000),
+            'delete_oldest_backups_when_using_more_megabytes_than' => (int) env('BACKUP_MAX_STORAGE_MB', 5120),
         ],
 
         'tries' => 1,

@@ -4,11 +4,11 @@
     "signInError": "Unable to sign in.",
     "demoCredentials": "Demo account: admin@ged.test / password",
     "title": "Sign in to your account",
-    "description": "Sign in to the ESEFA document management workspace.",
+    "description": "Sign in to the ESTA document management workspace.",
     "email": "Email address",
     "password": "Password",
     "language": "Language",
-    "passwordPlaceholder": "Enter your password",
+    "passwordPlaceholder": "Your password",
     "keepLoggedIn": "Keep me logged in",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
@@ -16,7 +16,76 @@
     "emailInvalid": "Please enter a valid email address.",
     "passwordRequired": "Password is required.",
     "submitting": "Signing in...",
-    "submit": "Sign in"
+    "submit": "Sign in",
+    "metaTitle": "Sign in — E-docyra",
+    "heading": "Sign in",
+    "intro": "Access your documents, folders and shares from any computer on campus.",
+    "heroEyebrow": "Your documents, all in one place",
+    "heroTitle": "File, find and share every document of the school, securely.",
+    "tagVersions": "Versions",
+    "tagShares": "Controlled sharing",
+    "tagBackups": "Daily backups",
+    "emailPlaceholder": "firstname.lastname@example.ma",
+    "forgotPassword": "Forgot password?",
+    "demoGroup": "Demo accounts",
+    "demoRoles": {
+      "admin": {
+        "label": "Administrator",
+        "hint": "Full access"
+      },
+      "archiviste": {
+        "label": "Archivist",
+        "hint": "Filing and archives"
+      },
+      "employe": {
+        "label": "Employee",
+        "hint": "Upload and share"
+      },
+      "lecteur": {
+        "label": "Reader",
+        "hint": "Read only"
+      }
+    },
+    "passwordResetDone": "Password changed. Sign in with your new password.",
+    "forgot": {
+      "metaTitle": "Forgot password — E-docyra",
+      "progress": "Steps",
+      "steps": {
+        "email": "Email address",
+        "code": "Code",
+        "password": "New password"
+      },
+      "emailHeading": "Forgot your password?",
+      "emailIntro": "Enter your account email address: we will send you a reset code.",
+      "email": "Email address",
+      "emailPlaceholder": "firstname.lastname@example.ma",
+      "emailInvalid": "Please enter a valid email address.",
+      "sendCode": "Get the code",
+      "sending": "Sending…",
+      "codeHeading": "Enter the code",
+      "codeIntro": "If {email} matches an account, a code has just been sent to it. It is valid for {minutes} minutes.",
+      "code": "Reset code",
+      "codeInvalid": "The code has 4 to 6 digits.",
+      "verify": "Check the code",
+      "checking": "Checking…",
+      "demoHint": "Demo mode: the code is {code}.",
+      "resend": "Resend the code",
+      "codeResent": "A new code has been sent.",
+      "changeEmail": "Change the address",
+      "passwordHeading": "New password",
+      "passwordIntro": "Choose your new password, then sign in.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm the password",
+      "passwordRule": "At least 8 characters.",
+      "passwordTooShort": "The password must have at least 8 characters.",
+      "passwordMismatch": "The two passwords do not match.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "save": "Save the password",
+      "saving": "Saving…",
+      "backToSignIn": "Back to sign in",
+      "error": "Something went wrong. Please try again."
+    }
   },
   "organization": {
     "departments": {
@@ -180,7 +249,6 @@
       "code": "Code",
       "name": "Name",
       "description": "Description",
-      "retention_months": "Retention (months)",
       "user_id": "User",
       "department_id": "Department",
       "path": "Folder path",
@@ -193,7 +261,6 @@
       "confidentiality": "Confidentiality",
       "document_date": "Document date",
       "archived_at": "Archived at",
-      "retention_until": "Retention until",
       "tag_ids": "Tags",
       "content_text": "Extracted text",
       "document_id": "Document",
@@ -241,7 +308,10 @@
       "scope": "Scope",
       "unread": "Read state",
       "tags": "Tags",
-      "tag_id": "Tag"
+      "tag_id": "Tag",
+      "sort": "Sort",
+      "period": "Period",
+      "file_type": "File type"
     },
     "values": {
       "status": {
@@ -444,7 +514,6 @@
     "activate": "Activate",
     "deactivate": "Deactivate",
     "hints": {
-      "retentionMonths": "Leave empty for unlimited retention.",
       "documentFile": "Required. PDF, Word, Excel, PowerPoint, OpenDocument, text, CSV or image (PNG, JPG).",
       "documentFileEdit": "Optional: choosing a file uploads a new version.",
       "linkPassword": "Optional, at least 6 characters.",
@@ -466,7 +535,12 @@
         "action": "All actions",
         "user_id": "All users",
         "unread": "All notifications",
-        "tag_id": "All tags"
+        "tag_id": "All tags",
+        "sort": "Sort: newest first",
+        "period": "All dates",
+        "file_type": "All types",
+        "tag_ids": "All tags",
+        "depositPeriod": "All upload dates"
       },
       "scope": {
         "given": "Shared by me",
@@ -488,7 +562,29 @@
       },
       "unread": {
         "1": "Unread only"
-      }
+      },
+      "sort": {
+        "oldest": "Sort: oldest first",
+        "az": "Sort: A to Z (title)",
+        "za": "Sort: Z to A (title)"
+      },
+      "period": {
+        "today": "Today",
+        "week": "Last 7 days",
+        "month": "Last 30 days",
+        "year": "Last 12 months",
+        "custom": "Custom range…"
+      },
+      "fileType": {
+        "pdf": "PDF",
+        "word": "Word",
+        "excel": "Excel / CSV",
+        "powerpoint": "PowerPoint",
+        "image": "Image",
+        "text": "Text"
+      },
+      "dateFrom": "From",
+      "dateTo": "To"
     },
     "forbidden": {
       "title": "Access denied",
@@ -758,7 +854,9 @@
       "backup_unhealthy": "Backup needs attention",
       "backup_cleanup_failed": "Backup cleanup failed",
       "backup_requested": "Backup requested",
-      "backup_downloaded": "Backup downloaded"
+      "backup_downloaded": "Backup downloaded",
+      "auth_password_reset_requested": "Reset code requested",
+      "auth_password_reset": "Password reset"
     },
     "actions": "Actions",
     "noExpiry": "No end date",
@@ -828,10 +926,20 @@
       "viewAndDownload": "Viewing and downloading allowed",
       "download": "Download",
       "expires": "expires {date}",
-      "footer": "Secure share link — ESEFA GED"
+      "footer": "Secure share link — E-docyra"
     },
     "datePlaceholder": "dd/mm/yyyy",
     "clearDate": "Clear date",
+    "datePicker": {
+      "open": "Open calendar",
+      "dialog": "Choose a date",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "month": "Month",
+      "year": "Year",
+      "today": "Today",
+      "clear": "Clear"
+    },
     "changeAccessLevel": "Change access level for {name}",
     "accessLevelChanged": "Access level changed: {level}.",
     "recipients": "Recipients",
@@ -917,14 +1025,28 @@
         "passwordYes": "Yes",
         "passwordNo": "No",
         "retention": "Retention",
-        "retentionValue": "All for {all} days, then 1 per day for {daily} days, 1 per week for {weekly} weeks and 1 per month for {monthly} months.",
-        "note": "These settings are changed in backend/.env and config/backup.php (see docs/SAUVEGARDE.md)."
+        "retentionValue": "All for {all} days, then 1 per day for {daily} days, 1 per week for {weekly} weeks and 1 per month for {monthly} months."
       },
       "history": {
         "title": "History",
         "empty": "No event yet.",
         "system": "System"
       }
+    },
+    "uploadField": {
+      "choose": "Click to choose a file",
+      "orDrop": "or drag it here",
+      "change": "Change",
+      "remove": "Remove file"
+    },
+    "multiFilter": {
+      "count": "{count, plural, one {# tag} other {# tags}}",
+      "search": "Search tags…",
+      "none": "No tag",
+      "matchLabel": "The document must have",
+      "all": "All these tags",
+      "any": "At least one",
+      "clear": "Clear selection"
     }
   },
   "sidebar": {

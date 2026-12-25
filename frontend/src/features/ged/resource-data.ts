@@ -83,6 +83,15 @@ export interface ColumnDisplay {
 
 export interface FilterDefinition {
   key: string;
+  /**
+   * select (défaut) : liste simple ; multi : cases à cocher (valeurs séparées par
+   * des virgules, mode « toutes / au moins une » dans matchKey) ; period : liste de
+   * périodes, « custom » affiche deux calendriers (date_from, date_to).
+   */
+  kind?: "select" | "multi" | "period";
+  matchKey?: string;
+  /** Clé de traduction (ged.*) du choix « tout », à la place de filters.all.<key>. */
+  allLabel?: string;
   relation?: RelationKey;
   options?: string[];
   /** Préfixe de traduction des options (ged.values.<x>.<option> ou ged.filters.<x>.<option>) */
@@ -147,14 +156,8 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       text("code", true),
       text("name", true),
       { key: "description", kind: "textarea" },
-      {
-        key: "retention_months",
-        kind: "number",
-        min: 0,
-        hint: "retentionMonths",
-      },
     ],
-    columns: ["code", "name", "parent_id", "retention_months"],
+    columns: ["code", "name", "parent_id"],
     display: { parent_id: { relation: "categories" } },
     permissions: {
       create: "categories.manage",
@@ -240,7 +243,24 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       },
       { key: "category_id", relation: "categories" },
       { key: "folder_id", relation: "folders" },
-      { key: "tag_id", relation: "tags" },
+      {
+        key: "tag_ids",
+        kind: "multi",
+        relation: "tags",
+        matchKey: "tag_match",
+      },
+      {
+        key: "file_type",
+        options: ["pdf", "word", "excel", "powerpoint", "image", "text"],
+        labels: "filters.fileType",
+      },
+      {
+        key: "period",
+        kind: "period",
+        options: ["today", "week", "month", "year", "custom"],
+        labels: "filters.period",
+        allLabel: "filters.all.depositPeriod",
+      },
     ],
     serverSearch: true,
     softDeletes: true,
@@ -277,7 +297,22 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       size: { format: "bytes" },
       created_at: { format: "datetime" },
     },
-    filters: [{ key: "document_id", relation: "documents" }],
+    filters: [
+      { key: "sort", options: ["oldest", "az", "za"], labels: "filters.sort" },
+      {
+        key: "period",
+        kind: "period",
+        options: ["today", "week", "month", "year", "custom"],
+        labels: "filters.period",
+      },
+      {
+        key: "file_type",
+        options: ["pdf", "word", "excel", "powerpoint", "image", "text"],
+        labels: "filters.fileType",
+      },
+      { key: "category_id", relation: "categories" },
+      { key: "user_id", relation: "users" },
+    ],
     canEdit: false,
     canDelete: false,
     permissions: { create: "documents.update" },
@@ -445,7 +480,22 @@ const definitions: Record<ResourceKey, ResourceDefinition> = {
       user_id: { relation: "users", nested: "author" },
       created_at: { format: "datetime" },
     },
-    filters: [{ key: "document_id", relation: "documents" }],
+    filters: [
+      { key: "sort", options: ["oldest", "az", "za"], labels: "filters.sort" },
+      {
+        key: "period",
+        kind: "period",
+        options: ["today", "week", "month", "year", "custom"],
+        labels: "filters.period",
+      },
+      {
+        key: "file_type",
+        options: ["pdf", "word", "excel", "powerpoint", "image", "text"],
+        labels: "filters.fileType",
+      },
+      { key: "category_id", relation: "categories" },
+      { key: "user_id", relation: "users" },
+    ],
   },
   activityLogs: {
     key: "activityLogs",

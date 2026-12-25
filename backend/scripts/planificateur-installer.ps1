@@ -1,4 +1,4 @@
-﻿# ESEFA GED - installe la tâche Windows « ESEFA GED - planificateur ».
+﻿# E-docyra - installe la tâche Windows « E-docyra - planificateur ».
 # Elle lance « php artisan schedule:run » chaque minute, sans fenêtre, même après
 # un redémarrage (session ouverte) et sur batterie : sauvegarde de 22 h et
 # tâches planifiées de la plateforme. Lancement : double-clic sur
@@ -6,12 +6,13 @@
 param([string]$Php = '')
 
 $ErrorActionPreference = 'Stop'
-$TaskName = 'ESEFA GED - planificateur'
+$TaskName = 'E-docyra - planificateur'
+$OldTaskName = 'ESEFA GED - planificateur' # ancien nom, retiré s'il existe
 $Backend = Split-Path -Parent $PSScriptRoot
 $Artisan = Join-Path $Backend 'artisan'
 
 Write-Host ''
-Write-Host '=== ESEFA GED : installation du planificateur ===' -ForegroundColor Cyan
+Write-Host '=== E-docyra : installation du planificateur ===' -ForegroundColor Cyan
 
 if (-not (Test-Path $Artisan)) {
     Write-Host "Fichier artisan introuvable : $Artisan" -ForegroundColor Red
@@ -55,11 +56,14 @@ $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterva
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
 $principal = New-ScheduledTaskPrincipal -UserId ("$env:USERDOMAIN\$env:USERNAME") -LogonType Interactive -RunLevel Limited
 
+if (Get-ScheduledTask -TaskName $OldTaskName -ErrorAction SilentlyContinue) {
+    Unregister-ScheduledTask -TaskName $OldTaskName -Confirm:$false
+}
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal `
-    -Description 'ESEFA GED : php artisan schedule:run chaque minute (sauvegardes, tâches planifiées).' -Force | Out-Null
+    -Description 'E-docyra : php artisan schedule:run chaque minute (sauvegardes, tâches planifiées).' -Force | Out-Null
 Start-ScheduledTask -TaskName $TaskName
 
 Write-Host ''
 Write-Host "Tâche « $TaskName » installée : elle tourne chaque minute." -ForegroundColor Green
-Write-Host 'Vérification : Planificateur de tâches Windows, ou : schtasks /Query /TN "ESEFA GED - planificateur"'
+Write-Host 'Vérification : Planificateur de tâches Windows, ou : schtasks /Query /TN "E-docyra - planificateur"'
 Write-Host 'Pour la retirer : double-clic sur scripts\planificateur-desinstaller.bat'

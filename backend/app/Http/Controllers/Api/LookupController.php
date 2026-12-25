@@ -27,7 +27,7 @@ class LookupController extends Controller
         return response()->json([
             'departments' => Department::orderBy('name')->get(['id', 'name', 'code']),
             'users' => User::orderBy('name')->get(['id', 'name', 'email', 'department_id', 'is_active']),
-            'categories' => Category::orderBy('code')->get(['id', 'parent_id', 'code', 'name', 'retention_months']),
+            'categories' => Category::orderBy('code')->get(['id', 'parent_id', 'code', 'name']),
             'folders' => Folder::orderBy('path')->get(['id', 'parent_id', 'name', 'path', 'department_id']),
             // Étiquettes par défaut + étiquettes personnelles de l'utilisateur
             'tags' => Tag::query()->visibleTo($user)->orderBy('name')->get(['id', 'name', 'color', 'user_id']),

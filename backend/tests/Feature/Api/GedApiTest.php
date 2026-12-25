@@ -604,6 +604,8 @@ class GedApiTest extends TestCase
             'backup.backup.source.files.include' => [$source.'/private'],
             'backup.backup.source.files.relative_path' => $source,
             'backup.backup.temporary_directory' => $source.'/tmp',
+            // Compte rendu par e-mail : l'adresse .test du compte admin est ignorée, l'adresse ajoutée reçoit
+            'myged.backup.mail_to' => ['direction@ecole.ma'],
         ]);
         // Les commandes spatie lisent la configuration à leur création : on les recrée
         $this->app->forgetInstance(\Spatie\Backup\Config\Config::class);
@@ -629,6 +631,18 @@ class GedApiTest extends TestCase
         $this->artisan('myged:backup --pending')->assertSuccessful();
         $this->assertCount(1, Storage::disk('backups')->allFiles());
         $this->assertCount(1, Storage::disk('google')->allFiles());
+
+        $mails = app('mailer')->getSymfonyTransport()->messages();
+        $this->assertCount(1, $mails);
+        $mail = $mails->first()->getOriginalMessage();
+        $this->assertSame('direction@ecole.ma', $mail->getTo()[0]->getAddress());
+        $this->assertStringStartsWith('E-docyra — sauvegarde réussie', $mail->getSubject());
+        $html = $mail->getHtmlBody();
+        $this->assertStringContainsString('Objet : sauvegarde réussie', $html);
+        $this->assertStringContainsString('Serveur (local), Google Drive', $html);
+        $this->assertStringContainsString('« Sauvegarder maintenant » ('.$this->admin->name.')', html_entity_decode($html));
+        $this->assertStringContainsString('cid:', $html); // logo joint au message
+        $this->assertStringContainsString('Objet : sauvegarde réussie', $mail->getTextBody());
 
         $overview = $this->actingAs($this->admin)->getJson('/api/backups')->assertOk()
             ->assertJsonPath('requested', null)
@@ -668,5 +682,309 @@ class GedApiTest extends TestCase
         $this->assertStringNotContainsString('.php:', $failure->description);
         $this->assertSame('backup', $this->admin->fresh()->notifications()->first()?->data['kind']);
         $this->assertSame(0, $this->employee->fresh()->notifications()->count());
+        $partial = app('mailer')->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+        $this->assertStringStartsWith('E-docyra — sauvegarde enregistrée en partie', $partial->getSubject());
+        $this->assertStringContainsString('En échec sur', $partial->getHtmlBody());
+
+        // Désactivé : plus d'e-mail
+        config(['myged.backup.mail' => false]);
+        $count = app('mailer')->getSymfonyTransport()->messages()->count();
+        $this->travel(2)->seconds();
+        $this->artisan('myged:backup')->assertSuccessful();
+        $this->assertSame($count, app('mailer')->getSymfonyTransport()->messages()->count());
+    }
+
+    /** Fichier Office Open XML minimal (mêmes parties qu'un vrai fichier Word ou Excel). */
+    private function officeFile(string $name, array $parts): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'office');
+        $zip = new \ZipArchive;
+        $zip->open($path, \ZipArchive::OVERWRITE);
+        $parts = ['[Content_Types].xml' => $parts['[Content_Types].xml'], '_rels/.rels' => '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>', ...$parts];
+        foreach ($parts as $part => $xml) {
+            $zip->addFromString($part, $xml);
+        }
+        $zip->close();
+
+        return new UploadedFile($path, $name, null, null, true);
+    }
+
+    public function test_office_documents_are_searchable_by_their_content(): void
+    {
+        $word = $this->officeFile('pv-conseil.docx', [
+            '[Content_Types].xml' => '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+            'word/document.xml' => '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+                .'<w:p><w:r><w:t>Procès-verbal du conseil</w:t></w:r></w:p>'
+                .'<w:p><w:r><w:t xml:space="preserve">Décision : </w:t></w:r><w:r><w:t>harmonisation</w:t></w:r></w:p>'
+                .'<w:p><w:del><w:r><w:delText>texteSupprime</w:delText></w:r></w:del></w:p>'
+                .'</w:body></w:document>',
+        ]);
+        $document = $this->uploadDocument($this->employee, ['title' => 'PV', 'file' => $word]);
+        $this->assertSame('Procès-verbal du conseil Décision : harmonisation', $document->fresh()->content_text);
+
+        $this->actingAs($this->employee)->getJson('/api/documents?q=harmonisation')->assertJsonPath('total', 1);
+        $this->actingAs($this->employee)->getJson('/api/documents?q=texteSupprime')->assertJsonPath('total', 0);
+
+        // Nouvelle version (Excel) : le texte indexé suit la version courante
+        $excel = $this->officeFile('budget.xlsx', [
+            '[Content_Types].xml' => '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>',
+            'xl/workbook.xml' => '<?xml version="1.0"?><workbook><sheets><sheet name="Budget 2026" sheetId="1"/></sheets></workbook>',
+            'xl/sharedStrings.xml' => '<?xml version="1.0"?><sst><si><t>Maintenance réseau</t></si></sst>',
+            'xl/worksheets/sheet1.xml' => '<?xml version="1.0"?><worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1"><v>8900</v></c></row></sheetData></worksheet>',
+        ]);
+        $this->actingAs($this->employee)->post("/api/documents/{$document->id}/versions", ['file' => $excel], ['Accept' => 'application/json'])
+            ->assertCreated();
+        $this->assertSame('Budget 2026 Maintenance réseau 8900', $document->fresh()->content_text);
+        $this->actingAs($this->employee)->getJson('/api/documents?q=harmonisation')->assertJsonPath('total', 0);
+
+        // Documents déposés avant : relecture par la commande
+        $document->forceFill(['content_text' => null])->save();
+        $this->artisan('myged:index-text')->assertSuccessful();
+        $this->assertSame('Budget 2026 Maintenance réseau 8900', $document->fresh()->content_text);
+    }
+
+    public function test_forgot_password_with_demo_code(): void
+    {
+        config(['myged.password_reset.demo_code' => '0000']);
+        \Illuminate\Support\Facades\Notification::fake();
+
+        // Adresse inconnue : même réponse, aucun code
+        $this->postJson('/api/password/forgot', ['email' => 'inconnu@ged.test'])->assertOk()->assertJsonPath('demo', true);
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'inconnu@ged.test']);
+
+        $this->postJson('/api/password/forgot', ['email' => 'salma@ged.test'])->assertOk();
+        \Illuminate\Support\Facades\Notification::assertSentTo($this->employee, \App\Notifications\PasswordResetCode::class,
+            fn ($n) => $n->code === '0000');
+
+        $this->postJson('/api/password/verify', ['email' => 'salma@ged.test', 'code' => '1234'])->assertStatus(422)->assertJsonValidationErrors('code');
+        $this->postJson('/api/password/verify', ['email' => 'salma@ged.test', 'code' => '0000'])->assertOk()->assertJsonPath('valid', true);
+        $this->postJson('/api/password/reset', ['email' => 'salma@ged.test', 'code' => '0000', 'password' => 'Nouveau2027', 'password_confirmation' => 'autre'])
+            ->assertStatus(422)->assertJsonValidationErrors('password');
+        $this->postJson('/api/password/reset', ['email' => 'salma@ged.test', 'code' => '0000', 'password' => 'Nouveau2027', 'password_confirmation' => 'Nouveau2027'])
+            ->assertOk();
+
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Nouveau2027', $this->employee->fresh()->password));
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'salma@ged.test']);
+        $this->assertDatabaseHas('activity_logs', ['action' => 'auth.password_reset', 'user_id' => $this->employee->id]);
+        // Le code ne sert qu'une fois
+        $this->postJson('/api/password/verify', ['email' => 'salma@ged.test', 'code' => '0000'])->assertStatus(422);
+    }
+
+    public function test_forgot_password_with_real_code_and_attempt_limit(): void
+    {
+        config(['myged.password_reset.demo_code' => null]);
+        \Illuminate\Support\Facades\Notification::fake();
+
+        $this->postJson('/api/password/forgot', ['email' => 'karim@ged.test'])->assertOk()->assertJsonPath('demo', false)->assertJsonPath('demo_code', null);
+        $code = null;
+        \Illuminate\Support\Facades\Notification::assertSentTo($this->reader, \App\Notifications\PasswordResetCode::class,
+            function ($n) use (&$code) { $code = $n->code; return true; });
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $code);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/password/verify', ['email' => 'karim@ged.test', 'code' => '000000'])->assertStatus(422);
+        }
+        // Après 5 essais, même le bon code est refusé : il faut en demander un nouveau
+        $this->postJson('/api/password/verify', ['email' => 'karim@ged.test', 'code' => $code])->assertStatus(422);
+        $this->postJson('/api/password/forgot', ['email' => 'karim@ged.test'])->assertOk();
+    }
+
+    public function test_demo_data_covers_every_feature(): void
+    {
+        $this->seed(\Database\Seeders\DemoSeeder::class);
+
+        $this->assertSame(46, Document::withTrashed()->count());
+        $this->assertSame(1, Document::onlyTrashed()->count());
+        $this->assertSame(15, User::count());
+        $this->assertGreaterThan(1000, \App\Models\ActivityLog::count());
+        $this->assertSame(3, AccessRequest::where('status', 'pending')->count());
+        $this->assertSame(5, \App\Models\ShareLink::count());
+
+        // Les comptes de présentation gardent leur rôle et leur mot de passe
+        $salma = User::where('email', 'salma@ged.test')->first();
+        $this->assertTrue($salma->hasRole('employe'));
+        $this->assertTrue(\Illuminate\Support\Facades\Auth::validate(['email' => 'karim@ged.test', 'password' => 'password']));
+
+        // Les fichiers existent et le texte est cherchable
+        $calendar = Document::where('title', 'like', 'Calendrier des examens — semestre 1%')->first();
+        $this->assertSame(2, $calendar->versions()->count());
+        Storage::disk('local')->assertExists($calendar->latestVersion->file_path);
+        $this->assertGreaterThan(0, $this->actingAs($salma)->getJson('/api/documents?q=Agadir')->assertOk()->json('total'));
+
+        // Lecteur : pas d'accès à la convention confidentielle, accès au PV accordé sur demande
+        $karim = User::where('email', 'karim@ged.test')->first();
+        $convention = Document::where('title', 'like', 'Convention de partenariat%')->first();
+        $pv = Document::where('title', 'like', 'PV de délibération%')->first();
+        $this->assertNull($convention->accessLevelFor($karim));
+        $this->assertNotNull($pv->accessLevelFor($karim));
+
+        // Lien public à jeton fixe, protégé par mot de passe
+        $token = hash('sha256', 'e-docyra-demo-examens');
+        $this->getJson("/api/public/links/{$token}/info")->assertOk()->assertJsonPath('has_password', true);
+
+        // Un second chargement ne duplique rien
+        $this->seed(\Database\Seeders\DemoSeeder::class);
+        $this->assertSame(46, Document::withTrashed()->count());
+    }
+
+    public function test_versions_and_comments_can_be_sorted_and_filtered(): void
+    {
+        $parent = Category::create(['code' => 'ETU', 'name' => 'Affaires estudiantines']);
+        $child = Category::create(['code' => 'ETU-NOT', 'name' => 'Examens', 'parent_id' => $parent->id]);
+
+        $alpha = $this->uploadDocument($this->employee, ['title' => 'Alpha', 'category_id' => $child->id]);
+        $bravo = $this->uploadDocument($this->admin, ['title' => 'Bravo', 'confidentiality' => 'public']);
+        // Le format est lu dans l'extension de la version : Bravo devient un fichier Word
+        $bravo->latestVersion->forceFill(['extension' => 'docx', 'original_name' => 'bravo.docx'])->save();
+        // Version d'Alpha déposée il y a 40 jours
+        $alpha->latestVersion->forceFill(['created_at' => now()->subDays(40)])->save();
+
+        $titles = fn (string $query) => collect($this->actingAs($this->admin)
+            ->getJson('/api/document-versions?'.$query)->assertOk()->json('data'))
+            ->pluck('document.title')->all();
+
+        $this->assertSame(['Bravo', 'Alpha'], $titles(''));
+        $this->assertSame(['Alpha', 'Bravo'], $titles('sort=oldest'));
+        $this->assertSame(['Alpha', 'Bravo'], $titles('sort=az'));
+        $this->assertSame(['Bravo', 'Alpha'], $titles('sort=za'));
+        $this->assertSame(['Bravo'], $titles('file_type=word'));
+        $this->assertSame(['Alpha'], $titles('file_type=pdf'));
+        $this->assertSame(['Alpha'], $titles("category_id={$parent->id}")); // sous-catégories comprises
+        $this->assertSame(['Alpha'], $titles("user_id={$this->employee->id}"));
+        $this->assertSame(['Bravo'], $titles('period=month'));
+        $this->assertSame([], $titles("user_id={$this->employee->id}&period=week"));
+
+        $this->actingAs($this->reader)->postJson('/api/comments', ['document_id' => $bravo->id, 'body' => 'Sur Bravo'])->assertCreated();
+        $this->actingAs($this->employee)->postJson('/api/comments', ['document_id' => $alpha->id, 'body' => 'Sur Alpha'])->assertCreated();
+
+        $bodies = fn (string $query) => collect($this->actingAs($this->admin)
+            ->getJson('/api/comments?'.$query)->assertOk()->json('data'))->pluck('body')->all();
+
+        $this->assertSame(['Sur Alpha', 'Sur Bravo'], $bodies(''));
+        $this->assertSame(['Sur Bravo', 'Sur Alpha'], $bodies('sort=za'));
+        $this->assertSame(['Sur Bravo'], $bodies('file_type=word'));
+        $this->assertSame(['Sur Alpha'], $bodies("category_id={$child->id}"));
+        $this->assertSame(['Sur Bravo'], $bodies("user_id={$this->reader->id}"));
+    }
+
+    public function test_retention_period_is_no_longer_used(): void
+    {
+        $category = $this->actingAs($this->admin)->postJson('/api/categories', [
+            'code' => 'ARCH', 'name' => 'Archives', 'retention_months' => 12,
+        ])->assertCreated();
+        $this->assertArrayNotHasKey('retention_months', $category->json());
+        $this->assertNull(Category::find($category['id'])->getRawOriginal('retention_months'));
+
+        // Même si une ancienne base a encore une durée, l'archivage ne calcule plus de date de fin
+        Category::whereKey($category['id'])->update(['retention_months' => 24]);
+        $document = $this->uploadDocument($this->employee, ['category_id' => $category['id']]);
+        $this->actingAs($this->admin)->postJson("/api/documents/{$document->id}/archive")->assertOk();
+        $this->assertNull($document->fresh()->getRawOriginal('retention_until'));
+        $this->assertArrayNotHasKey('retention_until', $this->actingAs($this->admin)
+            ->getJson("/api/documents/{$document->id}")->assertOk()->json());
+        $this->assertArrayNotHasKey('retention_months', $this->actingAs($this->admin)
+            ->getJson('/api/lookups')->assertOk()->json('categories.0'));
+    }
+
+    public function test_backup_archive_keeps_relative_paths(): void
+    {
+        // spatie retire du chemin de chaque fichier « relative_path » suivi du séparateur du système :
+        // chaque dossier sauvegardé doit donc commencer par ce préfixe exact (sinon, sous Windows,
+        // l'archive contient des noms « C:\… » invisibles dans l'Explorateur).
+        $files = config('backup.backup.source.files');
+        $prefix = rtrim($files['relative_path'], DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
+
+        $this->assertSame(storage_path('app'), $files['relative_path']);
+        foreach ($files['include'] as $folder) {
+            $this->assertStringStartsWith($prefix, $folder);
+            $this->assertStringNotContainsString(DIRECTORY_SEPARATOR === '\\' ? '/' : '\\', substr($folder, strlen($prefix)));
+        }
+        $this->assertSame([$prefix.'private', $prefix.'public'], $files['include']);
+    }
+
+    public function test_documents_filter_by_several_tags_file_type_and_date(): void
+    {
+        $finance = Tag::create(['name' => 'Finance', 'color' => '#12B76A']);
+        $urgent = Tag::create(['name' => 'Urgent', 'color' => '#F04438']);
+
+        $both = $this->uploadDocument($this->employee, ['title' => 'Facture', 'tags' => [$finance->id, $urgent->id]]);
+        $one = $this->uploadDocument($this->employee, ['title' => 'Budget', 'tags' => [$finance->id]]);
+        $none = $this->uploadDocument($this->employee, ['title' => 'Ancien']);
+        $one->latestVersion->forceFill(['extension' => 'xlsx'])->save();
+        $none->forceFill(['created_at' => now()->subDays(40)])->save();
+
+        $titles = fn (string $query) => collect($this->actingAs($this->employee)
+            ->getJson('/api/documents?'.$query)->assertOk()->json('data'))->pluck('title')->sort()->values()->all();
+
+        $this->assertSame(['Facture'], $titles("tag_ids={$finance->id},{$urgent->id}"));
+        $this->assertSame(['Budget', 'Facture'], $titles("tag_ids={$finance->id},{$urgent->id}&tag_match=any"));
+        $this->assertSame(['Budget'], $titles('file_type=excel'));
+        $this->assertSame(['Ancien', 'Facture'], $titles('file_type=pdf'));
+        $this->assertSame(['Budget', 'Facture'], $titles('period=month'));
+        $from = now()->subDays(45)->toDateString();
+        $to = now()->subDays(35)->toDateString();
+        $this->assertSame(['Ancien'], $titles("period=custom&date_from={$from}&date_to={$to}"));
+        $this->assertSame(['Ancien'], $titles("period=custom&date_from={$to}&date_to={$from}")); // dates inversées
+        $this->assertSame(['Ancien', 'Budget', 'Facture'], $titles('period=custom&date_from=pas-une-date'));
+    }
+
+    public function test_reset_code_email_uses_the_edocyra_design(): void
+    {
+        config(['myged.password_reset.demo_code' => null, 'myged.mail.city' => 'Agadir']);
+        $this->employee->forceFill(['email' => 'salma@ecole.ma'])->save();
+
+        $this->postJson('/api/password/forgot', ['email' => 'salma@ecole.ma'])->assertOk();
+
+        $mail = app('mailer')->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+        $this->assertSame('E-docyra — code de réinitialisation du mot de passe', $mail->getSubject());
+        $html = $mail->getHtmlBody();
+        $this->assertStringContainsString('Objet : réinitialisation du mot de passe', $html);
+        $this->assertStringContainsString('Agadir, le ', $html);
+        $this->assertStringContainsString('www.e-docyra.com', $html);
+        $this->assertMatchesRegularExpression('/letter-spacing:10px[^>]*>\d{6}</', $html);
+    }
+
+    public function test_google_drive_check_finds_env_mistakes_without_showing_secrets(): void
+    {
+        $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'myged-env-'.uniqid();
+        mkdir($dir);
+        file_put_contents($dir.DIRECTORY_SEPARATOR.'.env', implode("\n", [
+            'APP_NAME=E-docyra',
+            'GOOGLE_DRIVE_CLIENT_ID=123-secretid.apps.googleusercontent.com',
+            'GOOGLE_DRIVE_CLIENT_SECRET=GOCSPX-tres-secret',
+            '# GOOGLE_DRIVE_REFRESH_TOKEN=1//ancien',
+            'GOOGLE_CLIENT_SECRET=GOCSPX-mal-nommee',
+            'GOOGLE_DRIVE_CLIENT_SECRET=',
+            '',
+        ]));
+        file_put_contents($dir.DIRECTORY_SEPARATOR.'.env.example', "GOOGLE_DRIVE_REFRESH_TOKEN=1//dans-example\n");
+        $this->app->useEnvironmentPath($dir);
+        config([
+            'myged.backup.google.client_id' => '123-secretid.apps.googleusercontent.com',
+            'myged.backup.google.client_secret' => '',
+            'myged.backup.google.refresh_token' => '',
+        ]);
+
+        try {
+            $this->artisan('myged:google-drive-check')
+                ->expectsOutputToContain('GOOGLE_DRIVE_CLIENT_ID : renseignée (ligne 2')
+                ->expectsOutputToContain('GOOGLE_DRIVE_CLIENT_SECRET : écrite 2 fois (lignes 3, 6)')
+                ->expectsOutputToContain('GOOGLE_DRIVE_CLIENT_SECRET : vide (ligne 6)')
+                ->expectsOutputToContain('Ligne 4 : GOOGLE_DRIVE_REFRESH_TOKEN est en commentaire')
+                ->expectsOutputToContain('GOOGLE_DRIVE_REFRESH_TOKEN : absente du fichier')
+                ->expectsOutputToContain('remplies dans .env.example (GOOGLE_DRIVE_REFRESH_TOKEN)')
+                ->expectsOutputToContain('GOOGLE_CLIENT_SECRET (ligne 5)')
+                ->expectsOutputToContain('GOOGLE_DRIVE_CLIENT_SECRET non lue')
+                ->expectsOutputToContain('« Non relié »')
+                ->doesntExpectOutputToContain('secretid')
+                ->doesntExpectOutputToContain('tres-secret')
+                ->doesntExpectOutputToContain('dans-example')
+                ->doesntExpectOutputToContain('mal-nommee')
+                ->assertExitCode(1);
+        } finally {
+            @unlink($dir.DIRECTORY_SEPARATOR.'.env');
+            @unlink($dir.DIRECTORY_SEPARATOR.'.env.example');
+            @rmdir($dir);
+        }
     }
 }

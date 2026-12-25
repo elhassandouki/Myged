@@ -55,7 +55,7 @@ class BackupOverview
 
     public function toArray(): array
     {
-        $maxBytes = (int) config('backup.cleanup.default_strategy.delete_oldest_backups_when_using_more_megabytes_than', 5000) * 1024 * 1024;
+        $maxBytes = (int) config('backup.cleanup.default_strategy.delete_oldest_backups_when_using_more_megabytes_than', 5120) * 1024 * 1024;
         $destinations = [];
 
         foreach (self::destinationDisks() as $disk) {

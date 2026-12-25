@@ -1,0 +1,2260 @@
+{
+ "about": "Données fictives de démonstration E-docyra — générées, ne pas modifier à la main sans régénérer les fichiers.",
+ "departments": [
+  {
+   "code": "DIR",
+   "name": "Direction de l’ESTA",
+   "description": "Direction, gouvernance, conseils et partenariats de l’école. Référente plateforme : Nadia Fassi."
+  },
+  {
+   "code": "SEC",
+   "name": "Secrétariat de direction",
+   "description": "Courrier, notes de service et agenda de la direction. Référente : Meryem Lahlou."
+  },
+  {
+   "code": "DAA",
+   "name": "Affaires administratives",
+   "description": "Personnel, recrutements et courrier administratif. Archiviste : Leïla Haddad."
+  },
+  {
+   "code": "DAE",
+   "name": "Affaires estudiantines",
+   "description": "Inscriptions, attestations, examens et stages des étudiants. Référente : Salma Bennani."
+  },
+  {
+   "code": "FIN",
+   "name": "Finance et comptabilité",
+   "description": "Budget, commandes, factures et recettes. Référent : Youssef Amrani."
+  },
+  {
+   "code": "INFO",
+   "name": "Informatique",
+   "description": "Support, parc informatique et administration de la plateforme. Référent : Hicham Naciri."
+  },
+  {
+   "code": "LOG",
+   "name": "Exploitation logistique",
+   "description": "Salles, équipements, inventaire et contrats de maintenance. Référent : Omar Chraibi."
+  },
+  {
+   "code": "GBI",
+   "name": "Génie bio-industriel",
+   "description": "Département pédagogique : DUT Génie bio-industriel, laboratoires. Référent : Saïd Benkirane."
+  },
+  {
+   "code": "GE",
+   "name": "Génie électrique",
+   "description": "Département pédagogique : DUT Génie électrique et maintenance, systèmes automatisés, réseaux et télécoms."
+  },
+  {
+   "code": "GI",
+   "name": "Génie informatique",
+   "description": "Département pédagogique : DUT Génie informatique, Bachelor Génie logiciel et innovation numérique. Coordinatrice : Sanae Kettani."
+  },
+  {
+   "code": "TCC",
+   "name": "Techniques de communication et de commercialisation",
+   "description": "Département pédagogique : DUT TCC, langues et communication. Coordinatrice : Imane Sefrioui."
+  },
+  {
+   "code": "TM",
+   "name": "Techniques de management",
+   "description": "Département pédagogique : DUT Techniques de management, comptabilité et gestion. Coordinatrice : Amina Berrada."
+  }
+ ],
+ "users": [
+  {
+   "email": "admin@ged.test",
+   "name": "Nadia Fassi",
+   "department": "DIR",
+   "role": "admin",
+   "phone": "06 00 00 00 01",
+   "active": true,
+   "last_login": "-20m"
+  },
+  {
+   "email": "archiviste@ged.test",
+   "name": "Leïla Haddad",
+   "department": "DAA",
+   "role": "archiviste",
+   "phone": "06 00 00 00 02",
+   "active": true,
+   "last_login": "-1h"
+  },
+  {
+   "email": "salma@ged.test",
+   "name": "Salma Bennani",
+   "department": "DAE",
+   "role": "employe",
+   "phone": "06 00 00 00 03",
+   "active": true,
+   "last_login": "-30m"
+  },
+  {
+   "email": "youssef@ged.test",
+   "name": "Youssef Amrani",
+   "department": "FIN",
+   "role": "employe",
+   "phone": "06 00 00 00 04",
+   "active": true,
+   "last_login": "-3h"
+  },
+  {
+   "email": "karim@ged.test",
+   "name": "Karim Ouazzani",
+   "department": "DAE",
+   "role": "lecteur",
+   "phone": "06 00 00 00 05",
+   "active": true,
+   "last_login": "-1d@16:40"
+  },
+  {
+   "email": "hamid@ged.test",
+   "name": "Hamid Lazrak",
+   "department": "DIR",
+   "role": "lecteur",
+   "phone": "06 00 00 00 06",
+   "active": true,
+   "last_login": "-2d@09:15"
+  },
+  {
+   "email": "meryem@ged.test",
+   "name": "Meryem Lahlou",
+   "department": "SEC",
+   "role": "employe",
+   "phone": "06 00 00 00 07",
+   "active": true,
+   "last_login": "-25m"
+  },
+  {
+   "email": "hicham@ged.test",
+   "name": "Hicham Naciri",
+   "department": "INFO",
+   "role": "employe",
+   "phone": "06 00 00 00 08",
+   "active": true,
+   "last_login": "-2h"
+  },
+  {
+   "email": "omar@ged.test",
+   "name": "Omar Chraibi",
+   "department": "LOG",
+   "role": "employe",
+   "phone": "06 00 00 00 09",
+   "active": true,
+   "last_login": "-4d@11:05"
+  },
+  {
+   "email": "amina@ged.test",
+   "name": "Amina Berrada",
+   "department": "TM",
+   "role": "employe",
+   "phone": "06 00 00 00 10",
+   "active": true,
+   "last_login": "-1d@10:20"
+  },
+  {
+   "email": "imane@ged.test",
+   "name": "Imane Sefrioui",
+   "department": "TCC",
+   "role": "employe",
+   "phone": "06 00 00 00 11",
+   "active": true,
+   "last_login": "-6d@14:30"
+  },
+  {
+   "email": "said@ged.test",
+   "name": "Saïd Benkirane",
+   "department": "GBI",
+   "role": "lecteur",
+   "phone": "06 00 00 00 12",
+   "active": true,
+   "last_login": "-12d@08:50"
+  },
+  {
+   "email": "sanae@ged.test",
+   "name": "Sanae Kettani",
+   "department": "GI",
+   "role": "employe",
+   "phone": "06 00 00 00 13",
+   "active": true,
+   "last_login": "-6d@17:10"
+  },
+  {
+   "email": "rachida@ged.test",
+   "name": "Rachida Tahiri",
+   "department": "FIN",
+   "role": "lecteur",
+   "phone": "06 00 00 00 14",
+   "active": true,
+   "last_login": "-1h"
+  },
+  {
+   "email": "anas@ged.test",
+   "name": "Anas Belghiti",
+   "department": "INFO",
+   "role": "employe",
+   "phone": "06 00 00 00 15",
+   "active": false,
+   "last_login": "2026-06-30 17:00"
+  }
+ ],
+ "categories": [
+  {
+   "code": "ESTA",
+   "name": "ESTA",
+   "parent": null,
+   "description": "Plan de classement de l’ESTA."
+  },
+  {
+   "code": "ESTA-DIR",
+   "name": "Direction et gouvernance",
+   "parent": "ESTA",
+   "description": "Décisions, notes de service, rapports et plans de la direction."
+  },
+  {
+   "code": "ESTA-PV",
+   "name": "Conseils et procès-verbaux",
+   "parent": "ESTA-DIR",
+   "description": "Ordres du jour et procès-verbaux des conseils."
+  },
+  {
+   "code": "ESTA-CONV",
+   "name": "Conventions et partenariats",
+   "parent": "ESTA-DIR",
+   "description": "Conventions signées avec les partenaires de l’école."
+  },
+  {
+   "code": "ESTA-ADM",
+   "name": "Affaires administratives",
+   "parent": "ESTA",
+   "description": "Courrier et dossiers administratifs."
+  },
+  {
+   "code": "ESTA-COR",
+   "name": "Courrier et correspondance",
+   "parent": "ESTA-ADM",
+   "description": "Courrier entrant et sortant, registres."
+  },
+  {
+   "code": "ESTA-PER",
+   "name": "Personnel et recrutement",
+   "parent": "ESTA-ADM",
+   "description": "Dossiers du personnel, fiches de poste, procédures RH."
+  },
+  {
+   "code": "ESTA-ETU",
+   "name": "Affaires estudiantines",
+   "parent": "ESTA",
+   "description": "Vie et parcours des étudiants."
+  },
+  {
+   "code": "ESTA-INS",
+   "name": "Inscriptions et réinscriptions",
+   "parent": "ESTA-ETU",
+   "description": "Calendriers, listes et dossiers d’inscription."
+  },
+  {
+   "code": "ESTA-ATT",
+   "name": "Attestations et certificats",
+   "parent": "ESTA-ETU",
+   "description": "Modèles et copies des attestations délivrées."
+  },
+  {
+   "code": "ESTA-NOT",
+   "name": "Examens et résultats",
+   "parent": "ESTA-ETU",
+   "description": "Calendriers d’examens, délibérations, relevés de notes."
+  },
+  {
+   "code": "ESTA-STG",
+   "name": "Stages",
+   "parent": "ESTA-ETU",
+   "description": "Conventions de stage et suivi des stages."
+  },
+  {
+   "code": "ESTA-FIN",
+   "name": "Finance et comptabilité",
+   "parent": "ESTA",
+   "description": "Pièces comptables de l’école."
+  },
+  {
+   "code": "ESTA-BUD",
+   "name": "Budget",
+   "parent": "ESTA-FIN",
+   "description": "Budgets prévisionnels et suivis budgétaires."
+  },
+  {
+   "code": "ESTA-DEP",
+   "name": "Dépenses et factures",
+   "parent": "ESTA-FIN",
+   "description": "Bons de commande, factures, suivis de dépenses."
+  },
+  {
+   "code": "ESTA-REC",
+   "name": "Recettes et paiements",
+   "parent": "ESTA-FIN",
+   "description": "Quittances et justificatifs de recettes."
+  },
+  {
+   "code": "ESTA-PED",
+   "name": "Pédagogie",
+   "parent": "ESTA",
+   "description": "Syllabus, consignes d’examen et projets des départements."
+  },
+  {
+   "code": "ESTA-LOG",
+   "name": "Logistique et équipements",
+   "parent": "ESTA",
+   "description": "Inventaires et contrats de maintenance."
+  },
+  {
+   "code": "ESTA-IT",
+   "name": "Informatique et numérique",
+   "parent": "ESTA",
+   "description": "Chartes, procédures et incidents informatiques."
+  }
+ ],
+ "folders": [
+  {
+   "key": "dir",
+   "name": "Direction et gouvernance",
+   "parent": null,
+   "department": "DIR",
+   "owner": "admin@ged.test",
+   "description": "Documents de la direction de l’école.",
+   "deleted_at": null
+  },
+  {
+   "key": "dir-pv",
+   "name": "Conseils et procès-verbaux",
+   "parent": "dir",
+   "department": "DIR",
+   "owner": "admin@ged.test",
+   "description": "Procès-verbaux des conseils d’établissement.",
+   "deleted_at": null
+  },
+  {
+   "key": "dir-notes",
+   "name": "Décisions et notes de service",
+   "parent": "dir",
+   "department": "SEC",
+   "owner": "meryem@ged.test",
+   "description": "Notes de service et décisions diffusées au personnel.",
+   "deleted_at": null
+  },
+  {
+   "key": "dir-conv",
+   "name": "Conventions et partenariats",
+   "parent": "dir",
+   "department": "DIR",
+   "owner": "admin@ged.test",
+   "description": "Conventions en préparation et signées.",
+   "deleted_at": null
+  },
+  {
+   "key": "daa",
+   "name": "Affaires administratives",
+   "parent": null,
+   "department": "DAA",
+   "owner": "archiviste@ged.test",
+   "description": "Courrier et personnel.",
+   "deleted_at": null
+  },
+  {
+   "key": "daa-cour",
+   "name": "Courrier entrant et sortant",
+   "parent": "daa",
+   "department": "SEC",
+   "owner": "meryem@ged.test",
+   "description": "Registres et lettres.",
+   "deleted_at": null
+  },
+  {
+   "key": "daa-pers",
+   "name": "Personnel et recrutement",
+   "parent": "daa",
+   "department": "DAA",
+   "owner": "archiviste@ged.test",
+   "description": "Dossiers du personnel et procédures de recrutement.",
+   "deleted_at": null
+  },
+  {
+   "key": "dae",
+   "name": "Affaires estudiantines",
+   "parent": null,
+   "department": "DAE",
+   "owner": "salma@ged.test",
+   "description": "Dossiers du service des affaires estudiantines.",
+   "deleted_at": null
+  },
+  {
+   "key": "dae-ins",
+   "name": "Inscriptions 2026-2027",
+   "parent": "dae",
+   "department": "DAE",
+   "owner": "salma@ged.test",
+   "description": "Calendrier, listes et guide de la rentrée.",
+   "deleted_at": null
+  },
+  {
+   "key": "dae-att",
+   "name": "Attestations et certificats",
+   "parent": "dae",
+   "department": "DAE",
+   "owner": "salma@ged.test",
+   "description": "Modèles et attestations délivrées.",
+   "deleted_at": null
+  },
+  {
+   "key": "dae-exa",
+   "name": "Examens et résultats",
+   "parent": "dae",
+   "department": "DAE",
+   "owner": "salma@ged.test",
+   "description": "Calendriers, délibérations, réclamations.",
+   "deleted_at": null
+  },
+  {
+   "key": "dae-stg",
+   "name": "Stages",
+   "parent": "dae",
+   "department": "DAE",
+   "owner": "salma@ged.test",
+   "description": "Conventions et suivi des stages.",
+   "deleted_at": null
+  },
+  {
+   "key": "dae-old",
+   "name": "Brouillons 2024 (à supprimer)",
+   "parent": "dae",
+   "department": "DAE",
+   "owner": "salma@ged.test",
+   "description": "Ancien dossier de travail, mis à la corbeille.",
+   "deleted_at": "-8d@15:20"
+  },
+  {
+   "key": "fin",
+   "name": "Finance et comptabilité",
+   "parent": null,
+   "department": "FIN",
+   "owner": "youssef@ged.test",
+   "description": "Pièces du service financier.",
+   "deleted_at": null
+  },
+  {
+   "key": "fin-bud",
+   "name": "Budget 2027",
+   "parent": "fin",
+   "department": "FIN",
+   "owner": "youssef@ged.test",
+   "description": "Préparation du budget 2027.",
+   "deleted_at": null
+  },
+  {
+   "key": "fin-fac",
+   "name": "Commandes et factures",
+   "parent": "fin",
+   "department": "FIN",
+   "owner": "youssef@ged.test",
+   "description": "Bons de commande et factures fournisseurs.",
+   "deleted_at": null
+  },
+  {
+   "key": "fin-rec",
+   "name": "Recettes et paiements",
+   "parent": "fin",
+   "department": "FIN",
+   "owner": "youssef@ged.test",
+   "description": "Quittances et recettes.",
+   "deleted_at": null
+  },
+  {
+   "key": "ped",
+   "name": "Départements pédagogiques",
+   "parent": null,
+   "department": "TM",
+   "owner": "archiviste@ged.test",
+   "description": "Un sous-dossier par département.",
+   "deleted_at": null
+  },
+  {
+   "key": "ped-gbi",
+   "name": "Génie bio-industriel",
+   "parent": "ped",
+   "department": "GBI",
+   "owner": "archiviste@ged.test",
+   "description": "Laboratoires et sécurité.",
+   "deleted_at": null
+  },
+  {
+   "key": "ped-ge",
+   "name": "Génie électrique",
+   "parent": "ped",
+   "department": "GE",
+   "owner": "archiviste@ged.test",
+   "description": "Travaux pratiques et maintenance (dossier vide pour la démonstration).",
+   "deleted_at": null
+  },
+  {
+   "key": "ped-gi",
+   "name": "Génie informatique",
+   "parent": "ped",
+   "department": "GI",
+   "owner": "sanae@ged.test",
+   "description": "Projets de fin d’études.",
+   "deleted_at": null
+  },
+  {
+   "key": "ped-tcc",
+   "name": "Techniques de communication et de commercialisation",
+   "parent": "ped",
+   "department": "TCC",
+   "owner": "imane@ged.test",
+   "description": "Langues et communication.",
+   "deleted_at": null
+  },
+  {
+   "key": "ped-tm",
+   "name": "Techniques de management",
+   "parent": "ped",
+   "department": "TM",
+   "owner": "amina@ged.test",
+   "description": "Syllabus et journées pédagogiques.",
+   "deleted_at": null
+  },
+  {
+   "key": "log",
+   "name": "Logistique et équipements",
+   "parent": null,
+   "department": "LOG",
+   "owner": "omar@ged.test",
+   "description": "Inventaire et maintenance.",
+   "deleted_at": null
+  },
+  {
+   "key": "info",
+   "name": "Informatique et services numériques",
+   "parent": null,
+   "department": "INFO",
+   "owner": "hicham@ged.test",
+   "description": "Support et procédures numériques.",
+   "deleted_at": null
+  },
+  {
+   "key": "info-sup",
+   "name": "Support et équipements",
+   "parent": "info",
+   "department": "INFO",
+   "owner": "hicham@ged.test",
+   "description": "Charte, incidents, matériel.",
+   "deleted_at": null
+  },
+  {
+   "key": "info-ged",
+   "name": "Procédures E-docyra",
+   "parent": "info",
+   "department": "INFO",
+   "owner": "hicham@ged.test",
+   "description": "Guides d’utilisation de la plateforme.",
+   "deleted_at": null
+  }
+ ],
+ "tags": [
+  {
+   "name": "À traiter",
+   "color": "#DC2626",
+   "owner": null
+  },
+  {
+   "name": "À valider",
+   "color": "#2563EB",
+   "owner": null
+  },
+  {
+   "name": "Dossier étudiant",
+   "color": "#0EA5E9",
+   "owner": null
+  },
+  {
+   "name": "Confidentiel",
+   "color": "#7C3AED",
+   "owner": null
+  },
+  {
+   "name": "À archiver",
+   "color": "#6B7280",
+   "owner": null
+  },
+  {
+   "name": "Finance",
+   "color": "#059669",
+   "owner": null
+  },
+  {
+   "name": "Année 2026-2027",
+   "color": "#D97706",
+   "owner": null
+  },
+  {
+   "name": "Réunion",
+   "color": "#DB2777",
+   "owner": null
+  },
+  {
+   "name": "Procédure",
+   "color": "#0D9488",
+   "owner": null
+  },
+  {
+   "name": "Suivi rentrée",
+   "color": "#F59E0B",
+   "owner": "salma@ged.test"
+  },
+  {
+   "name": "Clôture 2026",
+   "color": "#10B981",
+   "owner": "youssef@ged.test"
+  },
+  {
+   "name": "Présentation",
+   "color": "#6366F1",
+   "owner": "admin@ged.test"
+  }
+ ],
+ "documents": [
+  {
+   "key": "pv-oct",
+   "title": "Procès-verbal du conseil d’établissement — 15 octobre 2026",
+   "description": "Conseil d’établissement : calendrier universitaire, budget prévisionnel 2027, lancement de la plateforme E-docyra.",
+   "folder": "dir-pv",
+   "category": "ESTA-PV",
+   "owner": "admin@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-10-15",
+   "tags": [
+    "Réunion"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 2,
+   "versions": [
+    {
+     "number": 1,
+     "file": "pv-conseil-2026-10-15.pdf",
+     "mime": "application/pdf",
+     "at": "2026-10-17 09:12",
+     "note": "Version initiale",
+     "text": "Procès-verbal du conseil d’établissement — 15 octobre 2026 Conseil d’établissement — séance ordinaire Date : jeudi 15 octobre 2026, 10 h, salle du conseil. Présidence : Hamid Lazrak, directeur. Présents : 14 membres sur 17. Le quorum est atteint. 1. Calendrier universitaire 2026-2027 : adopté à l’unanimité. Les examens du semestre 1 auront lieu du 11 au 23 janvier 2027. 2. Budget prévisionnel 2027 : le service financier présentera une première estimation en novembre. Enveloppe cible : 4,2 millions de dirhams. 3. Plateforme E-docyra : déploiement auprès de tous les services avant le 31 décembre 2026. Formation assurée par le service informatique. 4. Divers : la journée pédagogique est fixée au mois de février 2027. Décision Responsable Échéance Diffuser le calendrier universitaire Affaires estudiantines 30/10/2026 Préparer le budget prévisionnel 2027 Finance et comptabilité 30/11/2026 Former les services à E-docyra Informatique 15/12/2026 Le secrétaire de séance : Meryem Lahlou Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "pv-dec",
+   "title": "Procès-verbal du conseil d’établissement — 10 décembre 2026 (projet)",
+   "description": "Projet de PV en cours de relecture, visible seulement par son auteure tant qu’il reste en brouillon.",
+   "folder": "dir-pv",
+   "category": "ESTA-PV",
+   "owner": "admin@ged.test",
+   "confidentiality": "internal",
+   "status": "draft",
+   "document_date": "2026-12-10",
+   "tags": [
+    "Réunion",
+    "À valider",
+    "Présentation"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "pv-conseil-2026-12-10-projet.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "at": "-2d@17:45",
+     "note": "Projet à relire",
+     "text": "PROJET — Conseil d’établissement du 10 décembre 2026 Point 1 : bilan du déploiement d’E-docyra : 12 services utilisent la plateforme, 40 documents de référence déposés. Point 2 : budget prévisionnel 2027 : arbitrages présentés par Youssef Amrani ; vote reporté au prochain conseil. Point 3 : convention avec la Chambre de commerce Atlas (fictive) : signée le 28 novembre 2026. À compléter : liste de présence et annexes. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "note-vacances",
+   "title": "Note de service n° 12/2026 — horaires pendant les vacances d’hiver",
+   "description": "Horaires d’ouverture des services du 28 décembre 2026 au 2 janvier 2027.",
+   "folder": "dir-notes",
+   "category": "ESTA-DIR",
+   "owner": "meryem@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-12-15",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 4,
+   "versions": [
+    {
+     "number": 1,
+     "file": "note-service-12-2026-vacances.pdf",
+     "mime": "application/pdf",
+     "at": "2026-12-15 11:05",
+     "note": "Version initiale",
+     "text": "Note de service n° 12/2026 — horaires pendant les vacances d’hiver Note de service n° 12/2026 Objet : horaires d’ouverture pendant les vacances d’hiver. Du lundi 28 décembre 2026 au samedi 2 janvier 2027, les services administratifs sont ouverts de 9 h à 13 h. Le service des affaires estudiantines assure une permanence le mardi et le jeudi pour les attestations urgentes. Reprise des horaires habituels le lundi 4 janvier 2027. Pour la direction, le secrétariat de direction Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "convention",
+   "title": "Convention de partenariat ESTA – Chambre de commerce Atlas",
+   "description": "Partenariat pour les stages et les conférences métiers (organisme fictif). Projet Word puis version signée en PDF.",
+   "folder": "dir-conv",
+   "category": "ESTA-CONV",
+   "owner": "admin@ged.test",
+   "confidentiality": "confidential",
+   "status": "active",
+   "document_date": "2026-11-28",
+   "tags": [
+    "Confidentiel"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "convention-chambre-commerce-atlas-projet.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "at": "2026-11-05 15:30",
+     "note": "Projet de convention",
+     "text": "PROJET DE CONVENTION DE PARTENARIAT Entre l’ESTA et la Chambre de commerce Atlas (organisme fictif). Article 1 — Objet : accueil de 40 stagiaires par an et organisation de 4 conférences métiers. Article 2 — Durée : trois ans à compter de la signature. Article 5 — Confidentialité : les données des étudiants restent la propriété de l’école. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    },
+    {
+     "number": 2,
+     "file": "convention-chambre-commerce-atlas-signee.pdf",
+     "mime": "application/pdf",
+     "at": "2026-11-28 16:10",
+     "note": "Version signée par les deux parties",
+     "text": "Convention de partenariat ESTA – Chambre de commerce Atlas Convention de partenariat — version signée Entre l’ESTA, représentée par son directeur Hamid Lazrak, et la Chambre de commerce Atlas (organisme fictif). Article 1 — Objet : accueil de 40 stagiaires par an, 4 conférences métiers et un forum de l’emploi annuel. Article 2 — Durée : trois ans, du 1er décembre 2026 au 30 novembre 2029. Article 3 — Engagements financiers : aucun échange financier entre les parties. Article 5 — Confidentialité : les données des étudiants restent la propriété de l’école. Fait à Agadir, le 28 novembre 2026, en deux exemplaires originaux. Signé : le directeur de l’ESTA et le président de la Chambre de commerce Atlas Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "rapport-activite",
+   "title": "Rapport d’activité 2025-2026",
+   "description": "Présentation du bilan de l’année universitaire 2025-2026 au conseil d’établissement.",
+   "folder": "dir",
+   "category": "ESTA-DIR",
+   "owner": "admin@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-09-30",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 2,
+   "versions": [
+    {
+     "number": 1,
+     "file": "rapport-activite-2025-2026.pptx",
+     "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+     "at": "2026-09-30 18:20",
+     "note": "Version initiale",
+     "text": "Rapport d’activité 2025-2026 ESTA — présenté au conseil d’établissement Données fictives de démonstration Étudiants 1 240 étudiants inscrits en DUT et en Bachelor 312 lauréats du DUT en juin 2026 Taux de réussite : 86 % Partenariats 18 entreprises d’accueil de stagiaires 6 conférences métiers organisées Priorités 2026-2027 Dématérialiser les documents avec E-docyra Préparer le budget 2027 Renouveler le parc informatique"
+    }
+   ]
+  },
+  {
+   "key": "plan-action",
+   "title": "Plan d’action 2023-2026 — bilan final",
+   "description": "Plan d’action terminé, archivé après le bilan présenté en juillet 2026.",
+   "folder": "dir",
+   "category": "ESTA-DIR",
+   "owner": "admin@ged.test",
+   "confidentiality": "internal",
+   "status": "archived",
+   "document_date": "2026-07-10",
+   "tags": [
+    "À archiver"
+   ],
+   "archived_at": "2026-07-15 10:00",
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "plan-action-2023-2026-bilan.pdf",
+     "mime": "application/pdf",
+     "at": "2026-07-12 14:00",
+     "note": "Version initiale",
+     "text": "Plan d’action 2023-2026 — bilan final Plan d’action 2023-2026 — bilan Le plan d’action 2023-2026 comprenait 12 objectifs. 10 sont atteints, 2 sont reportés au plan suivant. Objectifs atteints : nouvelle salle informatique, guide de l’étudiant bilingue, partenariats avec 18 entreprises. Objectifs reportés : dématérialisation des archives (lancée avec E-docyra) et rénovation de l’amphi 1. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "registre-courrier",
+   "title": "Registre du courrier entrant — novembre 2026",
+   "description": "Courriers reçus en novembre 2026, avec le service destinataire et la suite donnée.",
+   "folder": "daa-cour",
+   "category": "ESTA-COR",
+   "owner": "meryem@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-11-30",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "registre-courrier-entrant-2026-11.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "2026-12-02 09:40",
+     "note": "Version initiale",
+     "text": "Novembre 2026 N° Date Expéditeur Objet Service Suite CE-2026-201 03/11/2026 Chambre de commerce Atlas Projet de convention Direction Traité CE-2026-202 06/11/2026 Atlas Bureautique Facture F-2026-0458 Finance Payé CE-2026-203 12/11/2026 Conseil régional (fictif) Appel à projets numériques Direction En cours CE-2026-204 18/11/2026 Parent d’étudiant Demande d’attestation Affaires estudiantines Traité CE-2026-205 24/11/2026 Clim Atlas Services Devis de maintenance Logistique En cours"
+    }
+   ]
+  },
+  {
+   "key": "courrier-subvention",
+   "title": "Courrier — demande de subvention au Conseil régional",
+   "description": "Réponse à l’appel à projets numériques : demande de financement pour la numérisation des archives.",
+   "folder": "daa-cour",
+   "category": "ESTA-COR",
+   "owner": "meryem@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-11-20",
+   "tags": [
+    "À traiter"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "courrier-demande-subvention.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "at": "2026-11-20 10:15",
+     "note": "Version initiale",
+     "text": "Objet : demande de subvention — numérisation des archives de l’ESTA Madame la Présidente du Conseil régional (organisme fictif), Dans le cadre de votre appel à projets numériques, l’ESTA sollicite une subvention de 350 000 dirhams pour numériser 35 ans d’archives administratives et pédagogiques. Le projet s’appuie sur la plateforme de gestion documentaire E-docyra, déployée dans nos services depuis novembre 2026. Nous vous prions d’agréer, Madame la Présidente, l’expression de notre haute considération. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "dossier-hicham",
+   "title": "Dossier administratif — Hicham Naciri",
+   "description": "Contrat et fiche de poste de l’ingénieur informatique (personne fictive). Document confidentiel du personnel.",
+   "folder": "daa-pers",
+   "category": "ESTA-PER",
+   "owner": "archiviste@ged.test",
+   "confidentiality": "confidential",
+   "status": "active",
+   "document_date": "2026-09-01",
+   "tags": [
+    "Confidentiel"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "dossier-administratif-hicham-naciri.pdf",
+     "mime": "application/pdf",
+     "at": "2026-09-03 11:30",
+     "note": "Version initiale",
+     "text": "Dossier administratif — Hicham Naciri Dossier administratif du personnel Nom : Hicham Naciri (personne fictive). Fonction : ingénieur informatique. Service : Informatique. Date de prise de fonction : 1er septembre 2026. Contrat à durée indéterminée. Missions : administration de la plateforme E-docyra, support aux services, gestion du parc informatique. Pièces jointes : copie du contrat, fiche de poste, attestation de prise de fonction. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "procedure-vacataires",
+   "title": "Procédure de recrutement des enseignants vacataires",
+   "description": "Étapes, pièces à fournir et plafonds horaires. Trois versions successives.",
+   "folder": "daa-pers",
+   "category": "ESTA-PER",
+   "owner": "archiviste@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-06-10",
+   "tags": [
+    "Procédure"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1.5,
+   "versions": [
+    {
+     "number": 1,
+     "file": "procedure-recrutement-vacataires-v1.pdf",
+     "mime": "application/pdf",
+     "at": "2026-06-10 10:00",
+     "note": "Version initiale",
+     "text": "Procédure de recrutement des enseignants vacataires Procédure RH — version 1 1. Le département exprime son besoin (matière, volume horaire). 2. Les candidatures sont étudiées par une commission. 3. Le dossier est transmis aux affaires administratives. Plafond : 6 heures par semaine et par vacataire. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    },
+    {
+     "number": 2,
+     "file": "procedure-recrutement-vacataires-v2.pdf",
+     "mime": "application/pdf",
+     "at": "2026-09-01 09:30",
+     "note": "Ajout du formulaire de déclaration",
+     "text": "Procédure de recrutement des enseignants vacataires Procédure RH — version 2 1. Le département exprime son besoin (matière, volume horaire). 2. Les candidatures sont étudiées par une commission. 3. Le vacataire remplit le formulaire de déclaration de cumul. 4. Le dossier est transmis aux affaires administratives. Plafond : 6 heures par semaine et par vacataire. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    },
+    {
+     "number": 3,
+     "file": "procedure-recrutement-vacataires-v3.pdf",
+     "mime": "application/pdf",
+     "at": "-6d@10:20",
+     "note": "Mise à jour des plafonds horaires",
+     "text": "Procédure de recrutement des enseignants vacataires Procédure RH — version 3 1. Le département exprime son besoin (matière, volume horaire). 2. Les candidatures sont étudiées par une commission. 3. Le vacataire remplit le formulaire de déclaration de cumul. 4. Le dossier est transmis aux affaires administratives. Plafond : 8 heures par semaine et par vacataire à partir du semestre 2. Pièce à fournir Obligatoire CV et diplômes Oui Autorisation de cumul Oui RIB Oui Photo d’identité Non Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "fiche-accueil",
+   "title": "Fiche de poste — agent d’accueil",
+   "description": "Missions, horaires et compétences attendues pour le poste d’accueil.",
+   "folder": "daa-pers",
+   "category": "ESTA-PER",
+   "owner": "archiviste@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-10-01",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "fiche-poste-agent-accueil.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "at": "2026-10-01 14:45",
+     "note": "Version initiale",
+     "text": "FICHE DE POSTE — AGENT D’ACCUEIL Rattachement : secrétariat de direction. Missions : accueillir et orienter le public, enregistrer le courrier entrant, gérer le standard téléphonique. Horaires : du lundi au vendredi, 8 h 30 – 16 h 30. Compétences : sens du service, maîtrise de l’arabe et du français, bases en bureautique. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "calendrier-inscriptions",
+   "title": "Calendrier des inscriptions 2026-2027",
+   "description": "Dates d’inscription des admis et de réinscription par filière (DUT et Bachelor). Partagé par lien public sur le site de l’école.",
+   "folder": "dae-ins",
+   "category": "ESTA-INS",
+   "owner": "salma@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-07-01",
+   "tags": [
+    "Année 2026-2027"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 4,
+   "versions": [
+    {
+     "number": 1,
+     "file": "calendrier-inscriptions-2026-2027.pdf",
+     "mime": "application/pdf",
+     "at": "2026-07-01 09:00",
+     "note": "Version initiale",
+     "text": "Calendrier des inscriptions 2026-2027 Inscriptions et réinscriptions 2026-2027 Les candidats admis s’inscrivent au service des affaires estudiantines, du lundi au vendredi de 9 h à 15 h. Pièces à fournir : baccalauréat, carte d’identité, deux photos, reçu des frais d’inscription. Filière Inscriptions Réinscriptions DUT Génie informatique 15 – 31 juillet 2026 1 – 12 septembre 2026 DUT Techniques de management 15 – 31 juillet 2026 1 – 12 septembre 2026 DUT Génie bio-industriel 20 juillet – 5 août 2026 1 – 12 septembre 2026 Bachelor Génie logiciel et innovation numérique 1 – 15 septembre 2026 — Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "liste-inscrits",
+   "title": "Liste des inscrits — DUT Techniques de management S1",
+   "description": "Étudiants inscrits en première année du DUT Techniques de management (noms fictifs).",
+   "folder": "dae-ins",
+   "category": "ESTA-INS",
+   "owner": "salma@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-10-05",
+   "tags": [
+    "Dossier étudiant",
+    "Année 2026-2027",
+    "Suivi rentrée"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 3,
+   "versions": [
+    {
+     "number": 1,
+     "file": "liste-inscrits-dut-tm-s1-v1.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "2026-10-05 16:00",
+     "note": "Version initiale",
+     "text": "Inscrits N° étudiant Nom Prénom Groupe Statut E26-0101 Alami Hajar G1 Inscrite E26-0102 Bensaid Yassine G1 Inscrit E26-0103 Chakir Ilyas G2 Inscrit E26-0104 Daoudi Kenza G2 Inscrite E26-0105 El Idrissi Hajar G3 Inscrite E26-0106 Fikri Mehdi G3 Inscrit Synthèse Groupe Effectif G1 42 G2 40 G3 41 Total 123"
+    },
+    {
+     "number": 2,
+     "file": "liste-inscrits-dut-tm-s1-v2.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "-12d@11:30",
+     "note": "Ajout de 6 réinscriptions tardives",
+     "text": "Inscrits N° étudiant Nom Prénom Groupe Statut E26-0101 Alami Hajar G1 Inscrite E26-0102 Bensaid Yassine G1 Inscrit E26-0103 Chakir Ilyas G2 Inscrit E26-0104 Daoudi Kenza G2 Inscrite E26-0105 El Idrissi Hajar G3 Inscrite E26-0106 Fikri Mehdi G3 Inscrit E26-0207 Ghazali Nora G1 Réinscription tardive E26-0208 Haddioui Amine G2 Réinscription tardive Synthèse Groupe Effectif G1 44 G2 42 G3 43 Total 129"
+    }
+   ]
+  },
+  {
+   "key": "modele-attestation",
+   "title": "Modèle d’attestation de scolarité",
+   "description": "Modèle Word à compléter pour chaque demande d’attestation.",
+   "folder": "dae-att",
+   "category": "ESTA-ATT",
+   "owner": "salma@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-09-10",
+   "tags": [
+    "Procédure"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 2.5,
+   "versions": [
+    {
+     "number": 1,
+     "file": "modele-attestation-scolarite.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "at": "2026-09-10 10:30",
+     "note": "Version initiale",
+     "text": "ATTESTATION DE SCOLARITÉ Le directeur de l’ESTA atteste que l’étudiant(e) [NOM Prénom], numéro [N° étudiant], est régulièrement inscrit(e) en [filière, année] au titre de l’année universitaire 2026-2027. Cette attestation est délivrée à l’intéressé(e) pour servir et valoir ce que de droit. Fait à Agadir, le [date]. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "attestation-scan",
+   "title": "Attestation de scolarité signée — Hajar El Idrissi",
+   "description": "Scan de l’attestation signée et tamponnée (étudiante fictive). Le texte de l’image est lu par OCR.",
+   "folder": "dae-att",
+   "category": "ESTA-ATT",
+   "owner": "salma@ged.test",
+   "confidentiality": "confidential",
+   "status": "active",
+   "document_date": "-1d",
+   "tags": [
+    "Dossier étudiant"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "attestation-scolarite-hajar-el-idrissi.png",
+     "mime": "image/png",
+     "at": "-1d@15:10",
+     "note": "Version initiale",
+     "text": "ESTA — Attestation de scolarité Le directeur de l’ESTA atteste que l’étudiante Hajar EL IDRISSI, numéro E26-0105, est inscrite en DUT Techniques de management, 1re année, au titre de l’année universitaire 2026-2027. Fait à Agadir. Signature et cachet."
+    }
+   ]
+  },
+  {
+   "key": "calendrier-examens",
+   "title": "Calendrier des examens — semestre 1 (janvier 2027)",
+   "description": "Dates, horaires et salles des examens du semestre 1. Version 2 publiée aujourd’hui.",
+   "folder": "dae-exa",
+   "category": "ESTA-NOT",
+   "owner": "salma@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-12-08",
+   "tags": [
+    "Année 2026-2027"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 7,
+   "versions": [
+    {
+     "number": 1,
+     "file": "calendrier-examens-s1-v1.pdf",
+     "mime": "application/pdf",
+     "at": "2026-12-08 14:00",
+     "note": "Version initiale",
+     "text": "Calendrier des examens — semestre 1 (janvier 2027) Examens du semestre 1 — session de janvier 2027 Les étudiants doivent se présenter 30 minutes avant le début de chaque épreuve, munis de leur carte d’étudiant. Date Matière Horaire Salle Lundi 11/01 Comptabilité générale 9 h – 11 h Amphi 1 Mardi 12/01 Économie générale 9 h – 11 h Amphi 1 Mercredi 13/01 Anglais des affaires 14 h – 16 h Salle B12 Mercredi 13/01 Droit de l’entreprise 9 h – 11 h Amphi 2 Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    },
+    {
+     "number": 2,
+     "file": "calendrier-examens-s1-v2.pdf",
+     "mime": "application/pdf",
+     "at": "-40m",
+     "note": "Anglais déplacé au jeudi, salle B12 remplacée par l’amphi 2",
+     "text": "Calendrier des examens — semestre 1 (janvier 2027) Examens du semestre 1 — session de janvier 2027 (version 2) Les étudiants doivent se présenter 30 minutes avant le début de chaque épreuve, munis de leur carte d’étudiant. Modification : l’examen d’anglais des affaires passe au jeudi 14 janvier, en amphi 2. Date Matière Horaire Salle Lundi 11/01 Comptabilité générale 9 h – 11 h Amphi 1 Mardi 12/01 Économie générale 9 h – 11 h Amphi 1 Mercredi 13/01 Droit de l’entreprise 9 h – 11 h Amphi 2 Jeudi 14/01 Anglais des affaires 14 h – 16 h Amphi 2 Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "pv-deliberation",
+   "title": "PV de délibération — DUT Techniques de management, semestre 2 (juin 2026)",
+   "description": "Résultats officiels du jury de juin 2026. Confidentiel : partagé avec la direction, accès accordé à Karim sur demande.",
+   "folder": "dae-exa",
+   "category": "ESTA-NOT",
+   "owner": "salma@ged.test",
+   "confidentiality": "confidential",
+   "status": "active",
+   "document_date": "2026-06-30",
+   "tags": [
+    "Confidentiel"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "pv-deliberation-dut-tm-s2-2026.pdf",
+     "mime": "application/pdf",
+     "at": "2026-07-08 12:00",
+     "note": "Version initiale",
+     "text": "PV de délibération — DUT Techniques de management, semestre 2 (juin 2026) Procès-verbal de délibération — DUT Techniques de management, S2 Jury réuni le 30 juin 2026 sous la présidence d’Amina Berrada. Inscrits : 118. Admis : 101. Ajournés : 17. Taux de réussite : 85,6 %. N° étudiant Moyenne Décision E25-0042 14,25 Admis E25-0057 11,80 Admis E25-0063 9,40 Ajourné E25-0071 16,10 Admis — mention bien La présidente du jury Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "releves-s2",
+   "title": "Relevés de notes S2 2025-2026 (export)",
+   "description": "Export des notes du semestre 2 de l’année précédente, archivé après la délivrance des relevés.",
+   "folder": "dae-exa",
+   "category": "ESTA-NOT",
+   "owner": "salma@ged.test",
+   "confidentiality": "confidential",
+   "status": "archived",
+   "document_date": "2026-07-20",
+   "tags": [
+    "À archiver"
+   ],
+   "archived_at": "2026-10-01 09:00",
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "releves-notes-s2-2025-2026.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "2026-07-20 15:00",
+     "note": "Version initiale",
+     "text": "Notes S2 N° étudiant Comptabilité Statistiques Anglais Moyenne E25-0042 15 13.5 14.25 14.25 E25-0057 12 11 12.4 11.8 E25-0063 8.5 10 9.7 9.4 E25-0071 17 15.5 15.8 16.1"
+    }
+   ]
+  },
+  {
+   "key": "modele-stage",
+   "title": "Convention de stage — modèle 2026",
+   "description": "Modèle tripartite école – entreprise – étudiant. Lien public avec un nombre de téléchargements limité.",
+   "folder": "dae-stg",
+   "category": "ESTA-STG",
+   "owner": "salma@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-11-12",
+   "tags": [
+    "Procédure"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 2,
+   "versions": [
+    {
+     "number": 1,
+     "file": "convention-stage-modele-2026.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "at": "2026-11-12 09:20",
+     "note": "Version initiale",
+     "text": "CONVENTION DE STAGE (modèle 2026) Entre : l’ESTA, l’entreprise d’accueil et l’étudiant(e) stagiaire. Article 1 — Durée : de 4 à 8 semaines, entre avril et juin. Article 2 — Encadrement : un tuteur en entreprise et un enseignant référent. Article 3 — Évaluation : rapport de stage et grille d’évaluation remplie par le tuteur. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "stages-valides",
+   "title": "Liste des stages validés — promotion 2026",
+   "description": "Stages acceptés par les enseignants référents, à valider par la direction.",
+   "folder": "dae-stg",
+   "category": "ESTA-STG",
+   "owner": "salma@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "-5d",
+   "tags": [
+    "À valider"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "stages-valides-promotion-2026.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "-5d@10:45",
+     "note": "Version initiale",
+     "text": "Stages Étudiant Entreprise (fictive) Ville Début Référent Kenza Daoudi Atlas Conseil Agadir 06/04/2027 Amina Berrada Ilyas Chakir Souss Logistique Aït Melloul 13/04/2027 Amina Berrada Nora Ghazali Studio Argane Agadir 20/04/2027 Sanae Kettani Mehdi Fikri Banque Océan Inezgane 04/05/2027 Youssef Amrani"
+    }
+   ]
+  },
+  {
+   "key": "guide-etudiant-ar",
+   "title": "دليل الطالب 2026-2027 (Guide de l’étudiant en arabe)",
+   "description": "Guide d’accueil des nouveaux étudiants, en arabe. Montre la recherche dans un document arabe.",
+   "folder": "dae-ins",
+   "category": "ESTA-ETU",
+   "owner": "salma@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-09-15",
+   "tags": [
+    "Année 2026-2027"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "guide-etudiant-2026-2027-ar.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "at": "2026-09-15 12:00",
+     "note": "Version initiale",
+     "text": "دليل الطالب 2026-2027 مرحبا بكم في المدرسة العليا للتكنولوجيا بأكادير. يقدم هذا الدليل أهم المعلومات حول التسجيل والامتحانات والحياة الطلابية. التسجيل: يتم في مصلحة الشؤون الطلابية من الاثنين إلى الجمعة. الامتحانات: تجرى امتحانات الدورة الأولى في شهر يناير. الشواهد: يمكن طلب شهادة التمدرس عبر مصلحة الشؤون الطلابية. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "reclamations",
+   "title": "Suivi des réclamations de notes — semestre 1",
+   "description": "Réclamations reçues après l’affichage des notes de contrôle continu (fichier CSV).",
+   "folder": "dae-exa",
+   "category": "ESTA-NOT",
+   "owner": "salma@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "-2h",
+   "tags": [
+    "À traiter"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "suivi-reclamations-notes-s1.csv",
+     "mime": "text/csv",
+     "at": "-2h",
+     "note": "Version initiale",
+     "text": "N° étudiant Matière Motif État E26-0103 Économie générale Note de TD non saisie Corrigé E26-0106 Comptabilité générale Erreur de report En cours E26-0208 Anglais des affaires Absence justifiée En cours"
+    }
+   ]
+  },
+  {
+   "key": "budget-2027",
+   "title": "Budget prévisionnel 2027",
+   "description": "Budget de l’école pour 2027 : fonctionnement et investissements. Deux versions, partagé avec la direction.",
+   "folder": "fin-bud",
+   "category": "ESTA-BUD",
+   "owner": "youssef@ged.test",
+   "confidentiality": "confidential",
+   "status": "active",
+   "document_date": "2026-12-01",
+   "tags": [
+    "Finance",
+    "À valider",
+    "Clôture 2026"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 3,
+   "versions": [
+    {
+     "number": 1,
+     "file": "budget-previsionnel-2027-v1.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "2026-11-03 17:30",
+     "note": "Première estimation",
+     "text": "Fonctionnement Poste Budget 2026 (MAD) Budget 2027 (MAD) Salaires vacataires 820000 860000 Fournitures 95000 100000 Maintenance 210000 225000 Total fonctionnement 1125000 1185000 Investissements Poste Budget 2027 (MAD) Équipements informatiques 480000 Rénovation amphi 1 650000 Total investissements 1130000"
+    },
+    {
+     "number": 2,
+     "file": "budget-previsionnel-2027-v2.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "-4d@16:00",
+     "note": "Arbitrages de la direction",
+     "text": "Fonctionnement Poste Budget 2026 (MAD) Budget 2027 (MAD) Salaires vacataires 820000 880000 Fournitures 95000 98000 Maintenance 210000 225000 Total fonctionnement 1125000 1203000 Investissements Poste Budget 2027 (MAD) Équipements informatiques (25 postes, salle B) 565000 Rénovation amphi 1 600000 Total investissements 1165000"
+    }
+   ]
+  },
+  {
+   "key": "facture-0458",
+   "title": "Facture F-2026-0458 — Atlas Bureautique (fournitures)",
+   "description": "Fournitures de bureau du mois de novembre (fournisseur fictif). Lien public désactivé.",
+   "folder": "fin-fac",
+   "category": "ESTA-DEP",
+   "owner": "youssef@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-11-06",
+   "tags": [
+    "Finance"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1.2,
+   "versions": [
+    {
+     "number": 1,
+     "file": "facture-F-2026-0458-atlas-bureautique.pdf",
+     "mime": "application/pdf",
+     "at": "2026-11-18 10:05",
+     "note": "Version initiale",
+     "text": "Facture F-2026-0458 — Atlas Bureautique (fournitures) Facture F-2026-0458 — Atlas Bureautique (fournisseur fictif) Client : ESTA, service Finance et comptabilité. Date de facture : 6 novembre 2026. Échéance : 6 décembre 2026. Désignation Quantité Prix unitaire (MAD) Total (MAD) Ramettes de papier A4 120 45 5 400 Cartouches d’encre 24 320 7 680 Classeurs à levier 200 18 3 600 Total TTC 16 680 Bon pour paiement — service financier Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "bc-portables",
+   "title": "Bon de commande BC-2026-112 — ordinateurs portables",
+   "description": "Commande de 12 portables pour le service informatique. Partagé avec Hicham pour vérification technique.",
+   "folder": "fin-fac",
+   "category": "ESTA-DEP",
+   "owner": "youssef@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "-9d",
+   "tags": [
+    "Finance",
+    "À valider"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1.2,
+   "versions": [
+    {
+     "number": 1,
+     "file": "bon-commande-BC-2026-112-portables.pdf",
+     "mime": "application/pdf",
+     "at": "-9d@11:10",
+     "note": "Version initiale",
+     "text": "Bon de commande BC-2026-112 — ordinateurs portables Bon de commande BC-2026-112 Fournisseur : Digital Services (fictif). Demandeur : service informatique. Livraison souhaitée : janvier 2027. Article Quantité Prix unitaire (MAD) Total (MAD) Ordinateur portable 15 pouces, 16 Go 12 8 900 106 800 Sacoche 12 250 3 000 Total TTC 109 800 Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "facture-0503",
+   "title": "Facture F-2026-0503 — Clim Atlas Services (maintenance)",
+   "description": "Maintenance annuelle des climatiseurs (fournisseur fictif), à mettre en paiement.",
+   "folder": "fin-fac",
+   "category": "ESTA-DEP",
+   "owner": "youssef@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "-3d",
+   "tags": [
+    "Finance",
+    "À traiter"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "facture-F-2026-0503-clim-atlas.pdf",
+     "mime": "application/pdf",
+     "at": "-2d@09:35",
+     "note": "Version initiale",
+     "text": "Facture F-2026-0503 — Clim Atlas Services (maintenance) Facture F-2026-0503 — Clim Atlas Services (fournisseur fictif) Contrat de maintenance n° CM-2026-07. Paiement à 30 jours. Prestation Montant (MAD) Maintenance préventive de 18 climatiseurs 21 600 Remplacement de 2 filtres 1 400 Total TTC 23 000 Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "quittances-oct",
+   "title": "Quittances des frais d’inscription — octobre 2026",
+   "description": "Recettes encaissées en octobre (noms fictifs). Confidentiel : Rachida a demandé l’accès.",
+   "folder": "fin-rec",
+   "category": "ESTA-REC",
+   "owner": "youssef@ged.test",
+   "confidentiality": "confidential",
+   "status": "active",
+   "document_date": "2026-10-31",
+   "tags": [
+    "Finance"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "quittances-frais-inscription-2026-10.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "2026-11-02 08:50",
+     "note": "Version initiale",
+     "text": "Octobre 2026 Quittance Date Étudiant Montant (MAD) Mode Q-2026-1801 02/10/2026 Nora Ghazali 1500 Virement Q-2026-1802 05/10/2026 Amine Haddioui 1500 Espèces Q-2026-1803 09/10/2026 Kenza Daoudi 1500 Carte Total 4500"
+    }
+   ]
+  },
+  {
+   "key": "suivi-depenses",
+   "title": "Tableau de suivi des dépenses 2026",
+   "description": "Suivi mensuel des dépenses par service. Mis à jour aujourd’hui avec les dépenses de novembre.",
+   "folder": "fin",
+   "category": "ESTA-DEP",
+   "owner": "youssef@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-12-01",
+   "tags": [
+    "Finance",
+    "Clôture 2026"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "suivi-depenses-2026-v1.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "2026-12-01 10:00",
+     "note": "Version initiale",
+     "text": "Dépenses Service Janvier-Octobre (MAD) Novembre (MAD) Informatique 182000 0 Logistique 241500 0 Pédagogie 96300 0 Total 519800 0"
+    },
+    {
+     "number": 2,
+     "file": "suivi-depenses-2026-v2.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "-3h",
+     "note": "Dépenses de novembre ajoutées",
+     "text": "Dépenses Service Janvier-Octobre (MAD) Novembre (MAD) Informatique 182000 109800 Logistique 241500 23000 Pédagogie 96300 16680 Total 519800 149480"
+    }
+   ]
+  },
+  {
+   "key": "devis-doublon",
+   "title": "Ancien devis — imprimante (doublon)",
+   "description": "Devis déposé deux fois par erreur, mis à la corbeille. Peut être restauré.",
+   "folder": "fin-fac",
+   "category": "ESTA-DEP",
+   "owner": "youssef@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-10-08",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": "-3d@12:15",
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "devis-imprimante-doublon.pdf",
+     "mime": "application/pdf",
+     "at": "2026-10-10 15:00",
+     "note": "Version initiale",
+     "text": "Ancien devis — imprimante (doublon) Devis D-2026-077 — imprimante multifonction Imprimante multifonction A3 : 14 500 MAD. Ce devis est un doublon du devis D-2026-076. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "syllabus-compta",
+   "title": "Syllabus — Comptabilité générale (DUT TM, semestre 1)",
+   "description": "Objectifs, plan du cours et modalités d’évaluation.",
+   "folder": "ped-tm",
+   "category": "ESTA-PED",
+   "owner": "amina@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-09-08",
+   "tags": [
+    "Année 2026-2027"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 2.5,
+   "versions": [
+    {
+     "number": 1,
+     "file": "syllabus-comptabilite-generale-s1.pdf",
+     "mime": "application/pdf",
+     "at": "2026-09-08 08:30",
+     "note": "Version initiale",
+     "text": "Syllabus — Comptabilité générale (DUT TM, semestre 1) Syllabus — Comptabilité générale Volume horaire : 48 heures (cours et travaux dirigés). Enseignante : Amina Berrada. Objectifs : comprendre le plan comptable, enregistrer les opérations courantes, établir un bilan simple. Évaluation : contrôle continu 40 %, examen final 60 %. Séance Thème 1-3 Principes et plan comptable 4-7 Opérations courantes 8-10 Inventaire et amortissements 11-12 Bilan et compte de résultat Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "exam-guidelines",
+   "title": "TCC Department — English exam guidelines (B1-B2)",
+   "description": "Consignes de l’examen d’anglais (module Langues et techniques d’expression) du département TCC, rédigées en anglais.",
+   "folder": "ped-tcc",
+   "category": "ESTA-PED",
+   "owner": "imane@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-10-20",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1.5,
+   "versions": [
+    {
+     "number": 1,
+     "file": "english-exam-guidelines-b1-b2.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "at": "2026-10-20 13:15",
+     "note": "Version initiale",
+     "text": "TCC DEPARTMENT — ENGLISH EXAM GUIDELINES (B1-B2) Written exam: 2 hours, reading comprehension and business writing. Oral exam: 10 minutes, presentation of a company case study. Dictionaries and phones are not allowed. Results are published within 15 days. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "securite-labo",
+   "title": "Fiche de sécurité du laboratoire de génie bio-industriel",
+   "description": "Règles de sécurité affichées au laboratoire du département GBI.",
+   "folder": "ped-gbi",
+   "category": "ESTA-PED",
+   "owner": "archiviste@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-09-20",
+   "tags": [
+    "Procédure"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "fiche-securite-laboratoire-gbi.pdf",
+     "mime": "application/pdf",
+     "at": "2026-09-20 11:00",
+     "note": "Version initiale",
+     "text": "Fiche de sécurité du laboratoire de génie bio-industriel Laboratoire de génie bio-industriel — règles de sécurité Blouse, lunettes et gants obligatoires. Ne jamais travailler seul au laboratoire. Les produits inflammables sont stockés dans l’armoire ventilée ; les déchets biologiques vont dans les conteneurs jaunes. En cas d’accident : prévenir l’enseignant et le poste de sécurité (poste 210). Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "projets-gi",
+   "title": "Présentation des projets de fin d’études — Génie informatique",
+   "description": "Projets de fin d’études présentés lors de la journée portes ouvertes. Partagé avec Salma.",
+   "folder": "ped-gi",
+   "category": "ESTA-PED",
+   "owner": "sanae@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "-6d",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "projets-fin-etudes-genie-informatique.pptx",
+     "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+     "at": "-6d@17:00",
+     "note": "Version initiale",
+     "text": "Projets de fin d’études — Génie informatique Journée portes ouvertes DUT Génie informatique, 2e année Projet 1 : application mobile d’orientation Équipe de 4 étudiants Application mobile et API web Projet 2 : suivi de la consommation électrique Avec le département Génie électrique Capteurs, base de données et tableau de bord"
+    }
+   ]
+  },
+  {
+   "key": "journee-peda",
+   "title": "Programme de la journée pédagogique (brouillon)",
+   "description": "Programme en préparation, encore en brouillon.",
+   "folder": "ped-tm",
+   "category": "ESTA-PED",
+   "owner": "amina@ged.test",
+   "confidentiality": "internal",
+   "status": "draft",
+   "document_date": "-1d",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "programme-journee-pedagogique-brouillon.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "at": "-1d@11:40",
+     "note": "Version initiale",
+     "text": "JOURNÉE PÉDAGOGIQUE — PROGRAMME (BROUILLON) 9 h : accueil et ouverture par la direction. 10 h : atelier « évaluer par compétences ». 14 h : retours d’expérience des départements. 16 h : synthèse. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "inventaire",
+   "title": "Inventaire du matériel — salles de cours",
+   "description": "Équipements par salle (vidéoprojecteurs, ordinateurs, tables).",
+   "folder": "log",
+   "category": "ESTA-LOG",
+   "owner": "omar@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-10-28",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "inventaire-materiel-salles.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "2026-10-28 16:20",
+     "note": "Version initiale",
+     "text": "Salles Salle Places Vidéoprojecteur Ordinateurs État Amphi 1 220 Oui 1 À rénover Amphi 2 180 Oui 1 Bon Salle B12 40 Oui 25 Bon Salle C03 35 Non 0 Moyen"
+    }
+   ]
+  },
+  {
+   "key": "contrat-photocopieurs",
+   "title": "Contrat de maintenance des photocopieurs",
+   "description": "Contrat 2026-2031 (prestataire fictif). Partagé avec Youssef jusqu’à la fin du mois.",
+   "folder": "log",
+   "category": "ESTA-LOG",
+   "owner": "omar@ged.test",
+   "confidentiality": "confidential",
+   "status": "active",
+   "document_date": "2026-06-30",
+   "tags": [
+    "Confidentiel"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "contrat-maintenance-photocopieurs.pdf",
+     "mime": "application/pdf",
+     "at": "2026-06-30 15:40",
+     "note": "Version initiale",
+     "text": "Contrat de maintenance des photocopieurs Contrat de maintenance n° CM-2026-03 Prestataire : Copie Plus Maroc (fictif). Durée : 5 ans, du 1er juillet 2026 au 30 juin 2031. Parc couvert : 9 photocopieurs. Intervention sous 48 heures. Coût annuel : 38 000 MAD. Résiliation possible chaque année avec un préavis de 3 mois. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "guide-edocyra",
+   "title": "Guide d’utilisation E-docyra — personnel",
+   "description": "Déposer, classer, rechercher et partager des documents. Version 2 avec la page Mot de passe oublié.",
+   "folder": "info-ged",
+   "category": "ESTA-IT",
+   "owner": "hicham@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-11-25",
+   "tags": [
+    "Procédure"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 5,
+   "versions": [
+    {
+     "number": 1,
+     "file": "guide-utilisation-e-docyra-v1.pdf",
+     "mime": "application/pdf",
+     "at": "2026-11-25 09:00",
+     "note": "Version initiale",
+     "text": "Guide d’utilisation E-docyra — personnel Guide d’utilisation E-docyra 1. Se connecter avec son adresse e-mail professionnelle. 2. Déposer un document : bouton « Ajouter un élément », choisir le dossier, la catégorie et la confidentialité. 3. Rechercher : la recherche porte sur le titre, la description et le texte des fichiers (PDF, Word, Excel, images). 4. Partager : depuis la fiche du document, avec une personne, un service ou par lien public. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    },
+    {
+     "number": 2,
+     "file": "guide-utilisation-e-docyra-v2.pdf",
+     "mime": "application/pdf",
+     "at": "-1d@09:30",
+     "note": "Ajout de la page Mot de passe oublié",
+     "text": "Guide d’utilisation E-docyra — personnel Guide d’utilisation E-docyra (version 2) 1. Se connecter avec son adresse e-mail professionnelle. 2. Mot de passe oublié : saisir son e-mail, recevoir un code, puis choisir un nouveau mot de passe. 3. Déposer un document : bouton « Ajouter un élément », choisir le dossier, la catégorie et la confidentialité. 4. Rechercher : la recherche porte sur le titre, la description et le texte des fichiers (PDF, Word, Excel, images). 5. Partager : depuis la fiche du document, avec une personne, un service ou par lien public. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "charte-info",
+   "title": "Charte informatique de l’ESTA",
+   "description": "Règles d’usage des postes, du réseau et des comptes.",
+   "folder": "info-sup",
+   "category": "ESTA-IT",
+   "owner": "hicham@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-09-01",
+   "tags": [
+    "Procédure"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 2,
+   "versions": [
+    {
+     "number": 1,
+     "file": "charte-informatique-esta.pdf",
+     "mime": "application/pdf",
+     "at": "2026-09-01 08:15",
+     "note": "Version initiale",
+     "text": "Charte informatique de l’ESTA Charte informatique Chaque compte est personnel : ne communiquez jamais votre mot de passe. Les documents de l’école sont enregistrés dans E-docyra, pas sur les postes. Tout incident est signalé au service informatique (poste 230). Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "incident-reseau",
+   "title": "Note d’incident — panne réseau du 14 novembre",
+   "description": "Compte rendu de la coupure du réseau et des mesures prises.",
+   "folder": "info-sup",
+   "category": "ESTA-IT",
+   "owner": "hicham@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-11-14",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "note-incident-panne-reseau-2026-11-14.txt",
+     "mime": "text/plain",
+     "at": "2026-11-15 10:30",
+     "note": "Version initiale",
+     "text": "NOTE D’INCIDENT — PANNE RÉSEAU Date : 14 novembre 2026, de 10 h 05 à 11 h 40. Cause : défaillance du commutateur principal du bâtiment B. Impact : accès à E-docyra et à Internet impossible pendant 1 h 35. Mesures : commutateur remplacé, configuration de secours enregistrée. Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "scan-courrier",
+   "title": "Scan sans titre — courrier reçu",
+   "description": "Courrier scanné à l’accueil, pas encore classé (pas de dossier ni de catégorie).",
+   "folder": null,
+   "category": null,
+   "owner": "meryem@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": null,
+   "tags": [
+    "À traiter"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "scan-courrier-recu.png",
+     "mime": "image/png",
+     "at": "-25m",
+     "note": "Version initiale",
+     "text": "Clim Atlas Services Objet : relance — facture F-2026-0503 Montant : 23 000 MAD Merci de procéder au règlement sous 15 jours. Cordialement."
+    }
+   ]
+  },
+  {
+   "key": "budget-2026",
+   "title": "Budget 2026 — exécution au 30 novembre",
+   "description": "Budget voté fin 2025 et son exécution. Sert de référence pour le budget 2027.",
+   "folder": "fin-bud",
+   "category": "ESTA-BUD",
+   "owner": "youssef@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2025-11-20",
+   "tags": [
+    "Finance"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "budget-2026-vote.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "2025-11-24 15:00",
+     "note": "Budget voté",
+     "text": "Budget 2026 Poste Voté (MAD) Fonctionnement 1125000 Investissements 940000 Total 2065000"
+    },
+    {
+     "number": 2,
+     "file": "budget-2026-execution.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "2026-12-01 09:15",
+     "note": "Exécution au 30 novembre",
+     "text": "Budget 2026 Poste Voté (MAD) Exécuté (MAD) Taux Fonctionnement 1125000 1012000 90 % Investissements 940000 705000 75 % Total 2065000 1717000 83 %"
+    }
+   ]
+  },
+  {
+   "key": "inventaire-info-2025",
+   "title": "Inventaire 2025 des équipements informatiques",
+   "description": "Inventaire annuel du parc informatique, archivé après l’inventaire suivant.",
+   "folder": "info-sup",
+   "category": "ESTA-IT",
+   "owner": "hicham@ged.test",
+   "confidentiality": "internal",
+   "status": "archived",
+   "document_date": "2026-01-12",
+   "tags": [
+    "À archiver"
+   ],
+   "archived_at": "2026-11-30 17:00",
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "inventaire-informatique-2025.xlsx",
+     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "at": "2026-01-15 10:40",
+     "note": "Version initiale",
+     "text": "Parc Type Quantité Âge moyen (ans) À remplacer Ordinateurs fixes 86 6 25 Portables 14 4 3 Imprimantes 11 5 2 Vidéoprojecteurs 19 3 0"
+    }
+   ]
+  },
+  {
+   "key": "page-garde-stage",
+   "title": "Rapport de stage — modèle de page de garde",
+   "description": "Modèle Word de page de garde pour les rapports de stage.",
+   "folder": "dae-stg",
+   "category": "ESTA-STG",
+   "owner": "salma@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-02-10",
+   "tags": [
+    "Procédure"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "modele-page-de-garde-rapport-stage.docx",
+     "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "at": "2026-02-10 11:20",
+     "note": "Version initiale",
+     "text": "RAPPORT DE STAGE — PAGE DE GARDE ESTA — DUT [filière] Titre du rapport : [titre] Réalisé par : [Nom Prénom] — Encadré par : [tuteur] et [enseignant référent] Année universitaire : [année] Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "note-portes-ouvertes",
+   "title": "Note de service n° 03/2026 — journée portes ouvertes",
+   "description": "Organisation de la journée portes ouvertes du 21 mars 2026.",
+   "folder": "dir-notes",
+   "category": "ESTA-DIR",
+   "owner": "meryem@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-03-02",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "note-service-03-2026-portes-ouvertes.pdf",
+     "mime": "application/pdf",
+     "at": "2026-03-02 09:30",
+     "note": "Version initiale",
+     "text": "Note de service n° 03/2026 — journée portes ouvertes Note de service n° 03/2026 La journée portes ouvertes aura lieu le samedi 21 mars 2026 de 9 h à 17 h. Chaque département présente ses filières DUT et Bachelor dans le hall principal. Les étudiants de Génie informatique présentent leurs projets de fin d’études. Pour la direction, le secrétariat de direction Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "pv-mars",
+   "title": "Procès-verbal du conseil d’établissement — 12 mars 2026",
+   "description": "Conseil d’établissement du printemps : calendrier du semestre 2 et préparation de la rentrée.",
+   "folder": "dir-pv",
+   "category": "ESTA-PV",
+   "owner": "admin@ged.test",
+   "confidentiality": "internal",
+   "status": "active",
+   "document_date": "2026-03-12",
+   "tags": [
+    "Réunion"
+   ],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "pv-conseil-2026-03-12.pdf",
+     "mime": "application/pdf",
+     "at": "2026-03-14 10:00",
+     "note": "Version initiale",
+     "text": "Procès-verbal du conseil d’établissement — 12 mars 2026 Conseil d’établissement — séance ordinaire Date : jeudi 12 mars 2026. Présidence : Hamid Lazrak, directeur. Présents : 15 membres sur 17. 1. Calendrier du semestre 2 adopté : examens du 8 au 20 juin 2026. 2. Choix d’une plateforme de gestion documentaire : le projet E-docyra est retenu. 3. Rentrée 2026-2027 : ouverture des inscriptions le 15 juillet 2026. Le secrétaire de séance : Meryem Lahlou Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  },
+  {
+   "key": "calendrier-examens-s2",
+   "title": "Calendrier des examens — semestre 2 (juin 2026)",
+   "description": "Calendrier de la session de juin 2026 (année précédente).",
+   "folder": "dae-exa",
+   "category": "ESTA-NOT",
+   "owner": "salma@ged.test",
+   "confidentiality": "public",
+   "status": "active",
+   "document_date": "2026-04-20",
+   "tags": [],
+   "archived_at": null,
+   "deleted_at": null,
+   "popularity": 1,
+   "versions": [
+    {
+     "number": 1,
+     "file": "calendrier-examens-s2-juin-2026.pdf",
+     "mime": "application/pdf",
+     "at": "2026-04-20 14:30",
+     "note": "Version initiale",
+     "text": "Calendrier des examens — semestre 2 (juin 2026) Examens du semestre 2 — session de juin 2026 Date Matière Salle Lundi 08/06 Comptabilité analytique Amphi 1 Mardi 09/06 Statistiques Amphi 1 Mercredi 10/06 Anglais Amphi 2 Document fictif, établi pour la démonstration de la plateforme E-docyra"
+    }
+   ]
+  }
+ ],
+ "shares": [
+  {
+   "doc": "convention",
+   "by": "admin@ged.test",
+   "to": "archiviste@ged.test",
+   "level": "edit",
+   "at": "-20d@10:00",
+   "expires": null,
+   "read": true
+  },
+  {
+   "doc": "pv-deliberation",
+   "by": "salma@ged.test",
+   "to": "dept:DIR",
+   "level": "view",
+   "at": "2026-07-10 09:30",
+   "expires": null,
+   "read": true
+  },
+  {
+   "doc": "budget-2027",
+   "by": "youssef@ged.test",
+   "to": "dept:DIR",
+   "level": "download",
+   "at": "-4d@16:10",
+   "expires": "+30d",
+   "read": false
+  },
+  {
+   "doc": "bc-portables",
+   "by": "youssef@ged.test",
+   "to": "hicham@ged.test",
+   "level": "view",
+   "at": "-9d@11:20",
+   "expires": null,
+   "read": false
+  },
+  {
+   "doc": "projets-gi",
+   "by": "sanae@ged.test",
+   "to": "salma@ged.test",
+   "level": "view",
+   "at": "-6d@17:05",
+   "expires": null,
+   "read": false
+  },
+  {
+   "folder": "fin-bud",
+   "by": "youssef@ged.test",
+   "to": "rachida@ged.test",
+   "level": "view",
+   "at": "-10d@09:00",
+   "expires": null,
+   "read": true
+  },
+  {
+   "doc": "procedure-vacataires",
+   "by": "archiviste@ged.test",
+   "to": "dept:TM",
+   "level": "view",
+   "at": "2026-09-02 10:00",
+   "expires": "2026-11-30 23:59",
+   "read": true
+  },
+  {
+   "doc": "contrat-photocopieurs",
+   "by": "omar@ged.test",
+   "to": "youssef@ged.test",
+   "level": "download",
+   "at": "-7d@14:00",
+   "expires": "+5d",
+   "read": false
+  }
+ ],
+ "links": [
+  {
+   "key": "inscriptions",
+   "doc": "calendrier-inscriptions",
+   "by": "salma@ged.test",
+   "level": "download",
+   "password": null,
+   "expires": null,
+   "max": null,
+   "count": 37,
+   "active": true,
+   "at": "2026-07-02 10:00",
+   "token": "80cda3cee42ed96a5fe3f4ddda0ba9f5486a130b30bfe8c559e452ec029fdc5f"
+  },
+  {
+   "key": "examens",
+   "doc": "calendrier-examens",
+   "by": "salma@ged.test",
+   "level": "view",
+   "password": "Esta2026",
+   "expires": "+15d",
+   "max": null,
+   "count": 12,
+   "active": true,
+   "at": "2026-12-09 09:00",
+   "token": "8e7827783c6d71d99b24578aef666a039e9d234e713f230c52cf2d46291add36"
+  },
+  {
+   "key": "stage",
+   "doc": "modele-stage",
+   "by": "salma@ged.test",
+   "level": "download",
+   "password": null,
+   "expires": null,
+   "max": 50,
+   "count": 50,
+   "active": true,
+   "at": "2026-11-12 09:30",
+   "token": "645aeb08d8048d725c89c61a9f55aa63d417b6fb5f1edefa4ce33e40a0abab69"
+  },
+  {
+   "key": "rapport",
+   "doc": "rapport-activite",
+   "by": "admin@ged.test",
+   "level": "view",
+   "password": null,
+   "expires": "-10d@23:59",
+   "max": null,
+   "count": 58,
+   "active": true,
+   "at": "2026-10-01 11:00",
+   "token": "7983ddaca0729a2b1081bc6fb7e87c273e4fefea8d6f148b95ebcdafdc24509e"
+  },
+  {
+   "key": "facture",
+   "doc": "facture-0458",
+   "by": "youssef@ged.test",
+   "level": "download",
+   "password": null,
+   "expires": null,
+   "max": null,
+   "count": 2,
+   "active": false,
+   "at": "2026-11-18 10:30",
+   "token": "b798a29214761e61eb955b1fd99078691154d62e5468fe87f463d993af657c15"
+  }
+ ],
+ "access_requests": [
+  {
+   "user": "karim@ged.test",
+   "doc": "convention",
+   "level": "view",
+   "reason": "Préparer l’accueil des stagiaires de la Chambre de commerce Atlas.",
+   "status": "rejected",
+   "by": "admin@ged.test",
+   "response": "Document confidentiel : une note de synthèse sera diffusée aux services.",
+   "at": "-16d@10:15",
+   "processed": "-15d@09:00",
+   "read": true
+  },
+  {
+   "user": "karim@ged.test",
+   "doc": "pv-deliberation",
+   "level": "view",
+   "reason": "Traiter les réclamations des étudiants sur les résultats de juin.",
+   "status": "approved",
+   "by": "salma@ged.test",
+   "response": "Accès en lecture accordé pour le traitement des réclamations.",
+   "at": "-19d@14:30",
+   "processed": "-18d@08:45",
+   "read": true
+  },
+  {
+   "user": "hicham@ged.test",
+   "doc": "dossier-hicham",
+   "level": "download",
+   "reason": "Je souhaite une copie de mon contrat pour un dossier bancaire.",
+   "status": "pending",
+   "at": "-1d@12:05",
+   "read": false
+  },
+  {
+   "user": "amina@ged.test",
+   "doc": "pv-deliberation",
+   "level": "view",
+   "reason": "Vérifier les notes de comptabilité avant le conseil pédagogique.",
+   "status": "pending",
+   "at": "-2d@10:40",
+   "read": false
+  },
+  {
+   "user": "rachida@ged.test",
+   "doc": "quittances-oct",
+   "level": "download",
+   "reason": "Rapprochement bancaire des recettes d’octobre.",
+   "status": "pending",
+   "at": "-1h",
+   "read": false
+  }
+ ],
+ "comments": [
+  {
+   "doc": "budget-2027",
+   "thread": [
+    {
+     "user": "admin@ged.test",
+     "body": "Pouvez-vous détailler la ligne « Équipements informatiques » (+18 %) ?",
+     "at": "-3d@09:10"
+    },
+    {
+     "user": "youssef@ged.test",
+     "body": "Oui : renouvellement de 25 postes de la salle B. Le détail est dans l’onglet Investissements.",
+     "at": "-3d@11:25"
+    },
+    {
+     "user": "admin@ged.test",
+     "body": "Parfait, validé pour le prochain conseil.",
+     "at": "-2d@08:50"
+    }
+   ],
+   "read": [
+    true,
+    false
+   ]
+  },
+  {
+   "doc": "calendrier-examens",
+   "thread": [
+    {
+     "user": "karim@ged.test",
+     "body": "L’examen d’anglais tombe le même jour que le droit de l’entreprise pour le groupe 3.",
+     "at": "-1d@16:30"
+    },
+    {
+     "user": "salma@ged.test",
+     "body": "Corrigé dans la version 2 : l’anglais passe au jeudi 14 janvier.",
+     "at": "-30m"
+    }
+   ],
+   "read": [
+    false
+   ]
+  },
+  {
+   "doc": "guide-edocyra",
+   "thread": [
+    {
+     "user": "meryem@ged.test",
+     "body": "Très clair, merci ! Peut-on ajouter une page sur les liens publics ?",
+     "at": "-1d@14:00"
+    },
+    {
+     "user": "hicham@ged.test",
+     "body": "Bonne idée, c’est prévu pour la prochaine version.",
+     "at": "-2h"
+    }
+   ],
+   "read": [
+    false
+   ]
+  },
+  {
+   "doc": "procedure-vacataires",
+   "thread": [
+    {
+     "user": "amina@ged.test",
+     "body": "Le plafond passe bien à 8 heures par semaine ?",
+     "at": "-5d@09:00"
+    },
+    {
+     "user": "archiviste@ged.test",
+     "body": "Oui, à partir du semestre 2.",
+     "at": "-5d@10:30"
+    }
+   ],
+   "read": [
+    true
+   ]
+  },
+  {
+   "doc": "convention",
+   "thread": [
+    {
+     "user": "archiviste@ged.test",
+     "body": "Article 5 corrigé selon la remarque du juriste.",
+     "at": "-25d@15:00"
+    }
+   ],
+   "read": []
+  },
+  {
+   "doc": "pv-oct",
+   "thread": [
+    {
+     "user": "hamid@ged.test",
+     "body": "Merci de joindre la liste de présence en annexe.",
+     "at": "2026-10-18 09:00"
+    },
+    {
+     "user": "admin@ged.test",
+     "body": "C’est fait, elle sera ajoutée au PV de décembre.",
+     "at": "2026-10-18 11:30"
+    }
+   ],
+   "read": [
+    true
+   ]
+  }
+ ],
+ "favorites": {
+  "admin@ged.test": [
+   "pv-oct",
+   "budget-2027",
+   "guide-edocyra"
+  ],
+  "archiviste@ged.test": [
+   "procedure-vacataires",
+   "registre-courrier"
+  ],
+  "salma@ged.test": [
+   "calendrier-examens",
+   "liste-inscrits",
+   "calendrier-inscriptions"
+  ],
+  "youssef@ged.test": [
+   "budget-2027",
+   "suivi-depenses"
+  ],
+  "karim@ged.test": [
+   "calendrier-examens",
+   "guide-edocyra"
+  ],
+  "hicham@ged.test": [
+   "guide-edocyra",
+   "charte-info"
+  ],
+  "hamid@ged.test": [
+   "rapport-activite"
+  ]
+ }
+}

@@ -9,6 +9,7 @@ import { BlankPage, Error404Page } from "@/pages/main/pages";
 import ProfilePage from "@/pages/main/profile";
 import BasicTablesPage from "@/pages/main/tables/basic-tables";
 import SignInPage from "@/features/auth/sign-in/page";
+import ForgotPasswordPage from "@/features/auth/forgot-password/page";
 import PublicLinkPage from "@/features/ged/public-link/public-link-page";
 import BarChartPage from "@/pages/others/charts/bar-chart";
 import LineChartPage from "@/pages/others/charts/line-chart";
@@ -55,6 +56,8 @@ export default function App() {
       </Route>
 
       <Route path="/signin" element={<SignInPage />} />
+      {/* MYGED : mot de passe oublié (code envoyé par e-mail, 0000 en démonstration) */}
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       {/* MYGED : lien public (sans compte), avec saisie du mot de passe si protégé */}
       <Route path="/l/:token" element={<PublicLinkPage />} />
 

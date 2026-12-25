@@ -1,6 +1,7 @@
 /**
- * Page « À propos » : l'établissement, ses coordonnées, ses services et la
- * plateforme. Contenu modifiable dans help-content.ts (aboutContent).
+ * Page « À propos » : l'établissement, ses coordonnées, ses départements (ou
+ * services, avec téléphone et e-mail facultatifs) et la plateforme.
+ * Contenu modifiable dans help-content.ts (aboutContent).
  */
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb";
 import { PageMeta } from "@/components/shared/page-meta";
@@ -26,9 +27,24 @@ export default function AboutPage() {
       <PageBreadcrumb pageTitle={content.title} />
 
       <section className="mb-6 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
-        <div className="bg-linear-to-r from-brand-600 to-brand-400 px-6 py-8 text-white sm:px-8">
-          <p className="text-3xl font-bold tracking-tight">{content.orgName}</p>
-          <p className="mt-1 text-sm text-white/85">{content.orgTagline}</p>
+        <div className="flex flex-col gap-4 bg-linear-to-r from-brand-600 to-brand-400 px-6 py-8 text-white sm:flex-row sm:items-center sm:gap-6 sm:px-8">
+          {content.orgLogo && (
+            <span className="inline-flex shrink-0 self-start rounded-xl bg-white p-2 shadow-sm sm:self-auto">
+              <img
+                src={content.orgLogo}
+                alt={content.orgLogoAlt ?? content.orgName}
+                width={247}
+                height={61}
+                className="h-12 w-auto sm:h-14"
+              />
+            </span>
+          )}
+          <div>
+            <p className="text-3xl font-bold tracking-tight">
+              {content.orgName}
+            </p>
+            <p className="mt-1 text-sm text-white/85">{content.orgTagline}</p>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-px bg-gray-100 sm:grid-cols-4 dark:bg-gray-800">
           {content.figures.map((figure) => (
@@ -99,25 +115,34 @@ export default function AboutPage() {
                     key={service.name}
                     className="border-b border-gray-100 last:border-0 dark:border-gray-800"
                   >
-                    <td className="py-3 pe-4 font-medium text-gray-800 dark:text-white/90">
+                    <td className="py-3 pe-4 align-top font-medium text-gray-800 dark:text-white/90">
                       {service.name}
+                      {service.detail && (
+                        <span className="mt-0.5 block text-xs font-normal text-gray-500 dark:text-gray-400">
+                          {service.detail}
+                        </span>
+                      )}
                     </td>
-                    <td className="py-3 pe-4 whitespace-nowrap text-gray-600 dark:text-gray-300">
-                      <a
-                        href={`tel:${service.phone.replace(/\s/g, "")}`}
-                        className="hover:text-brand-600"
-                      >
-                        {service.phone}
-                      </a>
-                    </td>
-                    <td className="py-3 whitespace-nowrap text-gray-600 dark:text-gray-300">
-                      <a
-                        href={`mailto:${service.email}`}
-                        className="hover:text-brand-600"
-                      >
-                        {service.email}
-                      </a>
-                    </td>
+                    {service.phone && (
+                      <td className="py-3 pe-4 align-top whitespace-nowrap text-gray-600 dark:text-gray-300">
+                        <a
+                          href={`tel:${service.phone.replace(/\s/g, "")}`}
+                          className="hover:text-brand-600"
+                        >
+                          {service.phone}
+                        </a>
+                      </td>
+                    )}
+                    {service.email && (
+                      <td className="py-3 align-top whitespace-nowrap text-gray-600 dark:text-gray-300">
+                        <a
+                          href={`mailto:${service.email}`}
+                          className="hover:text-brand-600"
+                        >
+                          {service.email}
+                        </a>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -143,7 +168,9 @@ export default function AboutPage() {
           </dl>
         </section>
       </div>
-      <p className="mt-4 text-xs text-gray-400">{content.note}</p>
+      {content.note && (
+        <p className="mt-4 text-xs text-gray-400">{content.note}</p>
+      )}
     </div>
   );
 }

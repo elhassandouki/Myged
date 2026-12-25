@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\FavoriteController;
 use App\Http\Controllers\Api\LookupController;
 use App\Http\Controllers\Api\MyTagController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PermissionController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\RoleController;
@@ -24,6 +25,13 @@ use App\Http\Controllers\Api\UserController;
 
 // MYGED : 10 tentatives par minute et par adresse IP
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+// MYGED : mot de passe oublié (sans connexion) — demande du code, vérification, nouveau mot de passe
+Route::middleware('throttle:10,1')->prefix('password')->group(function () {
+    Route::post('/forgot', [PasswordResetController::class, 'forgot']);
+    Route::post('/verify', [PasswordResetController::class, 'verify']);
+    Route::post('/reset', [PasswordResetController::class, 'reset']);
+});
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 Route::get('/me', [AuthController::class, 'me'])->middleware('auth:sanctum');
 

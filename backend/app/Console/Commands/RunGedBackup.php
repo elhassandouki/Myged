@@ -2,16 +2,21 @@
 
 namespace App\Console\Commands;
 
+use App\Models\User;
+use App\Notifications\BackupCompleted;
 use App\Providers\GedBackupServiceProvider;
 use App\Support\BackupState;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Notification;
+use Spatie\Backup\BackupDestination\BackupDestination;
 use Throwable;
 
 /**
  * Sauvegarde complète de la plateforme : base + fichiers, copie locale et
  * Google Drive (spatie backup:run), puis suppression des anciennes archives
- * (backup:clean) et contrôle de santé (backup:monitor).
+ * (backup:clean) et contrôle de santé (backup:monitor). À la fin, les administrateurs
+ * reçoivent un e-mail avec le résultat (MYGED_BACKUP_MAIL=false pour le désactiver).
  *
  *   php artisan myged:backup             sauvegarde immédiate (ligne de commande)
  *   php artisan myged:backup --pending   seulement si « Sauvegarder maintenant »
@@ -65,6 +70,7 @@ class RunGedBackup extends Command
 
             $result = $state->finish($code === self::SUCCESS);
             $last = $result['last'];
+            $this->mailAdmins($last);
             $this->line(match ($last['status']) {
                 'success' => 'Sauvegarde terminée.',
                 'partial' => 'Sauvegarde enregistrée en partie : '.implode(', ', $last['failed']).' en échec.',
@@ -73,13 +79,63 @@ class RunGedBackup extends Command
 
             return $last['status'] === 'failed' ? self::FAILURE : self::SUCCESS;
         } catch (Throwable $exception) {
-            $state->finish(false, GedBackupServiceProvider::cleanMessage($exception->getMessage()));
+            $result = $state->finish(false, GedBackupServiceProvider::cleanMessage($exception->getMessage()));
+            $this->mailAdmins($result['last']);
             report($exception);
             $this->error('Sauvegarde échouée : '.$exception->getMessage());
 
             return self::FAILURE;
         } finally {
             $lock->release();
+        }
+    }
+
+    private static function undeliverable(string $email): bool
+    {
+        return (bool) preg_match('/\.(test|example|invalid|localhost|local)$/i', trim($email));
+    }
+
+    /**
+     * E-mail de compte rendu aux administrateurs actifs (et aux adresses de MYGED_BACKUP_MAIL_TO) ;
+     * un échec d'envoi n'arrête rien.
+     */
+    private function mailAdmins(array $run): void
+    {
+        if (! config('myged.backup.mail', true)) {
+            return;
+        }
+
+        try {
+            // Les adresses des domaines réservés (.test, .example…) ne peuvent recevoir aucun e-mail
+            $admins = User::role('admin', 'web')->where('is_active', true)->whereNotNull('email')->get()
+                ->reject(fn (User $user) => self::undeliverable($user->email));
+            $extra = collect(config('myged.backup.mail_to', []))
+                ->filter(fn ($address) => filter_var($address, FILTER_VALIDATE_EMAIL) && ! self::undeliverable($address))
+                ->reject(fn ($address) => $admins->contains(fn (User $user) => strcasecmp($user->email, $address) === 0))
+                ->unique()->values();
+            if ($admins->isEmpty() && $extra->isEmpty()) {
+                return;
+            }
+
+            $size = null;
+            if (($run['status'] ?? 'failed') !== 'failed') {
+                try {
+                    $disk = $run['succeeded'][0] ?? 'backups';
+                    $size = (int) BackupDestination::create($disk, (string) config('backup.backup.name'))
+                        ->newestBackup()?->sizeInBytes() ?: null;
+                } catch (Throwable) {
+                    // la taille n'est qu'une information
+                }
+            }
+
+            $notification = new BackupCompleted($run, $size);
+            Notification::send($admins, $notification);
+            foreach ($extra as $address) {
+                Notification::route('mail', $address)->notify($notification);
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+            $this->warn('E-mail aux administrateurs non envoyé : '.$exception->getMessage());
         }
     }
 }

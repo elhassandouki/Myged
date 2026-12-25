@@ -21,6 +21,8 @@ import {
   selectClassName,
   ValueBadge,
 } from "@/features/ged/components/ged-ui";
+import DatePicker from "@/features/ged/components/date-picker";
+import MultiSelectFilter from "@/features/ged/components/multi-select-filter";
 import ResourceFormDialog from "@/features/ged/components/resource-form-dialog";
 import ShareDialog from "@/features/ged/components/share-dialog";
 import { TagChip } from "@/features/ged/components/tag-picker";
@@ -61,7 +63,13 @@ import {
   apiOpenInNewTab,
   errorMessage,
 } from "@/services/api-client";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import {
   getResourceApi,
@@ -183,6 +191,19 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
     reloadKey,
     requestKey,
   ]);
+
+  // Change un ou plusieurs filtres (valeur vide = filtre retiré) et revient à la page 1
+  const updateFilters = (changes: Record<string, string>) => {
+    setFilters((current) => {
+      const next = { ...current };
+      for (const [key, value] of Object.entries(changes)) {
+        if (value) next[key] = value;
+        else delete next[key];
+      }
+      return next;
+    });
+    setPage(1);
+  };
 
   const refresh = useCallback(async () => {
     setReloadKey((key) => key + 1);
@@ -727,56 +748,127 @@ export default function ResourcePage({ resource }: { resource: ResourceKey }) {
                   />
                 </div>
               )}
-              {visibleFilters.map((filter) => (
-                <select
-                  key={filter.key}
-                  aria-label={t(`fields.${filter.key}`)}
-                  value={filters[filter.key] ?? ""}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setFilters((current) => {
-                      const next = { ...current };
-                      if (value) next[filter.key] = value;
-                      else delete next[filter.key];
-                      return next;
-                    });
-                    setPage(1);
-                  }}
-                  className={`${selectClassName} sm:w-48`}
-                >
-                  <option value="">
-                    {t(`filters.all.${filter.key}`, {
+              {visibleFilters.map((filter) =>
+                filter.kind === "multi" && filter.relation ? (
+                  <MultiSelectFilter
+                    key={filter.key}
+                    ariaLabel={t(`fields.${filter.key}`)}
+                    allLabel={t(`filters.all.${filter.key}`, {
                       defaultValue: t("filters.any"),
                     })}
-                  </option>
-                  {filter.relation
-                    ? relationOptions(lookups, filter.relation).map(
-                        (option) => (
-                          <option
-                            key={option.id}
-                            value={
-                              filter.valueField === "name"
-                                ? relationLabel(
-                                    lookups,
-                                    filter.relation!,
-                                    option.id,
-                                  )
-                                : option.id
-                            }
-                          >
-                            {option.label}
-                          </option>
-                        ),
-                      )
-                    : (filter.options ?? []).map((option) => (
-                        <option key={option} value={option}>
-                          {t(
-                            `${filter.labels ?? `values.${filter.key}`}.${option}`,
-                          )}
-                        </option>
-                      ))}
-                </select>
-              ))}
+                    options={relationOptions(lookups, filter.relation).map(
+                      (option) => ({
+                        id: String(option.id),
+                        label: option.label,
+                        color:
+                          filter.relation === "tags"
+                            ? asText(
+                                lookups.tags.find((tag) => tag.id === option.id)
+                                  ?.color,
+                              )
+                            : null,
+                      }),
+                    )}
+                    selected={(filters[filter.key] ?? "")
+                      .split(",")
+                      .filter(Boolean)}
+                    match={
+                      filter.matchKey && filters[filter.matchKey] === "any"
+                        ? "any"
+                        : "all"
+                    }
+                    onChange={(next) =>
+                      updateFilters({ [filter.key]: next.join(",") })
+                    }
+                    onMatchChange={(mode) =>
+                      filter.matchKey &&
+                      updateFilters({
+                        [filter.matchKey]: mode === "any" ? "any" : "",
+                      })
+                    }
+                    className="sm:w-52"
+                  />
+                ) : (
+                  <Fragment key={filter.key}>
+                    <select
+                      aria-label={t(`fields.${filter.key}`)}
+                      value={filters[filter.key] ?? ""}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        updateFilters(
+                          filter.kind === "period" && value !== "custom"
+                            ? {
+                                [filter.key]: value,
+                                date_from: "",
+                                date_to: "",
+                              }
+                            : { [filter.key]: value },
+                        );
+                      }}
+                      className={`${selectClassName} ${filter.kind === "period" ? "sm:w-56" : "sm:w-48"}`}
+                    >
+                      <option value="">
+                        {filter.allLabel
+                          ? t(filter.allLabel)
+                          : t(`filters.all.${filter.key}`, {
+                              defaultValue: t("filters.any"),
+                            })}
+                      </option>
+                      {filter.relation
+                        ? relationOptions(lookups, filter.relation).map(
+                            (option) => (
+                              <option
+                                key={option.id}
+                                value={
+                                  filter.valueField === "name"
+                                    ? relationLabel(
+                                        lookups,
+                                        filter.relation!,
+                                        option.id,
+                                      )
+                                    : option.id
+                                }
+                              >
+                                {option.label}
+                              </option>
+                            ),
+                          )
+                        : (filter.options ?? []).map((option) => (
+                            <option key={option} value={option}>
+                              {t(
+                                `${filter.labels ?? `values.${filter.key}`}.${option}`,
+                              )}
+                            </option>
+                          ))}
+                    </select>
+                    {filter.kind === "period" &&
+                      filters[filter.key] === "custom" && (
+                        <>
+                          <div className="sm:w-44">
+                            <DatePicker
+                              value={filters.date_from ?? ""}
+                              onChange={(value) =>
+                                updateFilters({ date_from: value })
+                              }
+                              placeholder={t("filters.dateFrom")}
+                              ariaLabel={t("filters.dateFrom")}
+                            />
+                          </div>
+                          <div className="sm:w-44">
+                            <DatePicker
+                              value={filters.date_to ?? ""}
+                              onChange={(value) =>
+                                updateFilters({ date_to: value })
+                              }
+                              placeholder={t("filters.dateTo")}
+                              ariaLabel={t("filters.dateTo")}
+                            />
+                          </div>
+                        </>
+                      )}
+                  </Fragment>
+                ),
+              )}
             </div>
             {config.softDeletes &&
               can(

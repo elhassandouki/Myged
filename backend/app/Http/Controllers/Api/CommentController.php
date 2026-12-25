@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Comment;
 use App\Models\Document;
+use App\Support\ListFilters;
 use App\Notifications\CommentReplied;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
@@ -18,17 +19,22 @@ use Illuminate\Support\Facades\Gate;
  */
 class CommentController extends Controller
 {
-    /** GET /api/comments?document_id= */
+    /** GET /api/comments?document_id= ; tri et filtres : sort, period, type, category_id, user_id (ListFilters) */
     public function index(Request $request)
     {
         Gate::authorize('viewAny', Document::class);
 
-        $comments = Comment::query()
+        $query = Comment::query()
             ->whereIn('document_id', Document::query()->visibleTo($request->user())->select('documents.id'))
             ->when($request->filled('document_id'), fn ($q) => $q->where('document_id', $request->integer('document_id')))
-            ->with(['author:id,name', 'document:id,reference,title,user_id', 'parent.author:id,name'])
-            ->latest()
-            ->paginate($request->integer('per_page', 50));
+            ->with(['author:id,name', 'document:id,reference,title,user_id', 'parent.author:id,name']);
+
+        // Format = celui de la version courante du document commenté
+        ListFilters::apply($query, $request, 'comments', function ($q, array $extensions) {
+            $q->whereHas('document.latestVersion', fn ($v) => $v->whereIn('extension', $extensions));
+        });
+
+        $comments = $query->paginate($request->integer('per_page', 50));
 
         return response()->json($comments);
     }

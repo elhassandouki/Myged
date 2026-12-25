@@ -26,7 +26,6 @@ export interface Category {
   code: string;
   name: string;
   description?: string | null;
-  retention_months: number | null;
 }
 
 export interface Folder {
@@ -77,7 +76,6 @@ export interface GedDocument {
   confidentiality: Confidentiality;
   document_date: string | null;
   archived_at: string | null;
-  retention_until: string | null;
   created_at: string;
   updated_at: string;
   deleted_at?: string | null;
@@ -236,10 +234,7 @@ export interface Lookups {
     department_id: number | null;
     is_active: boolean;
   }[];
-  categories: Pick<
-    Category,
-    "id" | "parent_id" | "code" | "name" | "retention_months"
-  >[];
+  categories: Pick<Category, "id" | "parent_id" | "code" | "name">[];
   folders: Pick<
     Folder,
     "id" | "parent_id" | "name" | "path" | "department_id"

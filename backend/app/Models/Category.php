@@ -9,12 +9,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Plan de classement (hiérarchique) */
 class Category extends Model
 {
-    protected $fillable = ['parent_id', 'code', 'name', 'description', 'retention_months'];
+    protected $fillable = ['parent_id', 'code', 'name', 'description'];
 
-    protected function casts(): array
-    {
-        return ['retention_months' => 'integer'];
-    }
+    // MYGED : la durée de conservation n'est plus utilisée ; la colonne reste dans la base
+    // (structure inchangée) mais n'est ni modifiable ni envoyée au front.
+    protected $hidden = ['retention_months'];
 
     public function parent(): BelongsTo
     {

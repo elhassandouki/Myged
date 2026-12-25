@@ -31,14 +31,22 @@ MySQL      base GED (MLD docs/mld_ged.png)
 
 ## 2. Démarrage
 
-### OCR des images
+### Texte des documents (recherche) et OCR
 
-Lors de l'ajout d'une image ou d'un PDF comme document ou nouvelle version, le backend
-enregistre le texte extrait dans `documents.content_text`. Pour un PDF, Poppler extrait
+Lors de l'ajout d'un document ou d'une nouvelle version, le backend
+enregistre le texte extrait dans `documents.content_text` (texte de la version courante). Pour un PDF, Poppler extrait
 d'abord le texte déjà présent; si le PDF est un scan, Poppler rend jusqu'à 10 pages en images
 et Tesseract fait l'OCR. La recherche habituelle des documents inclut déjà ce champ.
 L'extraction ne bloque pas l'enregistrement si un outil ou une langue manque; l'erreur est
-inscrite dans les logs Laravel. Les autres formats ne sont pas passés à l'OCR.
+inscrite dans les logs Laravel.
+
+Word (`.docx`, `.doc`), Excel (`.xlsx`, `.xls`), PowerPoint (`.pptx`, `.ppt`), OpenDocument
+(`.odt`, `.ods`, `.odp`), `.txt` et `.csv` sont lus directement en PHP, sans logiciel à
+installer (`app/Support/OfficeTextExtractor.php`, extension PHP `zip` requise pour les
+formats récents). Si un document bureautique ne contient presque pas de texte (scan collé
+dans Word, par exemple), ses images sont passées à Tesseract (`OCR_MAX_OFFICE_IMAGES`,
+10 par défaut). Pour les documents déposés avant : `php artisan myged:index-text`
+(`--all` pour tout relire).
 
 Sous Windows, installer Tesseract 5 et Poppler, puis ajouter les modèles `fra.traineddata`
 et `ara.traineddata` au dossier `tessdata`. L'anglais (`eng`) est fourni avec Tesseract.
@@ -52,6 +60,7 @@ OCR_PDFTOPPM_BINARY='C:/path/to/poppler/Library/bin/pdftoppm.exe'
 OCR_TESSERACT_LANGUAGE=eng+fra+ara
 OCR_TESSERACT_TIMEOUT=90
 OCR_MAX_PDF_PAGES=10
+OCR_MAX_OFFICE_IMAGES=10
 ```
 
 Sur Linux, installer `tesseract-ocr`, `poppler-utils` et les paquets de langues voulus; les
@@ -94,16 +103,15 @@ npm run dev                   # http://127.0.0.1:3000
 
 | E-mail | Rôle | Département |
 |---|---|---|
-| admin@ged.test | admin | Direction de l’ESEFA |
+| admin@ged.test | admin | Direction de l’ESTA |
 | archiviste@ged.test | archiviste | Affaires administratives |
 | salma@ged.test | employe | Affaires estudiantines |
 | youssef@ged.test | employe | Finance et comptabilité |
 | karim@ged.test | lecteur | Affaires estudiantines |
 
-Les données initiales classent les dossiers de l’ESEFA par service (affaires
-estudiantines, administration, finance/comptabilité, direction, informatique,
-logistique et départements pédagogiques). Les durées de conservation restent
-non définies tant que l’établissement ne fournit pas son calendrier officiel.
+Les données de démonstration sont fictives (46 documents, 15 utilisateurs, partages,
+demandes, journal…) : `php artisan myged:demo-data` remplace toutes les données par
+ce jeu (voir la mise à jour du 23 décembre et le « Guide des données de démonstration »).
 
 ### Tests de l'API
 
@@ -183,10 +191,12 @@ frontend/src/
 | `src/components/layout/app-layout/sidebar/index.tsx` | filtrage des entrées selon les permissions |
 | `src/components/layout/app-layout/header/index.tsx` | cloche GED + recherche de l'en-tête vers `/documents?q=` |
 | `src/i18n/config.ts`, `src/i18n/types.ts` | fusion des traductions du projet (`features/i18n`) avec celles du template |
+| `index.html`, `public/favicon.png`, `public/images/logo/*.svg` | logo officiel E-docyra (mêmes noms de fichiers, voir la mise à jour du 23 décembre) |
 | `src/messages/*.json` | les clés du projet (`auth`, `organization`, `ged`, entrées GED du menu) ont été **déplacées** vers `src/features/i18n/*.json` ; le reste du fichier est inchangé |
 
 Les composants du template (`components/ui/*`, `MetricCard`, ApexCharts, dropdowns…) sont
-réutilisés tels quels ; aucun CSS, image, police ou bibliothèque du template n'a été modifié.
+réutilisés tels quels ; aucun CSS, police ou bibliothèque du template n'a été modifié
+(seules les images du logo ont été remplacées).
 
 ## 5. Corrections apportées (sans changer la structure de la base)
 
@@ -217,8 +227,8 @@ réutilisés tels quels ; aucun CSS, image, police ou bibliothèque du template 
 
 - La recherche plein texte (`MATCH … AGAINST`, MySQL) porte sur des **mots entiers**
   (« facture » trouve « facture », pas « fact »).
-- Les logos et images du template sont inchangés (remplacer `public/images/logo/*`
-  pour personnaliser la marque).
+- Les images de démonstration du template sont inchangées ; le logo est celui
+  d'E-docyra (`public/images/logo/*`).
 - Le bouton « thème » du template a un `aria-label` erroné (« Toggle notifications ») :
   fichier du template laissé tel quel.
 
@@ -293,3 +303,56 @@ API : `GET /api/backups`, `POST /api/backups/run`, `GET /api/backups/download?di
 À faire une fois : `composer require spatie/laravel-backup jeffersongoncalves/flysystem-google-drive`, activer `extension=zip`, renseigner `DB_DUMP_BINARY_PATH` si besoin, créer la tâche planifiée « php artisan schedule:run » chaque minute, puis relier Google Drive. Guide complet : `docs/SAUVEGARDE.md`.
 
 Tests : `php artisan test --filter=GedApiTest` → 19 tests (le test des sauvegardes demande les paquets installés).
+
+## Mise à jour du 23 décembre 2026 — E-docyra, connexion, calendrier, texte des documents
+
+| Élément | Ce qui change |
+| --- | --- |
+| Nom et logo | La plateforme s'appelle **E-docyra**. Logo officiel dans `public/images/logo/` (`logo.svg` fond clair, `logo-dark.svg` fond sombre, `logo-icon.svg` barre repliée, `auth-logo.svg`, `symbol*.svg`), favicon (`favicon.svg`, `favicon.png`, `apple-touch-icon.png`), titre de l'onglet. Composant React : `src/features/brand/edocyra-logo.tsx`. |
+| Page de connexion | `src/features/auth/sign-in/*` refaite d'après la maquette validée : panneau en dégradé, formulaire, « Mot de passe oublié ? » (affiche la marche à suivre : l'administrateur définit un nouveau mot de passe dans Administration › Utilisateurs), connexion rapide par rôle (remplit e-mail et mot de passe). La connexion rapide s'affiche avec `npm run dev` ; en production seulement si `VITE_DEMO_LOGIN=true`. Choix de la langue conservé. |
+| Calendrier | `src/features/ged/components/date-picker.tsx` : calendrier Base UI (Popover) à la place de flatpickr. Corrige le bug : un clic dans le calendrier fermait la fenêtre du formulaire. Saisie au clavier avec « / » automatiques, listes mois/année, « Aujourd'hui », navigation au clavier, arabe de droite à gauche. Mêmes propriétés qu'avant : aucun formulaire à modifier. |
+| Texte des documents | Word, Excel, PowerPoint, OpenDocument (récents et 97-2003), `.txt`, `.csv` indexés pour la recherche (voir « Texte des documents (recherche) et OCR »). Commande `php artisan myged:index-text`. |
+| Migrations | Les copies `2026_12_19_215138/215139` et `2026_12_20_172715/172716` (republiées par `vendor:publish`) sont sans effet si les colonnes ou la table existent déjà. |
+
+Tests : `php artisan test --filter=GedApiTest` → 20 tests (nouveau : recherche dans un fichier Word puis Excel, commande de réindexation).
+
+## Mise à jour du 23 décembre 2026 — données de démonstration, mot de passe oublié
+
+| Élément | Ce qui change |
+| --- | --- |
+| Données de démonstration | Jeu fictif pour présenter chaque fonctionnalité : 12 services, 15 utilisateurs, 27 dossiers, 19 catégories, 12 étiquettes, 46 documents avec 55 vrais fichiers (PDF, Word, Excel, PowerPoint, scans, CSV, texte), 9 partages, 5 liens publics à adresse fixe, 5 demandes d'accès, 12 commentaires, favoris, 23 notifications, environ 2 500 entrées de journal. Les dates récentes sont calculées au chargement. Source : `database/seeders/demo/demo-data.json` et `database/seeders/demo/files/`, chargés par `DemoSeeder.php`. |
+| Commande | `php artisan myged:demo-data` (confirmation, ou `--force`) vide les données, les fichiers GED et les utilisateurs hors démonstration, puis recharge le jeu. Rôles, permissions et comptes de présentation (mot de passe `password`) conservés. Aucune table modifiée. `php artisan migrate:fresh --seed` donne le même résultat sur une base neuve. |
+| Mot de passe oublié | Page `/forgot-password` (même charte que la connexion) : e-mail → code → nouveau mot de passe → retour à la connexion. API sans connexion : `POST /api/password/forgot`, `/api/password/verify`, `/api/password/reset` (10 requêtes/min, 5 essais par code). Code haché dans la table Laravel existante `password_reset_tokens`, e-mail `PasswordResetCode`. Code de démonstration `0000` hors production (`PASSWORD_RESET_DEMO_CODE`, vide = vrai code à 6 chiffres), validité `PASSWORD_RESET_EXPIRES_MINUTES` (15). |
+| Langues | Français, arabe et anglais seulement (`src/i18n/routing.ts`, `src/i18n/languages.ts`). Les fichiers `es.json` et `de.json` ne sont plus utilisés et peuvent être supprimés. |
+| Envoi de fichiers | Composant `features/ged/components/upload-field.tsx` : icône d'envoi, clic ou glisser-déposer, nom et taille du fichier choisi. Utilisé pour le dépôt d'un document, la nouvelle version et la photo de profil. |
+| Sauvegardes | La phrase sur `backend/.env` et `config/backup.php` n'est plus affichée. |
+
+Tests : `php artisan test --filter=GedApiTest` → 23 tests (mot de passe oublié avec le code de démonstration et avec un vrai code, chargement des données de démonstration).
+
+**Établissement** : la démonstration est présentée pour l’ESTA, École supérieure de technologie d’Agadir (Université Ibn Zohr). Les données suivent ses cinq départements (GBI, GE, GI, TCC, TM) et ses filières DUT et Bachelor ; les personnes, documents, montants et chiffres sont fictifs (pied de page « Document fictif » sur chaque fichier). La page « À propos » affiche les coordonnées publiques de l’école (à vérifier auprès d’elle). Les catégories ont des codes `ESTA-…`. Les sauvegardes s'appellent désormais « E-docyra - Sauvegardes » et la tâche Windows « E-docyra - planificateur » (le script d'installation retire l'ancienne tâche).
+
+## Mise à jour du 24 décembre 2026 — version 2
+
+| Élément | Ce qui change |
+| --- | --- |
+| Connexion | Les textes « ou connexion rapide (démonstration) » et « Cliquez sur un rôle… » sont retirés ; les boutons de rôle restent. |
+| Menus | « User Profile » retiré du menu (le profil reste dans le menu de l'avatar). Page « Autorisations » retirée du menu et des routes ; les droits se règlent toujours dans Rôles et Utilisateurs (API `/api/permissions` conservée). |
+| Durée de conservation | Retirée de toute la plateforme : formulaire et liste des catégories, fiche document, API (`retention_months` et `retention_until` ne sont plus acceptés, calculés ni envoyés), données de démonstration. Les colonnes restent dans la base (structure inchangée) mais ne sont plus utilisées. |
+| Versions et commentaires | Le filtre « Tous les documents » est remplacé par : tri (plus récents, plus anciens, A → Z, Z → A selon le titre), période (aujourd'hui, 7 jours, 30 jours, 12 mois), type de fichier (PDF, Word, Excel/CSV, PowerPoint, image, texte), catégorie (sous-catégories comprises) et utilisateur (ordre alphabétique). API : `GET /api/document-versions` et `GET /api/comments` acceptent `sort`, `period`, `file_type`, `category_id`, `user_id` (`app/Support/ListFilters.php`). |
+| Sauvegardes | Sous Windows, les fichiers étaient rangés dans l'archive sous leur chemin complet « C:\… », invisible dans l'Explorateur (on ne voyait que la base). `config/backup.php` construit maintenant les chemins avec le séparateur du système : l'archive contient `db-dumps/`, `private/GED/<dossier>/…` et `public/avatars/…`. |
+| À propos | « (projet MYGED) », la ligne « Hébergement » et la note sur les coordonnées sont retirés ; logo de l'ESTA à côté du nom (`public/images/esta/logo-esta.jpg`). FAQ : « J'ai oublié mon mot de passe » explique la page « Mot de passe oublié ? ». |
+| Documents de démonstration | Refaits sur le même modèle : police Times New Roman, en-tête avec le logo de l'ESTA (service émetteur, lieu et date), tableaux simples à filet noir, pied de page « Document fictif ». Factures et devis : en-tête du fournisseur fictif, l'école en client avec son logo. Word, PowerPoint et Excel portent aussi le logo ; auteur = propriétaire fictif du document. |
+
+Tests : `php artisan test --filter=GedApiTest` → 26 tests (tri et filtres des versions et commentaires, conservation retirée, chemins de l'archive de sauvegarde).
+
+## Mise à jour du 24 décembre 2026 — version 3
+
+| Élément | Ce qui change |
+| --- | --- |
+| Filtres de la page Documents | Étiquettes à choix multiple (« toutes ces étiquettes » ou « au moins une »), type de fichier de la version courante (PDF, Word, Excel/CSV, PowerPoint, image, texte), date de dépôt (aujourd'hui, 7 jours, 30 jours, 12 mois ou période personnalisée avec deux calendriers). API `GET /api/documents` : `tag_ids=3,7`, `tag_match=any`, `file_type`, `period`, `date_from`, `date_to` (AAAA-MM-JJ). La période personnalisée existe aussi dans Versions et Commentaires. Composant `features/ged/components/multi-select-filter.tsx`. |
+| E-mails | Nouveau modèle E-docyra (`resources/views/mail/edocyra.blade.php` + version texte) : logo, « Agadir, le … », trait bleu, « Objet : … », pied de page « E-docyra · www.e-docyra.com », bande dégradée. Utilisé pour le code de réinitialisation et les comptes rendus de sauvegarde (`App\Support\EdocyraMail`). Ville et site : `MYGED_MAIL_CITY`, `MYGED_MAIL_WEBSITE`. |
+| Compte rendu de sauvegarde | À la fin de chaque sauvegarde, e-mail aux administrateurs actifs (statut, déclencheur, durée, destinations, taille, erreur, bouton vers la page Sauvegardes) : `App\Notifications\BackupCompleted`, envoyé par `myged:backup`. Les adresses `.test` sont ignorées ; `MYGED_BACKUP_MAIL_TO` ajoute des destinataires ; `MYGED_BACKUP_MAIL=false` désactive l'envoi. L'envoi réel demande `MAIL_*` dans `.env` (docs/SAUVEGARDE.md, section 5). |
+| Limite d'espace des sauvegardes | 5 120 Mo par destination (exactement 5 Go) au lieu de 5 000 Mo, que la page affichait « 4,9 GB ». Réglage `BACKUP_MAX_STORAGE_MB`. |
+
+Tests : `php artisan test --filter=GedApiTest` → 28 tests (filtres de la page Documents, e-mail de réinitialisation, e-mails de sauvegarde).
+

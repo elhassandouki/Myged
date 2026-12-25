@@ -31,6 +31,7 @@ import {
 import ResourceFormDialog from "@/features/ged/components/resource-form-dialog";
 import CommentThread from "@/features/ged/components/comment-thread";
 import DatePicker from "@/features/ged/components/date-picker";
+import UploadField from "@/features/ged/components/upload-field";
 import ShareDialog from "@/features/ged/components/share-dialog";
 import { TagChip } from "@/features/ged/components/tag-picker";
 import { checkUpload, uploadRules } from "@/features/ged/utils/upload";
@@ -555,11 +556,6 @@ export default function DocumentDetailPage() {
                   {formatDateTime(document.archived_at)}
                 </InfoRow>
               )}
-              {document.retention_until && (
-                <InfoRow label={t("fields.retention_until")}>
-                  {formatDate(document.retention_until)}
-                </InfoRow>
-              )}
             </dl>
           </SectionCard>
 
@@ -817,29 +813,28 @@ function NewVersionDialog({
             <FieldLabel>
               {t("fields.file")} <span className="text-red-500">*</span>
             </FieldLabel>
-            <Input
-              type="file"
+            <UploadField
+              file={file}
               accept={rules.accept}
-              onChange={(event) => {
-                const picked = event.target.files?.[0] ?? null;
+              invalid={Boolean(error)}
+              hint={t("uploadCheck.limits", {
+                max: formatBytes(rules.maxBytes),
+              })}
+              onSelect={(picked) => {
                 const problem = picked ? checkUpload(picked, lookups) : null;
                 if (problem) {
-                  event.target.value = "";
                   setFile(null);
                   setError(
                     problem.kind === "size"
                       ? t("uploadCheck.tooLarge", problem)
                       : t("uploadCheck.badType", problem),
                   );
-                  return;
+                  return false;
                 }
                 setError("");
                 setFile(picked);
               }}
             />
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              {t("uploadCheck.limits", { max: formatBytes(rules.maxBytes) })}
-            </p>
           </Field>
           <Field>
             <FieldLabel>{t("fields.change_note")}</FieldLabel>

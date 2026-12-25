@@ -107,11 +107,4 @@ export const gedRoutes: { path: string; element: ReactNode }[] = [
     path: "/roles",
     element: guard("roles", <SecurityPage key="roles" kind="roles" />),
   },
-  {
-    path: "/permissions",
-    element: guard(
-      "permissions",
-      <SecurityPage key="permissions" kind="permissions" />,
-    ),
-  },
 ];

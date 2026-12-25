@@ -1,5 +1,6 @@
 export const routing = {
-  locales: ["fr", "ar", "en", "es", "de"] as const,
+  // MYGED : français, arabe et anglais uniquement
+  locales: ["fr", "ar", "en"] as const,
   defaultLocale: "fr",
 } as const;
 
